@@ -23,6 +23,7 @@ import GlassPanel from '@/components/common/GlassPanel.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import DimensionBars from '@/components/report/DimensionBars.vue'
 import EvidenceAccordion from '@/components/report/EvidenceAccordion.vue'
+import ResumeComparisonCard from '@/components/report/ResumeComparisonCard.vue'
 import ScoreRing from '@/components/report/ScoreRing.vue'
 import StatusTag from '@/components/interview/StatusTag.vue'
 import { useAudioReplay } from '@/composables/useAudioReplay'
@@ -36,6 +37,7 @@ import { INTERVIEW_MODE_LABELS } from '@/utils/constants'
 import { formatDateTime } from '@/utils/format'
 import { isTerminalStatus } from '@/utils/round'
 import { formatPriority, formatReportDuration, reportDurationSeconds } from '@/utils/report'
+import { splitResumeComparisons } from '@/utils/resume'
 import { buildWsUrl } from '@/utils/wsUrl'
 
 const route = useRoute()
@@ -72,6 +74,12 @@ const positionName = computed(
     detail.value?.positionName ||
     (detail.value ? `岗位 #${detail.value.positionId}` : '面试报告'),
 )
+/** 个性化判定只认后端布尔；来源文件名缺失时降级展示（R-10）。 */
+const personalized = computed(() => detail.value?.personalized === true)
+const resumeSourceLabel = computed(() => {
+  const name = (detail.value?.resumeFileName ?? '').trim()
+  return name ? `来源：${name}` : '来源简历已删除或不可用'
+})
 const isAborted = computed(() => detail.value?.status === 'ABORTED')
 const isActiveSession = computed(
   () => detail.value != null && !isTerminalStatus(detail.value.status),
@@ -116,8 +124,23 @@ const createdAt = computed(() =>
 )
 const roundCount = computed(() => evidence.value.length)
 const summary = computed(() => report.value?.summary || '暂无总评。')
-const strengths = computed(() => report.value?.strengths ?? [])
-const weaknesses = computed(() => report.value?.weaknesses ?? [])
+/**
+ * 只有个性化报告才拆分对比条目；普通报告原样展示，保证基线零差量。
+ * 对比条目从“亮点/不足”卡片移除，避免同一条出现两次（计划 §4.5）。
+ */
+const comparisonSplit = computed(() => {
+  if (!personalized.value) {
+    return {
+      resumeStrengths: [] as string[],
+      resumeWeaknesses: [] as string[],
+      otherStrengths: report.value?.strengths ?? [],
+      otherWeaknesses: report.value?.weaknesses ?? [],
+    }
+  }
+  return splitResumeComparisons(report.value?.strengths, report.value?.weaknesses)
+})
+const strengths = computed(() => comparisonSplit.value.otherStrengths)
+const weaknesses = computed(() => comparisonSplit.value.otherWeaknesses)
 const improvementPlan = computed(() => report.value?.improvementPlan ?? [])
 
 const audioByRound = computed<Record<number, number>>(() => {
@@ -542,6 +565,23 @@ onBeforeUnmount(() => {
               <el-tag v-if="detail?.difficulty" size="small" effect="plain" round>
                 难度 {{ detail.difficulty }}
               </el-tag>
+              <el-tag
+                v-if="personalized"
+                type="success"
+                size="small"
+                effect="light"
+                round
+                data-testid="report-personalized-tag"
+              >
+                个性化面试
+              </el-tag>
+              <span
+                v-if="personalized"
+                class="report-hero__fact report-hero__source"
+                data-testid="report-resume-source"
+              >
+                {{ resumeSourceLabel }}
+              </span>
               <el-tag size="small" effect="plain" round> {{ roundCount }} 题证据 </el-tag>
               <span v-if="detail?.plannedRounds" class="report-hero__fact">
                 计划 {{ detail.plannedRounds }} 轮
@@ -642,6 +682,14 @@ onBeforeUnmount(() => {
           <p v-else class="panel-empty">暂无改进建议。</p>
         </GlassPanel>
       </div>
+
+      <ResumeComparisonCard
+        v-if="personalized"
+        :personalized="personalized"
+        :resume-file-name="detail?.resumeFileName"
+        :strengths="report?.strengths"
+        :weaknesses="report?.weaknesses"
+      />
 
       <GlassPanel class="report-panel" :padded="false" data-testid="report-recommendations">
         <header class="panel-head">
@@ -814,6 +862,13 @@ onBeforeUnmount(() => {
 .report-hero__fact {
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
+}
+
+.report-hero__source {
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .report-hero__summary {

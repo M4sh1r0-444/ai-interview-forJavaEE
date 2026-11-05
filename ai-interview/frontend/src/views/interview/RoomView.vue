@@ -76,6 +76,12 @@ const hasNewMessages = ref(false)
 const modeLabel = computed(() =>
   store.detail ? INTERVIEW_MODE_LABELS[store.detail.mode] : '文字面试',
 )
+/** 个性化来源仅作标识：普通面试不会渲染这两个元素。 */
+const personalized = computed(() => store.detail?.personalized === true)
+const resumeSourceLabel = computed(() => {
+  const name = (store.detail?.resumeFileName ?? '').trim()
+  return name ? `来源：${name}` : '来源简历已删除或不可用'
+})
 const detailStatus = computed(() => store.detail?.status ?? null)
 const loadErrorCode = computed(() => (isBizError(store.loadError) ? store.loadError.code : null))
 const loadErrorTrace = computed(() =>
@@ -337,6 +343,19 @@ onBeforeUnmount(() => {
           <div class="room-header__tags">
             <el-tag effect="plain" size="small" round>{{ modeLabel }}</el-tag>
             <el-tag effect="plain" size="small" round>难度 {{ store.detail.difficulty }}</el-tag>
+            <el-tag
+              v-if="personalized"
+              type="success"
+              effect="light"
+              size="small"
+              round
+              data-testid="room-personalized-tag"
+            >
+              个性化面试
+            </el-tag>
+            <span v-if="personalized" class="room-header__source" data-testid="room-resume-source">
+              {{ resumeSourceLabel }}
+            </span>
             <span class="room-header__round">
               第 {{ store.displayRound }} / {{ store.detail.plannedRounds }} 题
             </span>
@@ -695,6 +714,15 @@ onBeforeUnmount(() => {
 .room-header__round {
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
+}
+
+.room-header__source {
+  max-width: 240px;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .room-header__side {

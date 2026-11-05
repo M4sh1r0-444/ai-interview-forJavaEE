@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * F6-3 契约检查（前端计划 §9.5）：
- * - 对后端 39 个 REST 接口做关键 shape / 错误码断言；
+ * F6-3 / RF5-2 契约检查（前端计划 §9.5、简历前端计划 §7.4）：
+ * - 对后端 39 个 REST 接口 + 15 条简历契约（RF01~RF15）做关键 shape / 错误码 / PII 断言；
  * - 只依赖 Node 22 内置 fetch（无第三方依赖）；
  * - 结果写入 artifacts/contract-check.json，任一断言失败退出码为 1。
  *
@@ -11,9 +11,10 @@
  *   CONTRACT_BASE_URL=http://127.0.0.1:8080 node scripts/contract-check.mjs
  *
  * 说明：脚本会创建带 E2E_CONTRACT_/e2e_contract_ 前缀的临时数据（用户/岗位/题目/知识片段/
- * 学习资源/面试会话），并在本次会话内尽量停用/逻辑删；最终由 qa/cleanup_e2e_data.sh 统一清理。
+ * 学习资源/面试会话/简历），并在本次会话内尽量停用/逻辑删；最终由 qa/cleanup_e2e_data.sh 统一清理。
+ * 简历断言覆盖 R-01~R-10、10008/10009/40002/40401、PII 脱敏与“普通面试无 resumeId”基线。
  */
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const BASE = (process.env.CONTRACT_BASE_URL || 'http://127.0.0.1:18080').replace(/\/$/, '')
@@ -26,6 +27,12 @@ const POSITION_NAME = `E2E-CONTRACT 岗位 ${RUN}`
 const QUESTION_CONTENT = `E2E-CONTRACT 题目 ${RUN}`
 const KNOWLEDGE_TITLE = `E2E-CONTRACT 知识片段 ${RUN}`
 const RESOURCE_TITLE = `E2E-CONTRACT 学习资源 ${RUN}`
+/** 简历样例（qa/samples）：demo 正常分析，short 固定解析失败。 */
+const SAMPLE_DIR = path.resolve(process.cwd(), '..', 'qa', 'samples')
+const RESUME_DEMO_SAMPLE = path.join(SAMPLE_DIR, 'resume_demo.md')
+const RESUME_SHORT_SAMPLE = path.join(SAMPLE_DIR, 'resume_short.txt')
+const RESUME_FILE_NAME = `E2E-CONTRACT-${RUN}.md`
+const RESUME_SHORT_FILE_NAME = `E2E-CONTRACT-${RUN}-short.txt`
 
 const STARTED_AT = new Date().toISOString()
 const results = []
@@ -42,6 +49,10 @@ const ctx = {
   positionId: null,
   resourceId: null,
   userId: null,
+  resumeId: null,
+  failedResumeId: null,
+  personalizedSessionId: null,
+  baselineSessionId: null,
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -185,6 +196,51 @@ async function pollAudioMessage(sessionId, token, timeoutMs = 15_000) {
     await sleep(300)
   }
   throw new Error('音频 USER 消息未在 15 秒内出现')
+}
+
+/** R-01：以真实样例文件 multipart 上传（Node 22 内置 FormData/Blob）。 */
+async function uploadResumeSample(token, filePath, { positionId, fileName } = {}) {
+  const name = fileName || path.basename(filePath)
+  const ext = path.extname(name).toLowerCase()
+  const mime =
+    ext === '.md' ? 'text/markdown' : ext === '.txt' ? 'text/plain' : 'application/octet-stream'
+  const form = new FormData()
+  form.append('file', new Blob([readFileSync(filePath)], { type: mime }), name)
+  if (positionId != null) form.append('positionId', String(positionId))
+  return http('POST', '/api/resumes', { token, form })
+}
+
+/** 轮询 R-03 直到进入目标状态；返回最后一次详情。 */
+async function pollResumeDetail(id, token, statuses, timeoutMs = 60_000) {
+  const deadline = Date.now() + timeoutMs
+  while (Date.now() < deadline) {
+    const response = await http('GET', `/api/resumes/${id}`, { token })
+    assertCode(response, 0)
+    const data = assertData(response)
+    if (statuses.includes(data.status)) return data
+    await sleep(500)
+  }
+  throw new Error(`简历 ${id} 未在 ${timeoutMs}ms 内进入 ${statuses.join('/')}`)
+}
+
+/** PII 脱敏事实：样例中的完整手机号/邮箱不得出现在详情或分析响应。 */
+function assertPiiFree(payload, label) {
+  const text = JSON.stringify(payload)
+  assert(!text.includes('13812345678'), `${label} 出现完整手机号`)
+  assert(!text.includes('zhangsan@example.com'), `${label} 出现完整邮箱`)
+}
+
+/** 尽力清理契约检查创建的会话（CREATED 直接中止）。 */
+async function cleanupSessions(token, ids) {
+  for (const id of ids) {
+    if (id == null) continue
+    const response = await http('POST', `/api/interviews/${id}/abort`, { token })
+    if (response.json?.code === 0) {
+      console.log(`🧹 已中止临时会话 id=${id}`)
+    } else if (response.json?.code !== 10005) {
+      console.warn(`⚠️ 临时会话 ${id} 清理失败：code=${response.json?.code}`)
+    }
+  }
 }
 
 async function main() {
@@ -912,6 +968,351 @@ async function main() {
     }
   }
 
+  // ===== 简历功能 R-01~R-10（RF5-2） =====
+  await check(
+    'RF01',
+    'R-01 上传 demo 简历（multipart + 可选岗位）',
+    'POST',
+    '/api/resumes',
+    async () => {
+      const response = await uploadResumeSample(ctx.studentToken, RESUME_DEMO_SAMPLE, {
+        positionId: 1,
+        fileName: RESUME_FILE_NAME,
+      })
+      assertHttp(response, 200)
+      assertCode(response, 0)
+      const data = assertData(response)
+      assert(isNumber(data.id), '简历 id 不是 number')
+      assert(data.fileName === RESUME_FILE_NAME, 'fileName 未回显')
+      assert(data.fileType === 'MD', `fileType 期望 MD，实际 ${data.fileType}`)
+      assert(isNumber(data.fileSize) && data.fileSize > 0, 'fileSize 异常')
+      assert(
+        ['ANALYZING', 'ANALYZED'].includes(data.status),
+        `status 期望 ANALYZING/ANALYZED，实际 ${data.status}`,
+      )
+      ctx.resumeId = data.id
+      return { id: data.id, status: data.status, fileType: data.fileType }
+    },
+  )
+
+  await check(
+    'RF02',
+    'R-03 轮询详情至 ANALYZED（analysis/digest/profile）',
+    'GET',
+    '/api/resumes/{id}',
+    async () => {
+      const detail = await pollResumeDetail(ctx.resumeId, ctx.studentToken, ['ANALYZED'])
+      assert(detail.analysis != null, 'ANALYZED 详情缺少 analysis')
+      assert(detail.digest != null, 'ANALYZED 详情缺少 digest')
+      assert(detail.profile != null, 'ANALYZED 详情缺少 profile')
+      assert(detail.analysis.resumeId === ctx.resumeId, 'analysis.resumeId 不匹配')
+      assertPiiFree(detail, 'R-03 详情')
+      return {
+        status: detail.status,
+        digestKeys: Object.keys(detail.digest),
+        profileKeys: Object.keys(detail.profile),
+      }
+    },
+  )
+
+  await check(
+    'RF03',
+    'R-04 分析结果 shape + 建议分级 + PII 脱敏',
+    'GET',
+    '/api/resumes/{id}/analysis',
+    async () => {
+      const response = await http('GET', `/api/resumes/${ctx.resumeId}/analysis`, {
+        token: ctx.studentToken,
+      })
+      assertHttp(response, 200)
+      assertCode(response, 0)
+      const data = assertData(response)
+      assert(isNumber(data.resumeId) && data.resumeId === ctx.resumeId, 'resumeId 不匹配')
+      assert(isString(data.provider) && data.provider.length > 0, 'provider 缺失')
+      assert(isNumber(data.overallScore), 'overallScore 不是 number')
+      assert(
+        data.dimensionScores != null && typeof data.dimensionScores === 'object',
+        'dimensionScores 缺失',
+      )
+      assert(Object.keys(data.dimensionScores).length === 6, '六维分数不完整')
+      assert(Array.isArray(data.strengths), 'strengths 不是数组')
+      assert(
+        Array.isArray(data.suggestions) &&
+          data.suggestions.length >= 3 &&
+          data.suggestions.length <= 8,
+        `suggestions 期望 3~8 条，实际 ${data.suggestions?.length}`,
+      )
+      data.suggestions.forEach((item) => {
+        assert(
+          ['HIGH', 'MEDIUM', 'LOW'].includes(item.riskLevel),
+          `riskLevel 非法：${item.riskLevel}`,
+        )
+        assert(
+          isString(item.title) && isString(item.issue) && isString(item.suggestion),
+          '建议字段缺失',
+        )
+      })
+      assert(isString(data.summary) && data.summary.length > 0, 'summary 缺失')
+      assertPiiFree(data, 'R-04 分析结果')
+      return {
+        score: data.overallScore,
+        dimensions: Object.keys(data.dimensionScores).length,
+        suggestions: data.suggestions.length,
+      }
+    },
+  )
+
+  await check('RF04', 'R-02 列表 Page 结构（仅本人简历）', 'GET', '/api/resumes', async () => {
+    const response = await http('GET', '/api/resumes?page=1&size=10', { token: ctx.studentToken })
+    assertHttp(response, 200)
+    assertCode(response, 0)
+    const data = assertData(response)
+    assert(isPage(data), '简历列表不是 Page 结构')
+    assert(Array.isArray(data.records) && data.records.length >= 1, '简历列表为空')
+    assert(
+      data.records.some((item) => item.id === ctx.resumeId),
+      '列表未包含刚上传的简历',
+    )
+    data.records.forEach((item) => {
+      assert(isNumber(item.id) && isString(item.fileName) && isString(item.status), '列表字段缺失')
+      assert(typeof item.isActive === 'boolean', 'isActive 不是 boolean')
+    })
+    return { total: data.total, size: data.size }
+  })
+
+  await check('RF05', 'R-02 size 超 50 → 40002', 'GET', '/api/resumes?page=1&size=51', async () => {
+    const response = await http('GET', '/api/resumes?page=1&size=51', { token: ctx.studentToken })
+    assertHttp(response, 400)
+    assertCode(response, 40002)
+    return { http: response.status, code: response.json.code }
+  })
+
+  await check(
+    'RF06',
+    'R-08 重点技能 matched/gaps/hitRatio',
+    'GET',
+    '/api/resumes/{id}/focus-skills',
+    async () => {
+      const response = await http('GET', `/api/resumes/${ctx.resumeId}/focus-skills?positionId=1`, {
+        token: ctx.studentToken,
+      })
+      assertHttp(response, 200)
+      assertCode(response, 0)
+      const data = assertData(response)
+      assert(data.resumeId === ctx.resumeId && data.positionId === 1, 'resumeId/positionId 不匹配')
+      assert(Array.isArray(data.matched) && data.matched.length > 0, 'matched 为空')
+      assert(Array.isArray(data.gaps), 'gaps 不是数组')
+      assert(isNumber(data.hitRatio) && data.hitRatio >= 0 && data.hitRatio <= 1, 'hitRatio 越界')
+      data.matched.forEach((item) => {
+        assert(isString(item.skillCode) && isString(item.skillName), 'matched 字段缺失')
+        assert(isNumber(item.weight), 'matched.weight 不是 number')
+      })
+      return { matched: data.matched.length, gaps: data.gaps.length, hitRatio: data.hitRatio }
+    },
+  )
+
+  await check(
+    'RF07',
+    'R-06 设为默认 → isActive=true',
+    'PUT',
+    '/api/resumes/{id}/active',
+    async () => {
+      const response = await http('PUT', `/api/resumes/${ctx.resumeId}/active`, {
+        token: ctx.studentToken,
+      })
+      assertHttp(response, 200)
+      assertCode(response, 0)
+      const data = assertData(response)
+      assert(data.isActive === true, 'isActive 不为 true')
+      const detail = await http('GET', `/api/resumes/${ctx.resumeId}`, { token: ctx.studentToken })
+      assertCode(detail, 0)
+      assert(assertData(detail).isActive === true, '详情 isActive 未回显')
+      return { id: data.id, isActive: data.isActive }
+    },
+  )
+
+  await check(
+    'RF08',
+    'R-09 带 ANALYZED resumeId 创建 → personalized=true',
+    'POST',
+    '/api/interviews',
+    async () => {
+      const response = await http('POST', '/api/interviews', {
+        token: ctx.studentToken,
+        body: {
+          positionId: 1,
+          mode: 'TEXT',
+          difficulty: 2,
+          rounds: 5,
+          durationMinutes: 15,
+          resumeId: ctx.resumeId,
+        },
+      })
+      assertHttp(response, 200)
+      assertCode(response, 0)
+      const data = assertData(response)
+      assert(data.personalized === true, 'personalized 不为 true')
+      assert(data.resumeId === ctx.resumeId, '会话 resumeId 不匹配')
+      assert(data.resumeFileName === RESUME_FILE_NAME, '会话 resumeFileName 不匹配')
+      ctx.personalizedSessionId = data.id
+      return { id: data.id, personalized: data.personalized, resumeFileName: data.resumeFileName }
+    },
+  )
+
+  await check('RF09', 'R-10 详情含个性化三字段', 'GET', '/api/interviews/{id}', async () => {
+    const response = await http('GET', `/api/interviews/${ctx.personalizedSessionId}`, {
+      token: ctx.studentToken,
+    })
+    assertHttp(response, 200)
+    assertCode(response, 0)
+    const data = assertData(response)
+    assert(data.personalized === true, 'personalized 不为 true')
+    assert(data.resumeId === ctx.resumeId, 'resumeId 缺失')
+    assert(data.resumeFileName === RESUME_FILE_NAME, 'resumeFileName 缺失')
+    return {
+      personalized: data.personalized,
+      resumeId: data.resumeId,
+      resumeFileName: data.resumeFileName,
+    }
+  })
+
+  await check(
+    'RF10',
+    'R-09 不带 resumeId → personalized=false 且无来源字段',
+    'POST',
+    '/api/interviews',
+    async () => {
+      const response = await http('POST', '/api/interviews', {
+        token: ctx.studentToken,
+        body: { positionId: 1, mode: 'TEXT', difficulty: 2, rounds: 5, durationMinutes: 15 },
+      })
+      assertHttp(response, 200)
+      assertCode(response, 0)
+      const data = assertData(response)
+      assert(data.personalized === false, 'personalized 期望 false')
+      assert(!('resumeId' in data), '普通会话不应出现 resumeId')
+      assert(!('resumeFileName' in data), '普通会话不应出现 resumeFileName')
+      ctx.baselineSessionId = data.id
+      return { id: data.id, personalized: data.personalized }
+    },
+  )
+
+  await check(
+    'RF11',
+    'R-05 重新分析受理并回到 ANALYZED',
+    'POST',
+    '/api/resumes/{id}/reanalyze',
+    async () => {
+      const response = await http('POST', `/api/resumes/${ctx.resumeId}/reanalyze`, {
+        token: ctx.studentToken,
+      })
+      assertHttp(response, 200)
+      assertCode(response, 0)
+      const data = assertData(response)
+      assert(
+        ['ANALYZING', 'ANALYZED'].includes(data.status),
+        `reanalyze status 异常：${data.status}`,
+      )
+      const detail = await pollResumeDetail(ctx.resumeId, ctx.studentToken, ['ANALYZED'])
+      assert(detail.analysis != null, '重新分析后 analysis 缺失')
+      return { acceptedStatus: data.status, finalStatus: detail.status }
+    },
+  )
+
+  await check(
+    'RF12',
+    'R-01 短文本 → code=0 且 status=FAILED（[PARSE]）',
+    'POST',
+    '/api/resumes',
+    async () => {
+      const response = await uploadResumeSample(ctx.studentToken, RESUME_SHORT_SAMPLE, {
+        fileName: RESUME_SHORT_FILE_NAME,
+      })
+      assertHttp(response, 200)
+      assertCode(response, 0)
+      const data = assertData(response)
+      assert(data.status === 'FAILED', `status 期望 FAILED，实际 ${data.status}`)
+      assert(
+        isString(data.failReason) && data.failReason.startsWith('[PARSE]'),
+        'failReason 缺少 [PARSE] 前缀',
+      )
+      ctx.failedResumeId = data.id
+      return { id: data.id, status: data.status, failReason: data.failReason }
+    },
+  )
+
+  await check('RF13', 'R-04 解析失败 → 10008', 'GET', '/api/resumes/{id}/analysis', async () => {
+    const response = await http('GET', `/api/resumes/${ctx.failedResumeId}/analysis`, {
+      token: ctx.studentToken,
+    })
+    assertHttp(response, 200)
+    assertCode(response, 10008)
+    return { code: response.json.code }
+  })
+
+  await check('RF14', 'R-09 用 FAILED 简历创建 → 10009', 'POST', '/api/interviews', async () => {
+    const response = await http('POST', '/api/interviews', {
+      token: ctx.studentToken,
+      body: {
+        positionId: 1,
+        mode: 'TEXT',
+        difficulty: 2,
+        rounds: 5,
+        durationMinutes: 15,
+        resumeId: ctx.failedResumeId,
+      },
+    })
+    assertHttp(response, 200)
+    assertCode(response, 10009)
+    return { code: response.json.code }
+  })
+
+  await check(
+    'RF15',
+    'R-07 删除后列表不可见，引用创建 → 40401',
+    'DELETE',
+    '/api/resumes/{id}',
+    async () => {
+      const deleted = await http('DELETE', `/api/resumes/${ctx.resumeId}`, {
+        token: ctx.studentToken,
+      })
+      assertHttp(deleted, 200)
+      assertCode(deleted, 0)
+      assert(assertData(deleted).deleted === true, 'deleted 不为 true')
+
+      const list = await http('GET', '/api/resumes?page=1&size=50', { token: ctx.studentToken })
+      assertCode(list, 0)
+      assert(
+        !assertData(list).records.some((item) => item.id === ctx.resumeId),
+        '逻辑删除后列表仍可见',
+      )
+
+      const created = await http('POST', '/api/interviews', {
+        token: ctx.studentToken,
+        body: {
+          positionId: 1,
+          mode: 'TEXT',
+          difficulty: 2,
+          rounds: 5,
+          durationMinutes: 15,
+          resumeId: ctx.resumeId,
+        },
+      })
+      assertHttp(created, 200)
+      assertCode(created, 40401)
+      return { deleted: true, createCode: created.json.code }
+    },
+  )
+
+  // 清理失败简历 + 临时会话；简历删除不影响已创建的会话（RF08 已断言来源）。
+  if (ctx.failedResumeId != null) {
+    const cleanup = await http('DELETE', `/api/resumes/${ctx.failedResumeId}`, {
+      token: ctx.studentToken,
+    })
+    if (cleanup.json?.code === 0) console.log(`🧹 已删除失败简历 id=${ctx.failedResumeId}`)
+  }
+  await cleanupSessions(ctx.studentToken, [ctx.personalizedSessionId, ctx.baselineSessionId])
+
   // ===== 错误码 =====
   await check('E10002', '错误密码 → 10002', 'POST', '/api/auth/login', async () => {
     const response = await http('POST', '/api/auth/login', {
@@ -979,6 +1380,7 @@ async function main() {
   })
 
   const endpointResults = results.filter((item) => /^\d{2}$/.test(item.id))
+  const resumeResults = results.filter((item) => item.id.startsWith('RF'))
   const errorResults = results.filter((item) => item.id.startsWith('E'))
   const failed = results.filter((item) => !item.ok)
   const summary = {
@@ -989,6 +1391,10 @@ async function main() {
       total: endpointResults.length,
       passed: endpointResults.filter((i) => i.ok).length,
     },
+    resumeChecks: {
+      total: resumeResults.length,
+      passed: resumeResults.filter((i) => i.ok).length,
+    },
     errorCodes: { total: errorResults.length, passed: errorResults.filter((i) => i.ok).length },
     failed: failed.length,
     temporaryData: {
@@ -998,6 +1404,10 @@ async function main() {
       resourceId: ctx.resourceId,
       textSessionId: ctx.textSessionId,
       audioSessionId: ctx.audioSessionId,
+      resumeId: ctx.resumeId,
+      failedResumeId: ctx.failedResumeId,
+      personalizedSessionId: ctx.personalizedSessionId,
+      baselineSessionId: ctx.baselineSessionId,
     },
     results,
   }
@@ -1007,6 +1417,7 @@ async function main() {
 
   console.log('\n================ 契约检查汇总 ================')
   console.log(`REST 接口：${summary.endpoints.passed}/${summary.endpoints.total}`)
+  console.log(`简历契约：${summary.resumeChecks.passed}/${summary.resumeChecks.total}`)
   console.log(`错误码：  ${summary.errorCodes.passed}/${summary.errorCodes.total}`)
   console.log(`失败：    ${summary.failed}`)
   console.log(`报告：    ${OUT}`)

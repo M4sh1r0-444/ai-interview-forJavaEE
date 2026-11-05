@@ -33,7 +33,9 @@ const hasSaved = computed(() => config.value !== null)
 /** 密文解密失败（加密密钥已轮换）：需重新输入 API Key 保存 */
 const keyBroken = computed(() => !!config.value?.hasApiKey && !config.value?.apiKeyMasked)
 
-const apiUrlValid = computed(() => /^https?:\/\/\S+\.\S+/.test(form.apiUrl.trim()) && form.apiUrl.trim().length <= 500)
+const apiUrlValid = computed(
+  () => /^https?:\/\/\S+\.\S+/.test(form.apiUrl.trim()) && form.apiUrl.trim().length <= 500,
+)
 const apiKeyValid = computed(() => form.apiKey.length <= 200)
 const modelValid = computed(() => form.model.trim().length >= 1 && form.model.trim().length <= 100)
 const valid = computed(() => apiUrlValid.value && apiKeyValid.value && modelValid.value)
@@ -127,16 +129,12 @@ async function runTest(): Promise<void> {
 
 async function clearConfig(): Promise<void> {
   try {
-    await ElMessageBox.confirm(
-      '清除后将恢复使用平台默认 AI 服务，确认清除个人配置？',
-      '清除配置',
-      {
-        type: 'warning',
-        confirmButtonText: '清除配置',
-        cancelButtonText: '取消',
-        confirmButtonClass: 'el-button--danger',
-      },
-    )
+    await ElMessageBox.confirm('清除后将恢复使用平台默认 AI 服务，确认清除个人配置？', '清除配置', {
+      type: 'warning',
+      confirmButtonText: '清除配置',
+      cancelButtonText: '取消',
+      confirmButtonClass: 'el-button--danger',
+    })
   } catch {
     return
   }
@@ -173,7 +171,12 @@ onMounted(load)
       show-back
     >
       <template #actions>
-        <el-button :loading="testing" :disabled="!canTest" data-testid="ai-config-test" @click="runTest">
+        <el-button
+          :loading="testing"
+          :disabled="!canTest"
+          data-testid="ai-config-test"
+          @click="runTest"
+        >
           测试连通性
         </el-button>
         <el-button
@@ -194,7 +197,13 @@ onMounted(load)
           <h2>个人 AI 服务</h2>
           <p>OpenAI 兼容接口（如通义千问兼容模式、DeepSeek、本地 Ollama 网关等）。</p>
         </div>
-        <el-tag :type="statusTag.type" effect="plain" round size="small" data-testid="ai-config-status">
+        <el-tag
+          :type="statusTag.type"
+          effect="plain"
+          round
+          size="small"
+          data-testid="ai-config-status"
+        >
           {{ statusTag.text }}
         </el-tag>
       </header>
@@ -220,8 +229,16 @@ onMounted(load)
         </div>
       </dl>
 
-      <el-form class="ai-config-form" label-width="88px" data-testid="ai-config-form" @submit.prevent>
-        <el-form-item label="接口地址" :error="apiUrlValid ? '' : '需为 http(s):// 开头的完整接口地址'">
+      <el-form
+        class="ai-config-form"
+        label-width="88px"
+        data-testid="ai-config-form"
+        @submit.prevent
+      >
+        <el-form-item
+          label="接口地址"
+          :error="apiUrlValid ? '' : '需为 http(s):// 开头的完整接口地址'"
+        >
           <el-input
             v-model="form.apiUrl"
             maxlength="500"
@@ -231,10 +248,7 @@ onMounted(load)
           />
         </el-form-item>
 
-        <el-form-item
-          label="API Key"
-          :error="apiKeyValid ? '' : 'API Key 不能超过 200 字符'"
-        >
+        <el-form-item label="API Key" :error="apiKeyValid ? '' : 'API Key 不能超过 200 字符'">
           <el-input
             v-model="form.apiKey"
             type="password"
@@ -255,8 +269,18 @@ onMounted(load)
           />
         </el-form-item>
 
-        <p v-if="testResult" class="ai-config-test-result" :class="testResult.ok ? 'is-ok' : 'is-fail'" role="status" data-testid="ai-config-test-result">
-          {{ testResult.ok ? `连通正常，耗时 ${testResult.latencyMs ?? '—'} ms` : `连通失败：${testResult.message}` }}
+        <p
+          v-if="testResult"
+          class="ai-config-test-result"
+          :class="testResult.ok ? 'is-ok' : 'is-fail'"
+          role="status"
+          data-testid="ai-config-test-result"
+        >
+          {{
+            testResult.ok
+              ? `连通正常，耗时 ${testResult.latencyMs ?? '—'} ms`
+              : `连通失败：${testResult.message}`
+          }}
         </p>
 
         <p v-if="error" class="ai-config-form__error" role="alert">
@@ -278,7 +302,9 @@ onMounted(load)
           <el-button :disabled="!dirty || saving" data-testid="ai-config-reset" @click="reset">
             放弃修改
           </el-button>
-          <span class="ai-config-form__hint">保存后即时生效；个人服务故障时自动降级，不会中断面试。</span>
+          <span class="ai-config-form__hint"
+            >保存后即时生效；个人服务故障时自动降级，不会中断面试。</span
+          >
         </div>
       </el-form>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowRight,
@@ -13,12 +13,14 @@ import {
 import { errorMessage, isBizError } from '@/api/http'
 import { createInterview } from '@/api/interview'
 import { getPosition, getPositionSkills, listPositions } from '@/api/position'
+import { getFocusSkills, listResumes } from '@/api/resume'
 import EmptyState from '@/components/common/EmptyState.vue'
 import GlassPanel from '@/components/common/GlassPanel.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import { useInterviewCapabilities } from '@/composables/useInterviewCapabilities'
 import type { CreateInterviewPayload, InterviewMode } from '@/types/interview'
 import type { PositionVO, SkillVO } from '@/types/position'
+import type { FocusSkillsVO, ResumeItemVO } from '@/types/resume'
 import { INTERVIEW_LIMITS, INTERVIEW_MODE_LABELS } from '@/utils/constants'
 import { formatPercent } from '@/utils/format'
 
@@ -46,6 +48,20 @@ const formError = ref('')
 const traceId = ref('')
 const roundsAdjusted = ref(false)
 
+/** 个性化面试（R-08/R-09）：开关关闭时不加载简历、不发送 resumeId。 */
+const personalizedEnabled = ref(false)
+const resumes = ref<ResumeItemVO[]>([])
+const resumeLoading = ref(false)
+const resumeError = ref('')
+const selectedResumeId = ref<number | null>(null)
+const focus = ref<FocusSkillsVO | null>(null)
+const focusLoading = ref(false)
+const focusError = ref('')
+
+let resumeController: AbortController | null = null
+let focusController: AbortController | null = null
+let focusSeq = 0
+
 const form = reactive<SetupForm>({
   positionId: null,
   mode: 'TEXT',
@@ -71,8 +87,23 @@ const difficultyLabel = computed(
 )
 const modeLabel = computed(() => INTERVIEW_MODE_LABELS[form.mode])
 const audioDisabled = computed(() => !capabilities.audioSupported)
+const analyzedResumes = computed(() => resumes.value.filter((item) => item.status === 'ANALYZED'))
+const otherResumeCount = computed(() => resumes.value.length - analyzedResumes.value.length)
+const selectedResume = computed(
+  () => analyzedResumes.value.find((item) => item.id === selectedResumeId.value) ?? null,
+)
+const personalizedReady = computed(
+  () =>
+    !personalizedEnabled.value ||
+    (!resumeLoading.value && !resumeError.value && selectedResume.value != null),
+)
 const canStart = computed(
-  () => !loading.value && !positionLoading.value && !!position.value && skills.value.length > 0,
+  () =>
+    !loading.value &&
+    !positionLoading.value &&
+    !!position.value &&
+    skills.value.length > 0 &&
+    personalizedReady.value,
 )
 const defaultRoundsLabel = computed(() => position.value?.defaultRounds ?? 6)
 const weightTotal = computed(() =>
@@ -124,6 +155,8 @@ async function loadPosition(id: number, options: { syncRoute?: boolean } = {}): 
     if (skills.value.length === 0) {
       positionError.value = '该岗位能力模型尚未配置技能，暂时无法开始面试'
     }
+    // 岗位变化会改变技能匹配范围：已开启个性化时重新拉取 R-08（失败不阻塞创建）。
+    if (personalizedEnabled.value) void loadFocusPreview()
     if (options.syncRoute) {
       await router.replace({
         name: 'interview-setup',
@@ -136,6 +169,7 @@ async function loadPosition(id: number, options: { syncRoute?: boolean } = {}): 
     form.positionId = null
     positionError.value = errorMessage(error, '岗位信息加载失败')
     traceId.value = isBizError(error) ? (error.traceId ?? '') : ''
+    clearFocusPreview()
   } finally {
     positionLoading.value = false
   }
@@ -144,6 +178,123 @@ async function loadPosition(id: number, options: { syncRoute?: boolean } = {}): 
 async function handlePositionChange(value: number | null): Promise<void> {
   if (value == null || value === position.value?.id) return
   await loadPosition(value, { syncRoute: true })
+}
+
+function goResumeManagement(): void {
+  void router.push({ name: 'resumes', query: { focus: 'upload' } })
+}
+
+function resumeOptionLabel(resume: ResumeItemVO): string {
+  const score = resume.overallScore != null ? ` · ${resume.overallScore} 分` : ''
+  return `${resume.fileName}${score}${resume.isActive ? ' · 默认' : ''}`
+}
+
+function abortFocusPreview(): void {
+  focusController?.abort()
+  focusController = null
+  focusSeq += 1
+}
+
+function clearFocusPreview(): void {
+  abortFocusPreview()
+  focus.value = null
+  focusError.value = ''
+  focusLoading.value = false
+}
+
+/**
+ * 加载可用的 ANALYZED 简历（R-02）：
+ * 每用户最多保留 20 份，size=50 单页足够；仍按分页结构消费。
+ * 默认选中 isActive，否则第一份；旧请求作废。
+ */
+async function loadResumeOptions(): Promise<void> {
+  resumeController?.abort()
+  const controller = new AbortController()
+  resumeController = controller
+  resumeLoading.value = true
+  resumeError.value = ''
+  try {
+    const page = await listResumes({ page: 1, size: 50, signal: controller.signal })
+    if (controller.signal.aborted) return
+    resumes.value = page.records ?? []
+    const analyzed = resumes.value.filter((item) => item.status === 'ANALYZED')
+    const current = analyzed.find((item) => item.id === selectedResumeId.value)
+    selectedResumeId.value =
+      current?.id ?? analyzed.find((item) => item.isActive)?.id ?? analyzed[0]?.id ?? null
+    void loadFocusPreview()
+  } catch (error) {
+    if (controller.signal.aborted) return
+    resumes.value = []
+    selectedResumeId.value = null
+    resumeError.value = errorMessage(error, '简历列表加载失败')
+    clearFocusPreview()
+  } finally {
+    if (!controller.signal.aborted) resumeLoading.value = false
+  }
+}
+
+function handlePersonalizedToggle(value: string | number | boolean): void {
+  const enabled = value === true
+  personalizedEnabled.value = enabled
+  formError.value = ''
+  if (!enabled) {
+    resumeController?.abort()
+    resumeController = null
+    resumeLoading.value = false
+    resumeError.value = ''
+    selectedResumeId.value = null
+    clearFocusPreview()
+    return
+  }
+  void loadResumeOptions()
+}
+
+function handleResumeChange(value: number | string | null | undefined): void {
+  const parsed = typeof value === 'number' ? value : Number(value)
+  selectedResumeId.value = Number.isInteger(parsed) && parsed > 0 ? parsed : null
+  void loadFocusPreview()
+}
+
+/**
+ * R-08 重点考察预览：只看命中/缺口/命中率，失败不阻塞创建。
+ * 40401 视为简历失效：清空选择并刷新列表；其他错误只做内联提示。
+ */
+async function loadFocusPreview(): Promise<void> {
+  const resumeId = selectedResumeId.value
+  const positionId = form.positionId
+  if (!personalizedEnabled.value || resumeId == null || positionId == null) {
+    clearFocusPreview()
+    return
+  }
+
+  abortFocusPreview()
+  const controller = new AbortController()
+  focusController = controller
+  const seq = ++focusSeq
+  focusLoading.value = true
+  focusError.value = ''
+  focus.value = null
+
+  try {
+    const data = await getFocusSkills(resumeId, positionId, controller.signal)
+    if (seq !== focusSeq || controller.signal.aborted) return
+    focus.value = data
+  } catch (error) {
+    if (seq !== focusSeq || controller.signal.aborted) return
+    focus.value = null
+    if (isBizError(error) && error.code === 40401) {
+      focusError.value = '简历不存在或无权访问，请重新选择'
+      selectedResumeId.value = null
+      // 重新加载会按 isActive/第一份恢复选择，并再次触发预览。
+      void loadResumeOptions()
+    } else if (isBizError(error) && error.code === 40001) {
+      focusError.value = '岗位或简历参数不匹配，请重新选择'
+    } else {
+      focusError.value = '预览暂不可用，不影响创建面试'
+    }
+  } finally {
+    if (seq === focusSeq) focusLoading.value = false
+  }
 }
 
 async function load(): Promise<void> {
@@ -210,6 +361,20 @@ function normalizeForm(): boolean {
     formError.value = '岗位能力模型为空，暂时无法开始面试'
     return false
   }
+  if (personalizedEnabled.value) {
+    if (resumeLoading.value) {
+      formError.value = '正在加载简历列表，请稍候'
+      return false
+    }
+    if (resumeError.value) {
+      formError.value = '简历列表加载失败，请重试或关闭个性化面试'
+      return false
+    }
+    if (selectedResume.value == null) {
+      formError.value = '请选择一份已完成分析的简历，或关闭个性化面试'
+      return false
+    }
+  }
   return true
 }
 
@@ -225,6 +390,10 @@ async function handleSubmit(): Promise<void> {
     rounds: form.rounds,
     durationMinutes: form.durationMinutes,
   }
+  // 关闭个性化时绝不出现 resumeId 键，保持普通面试 payload 逐字段一致。
+  if (personalizedEnabled.value && selectedResumeId.value != null) {
+    payload.resumeId = selectedResumeId.value
+  }
   try {
     const detail = await createInterview(payload)
     await router.push({
@@ -235,8 +404,19 @@ async function handleSubmit(): Promise<void> {
   } catch (error) {
     formError.value = errorMessage(error, '创建面试失败，请稍后重试')
     traceId.value = isBizError(error) ? (error.traceId ?? '') : ''
-    if (isBizError(error) && error.code === 40401) {
-      positionError.value = '岗位不存在或已停用，请重新选择'
+    if (isBizError(error) && error.code === 10009) {
+      // 简历在选中后被重分析/回退：保留表单，刷新简历列表供重新选择。
+      formError.value = '该简历尚未完成分析，请重新选择或关闭个性化面试'
+      if (personalizedEnabled.value) void loadResumeOptions()
+    } else if (isBizError(error) && error.code === 40401) {
+      if (personalizedEnabled.value && selectedResumeId.value != null) {
+        formError.value = '所选简历不存在或无权访问，请重新选择或关闭个性化面试'
+        selectedResumeId.value = null
+        clearFocusPreview()
+        void loadResumeOptions()
+      } else {
+        positionError.value = '岗位不存在或已停用，请重新选择'
+      }
     }
   } finally {
     submitting.value = false
@@ -253,6 +433,12 @@ function retry(): void {
 
 onMounted(() => {
   void load()
+})
+
+onBeforeUnmount(() => {
+  resumeController?.abort()
+  resumeController = null
+  abortFocusPreview()
 })
 </script>
 
@@ -345,9 +531,153 @@ onMounted(() => {
           </div>
         </GlassPanel>
 
+        <GlassPanel class="section" data-testid="setup-personalized">
+          <header class="section__header section__header--with-switch">
+            <span class="section__index">02</span>
+            <div class="section__heading">
+              <h2 class="section__title">个性化面试（可选）</h2>
+              <p class="section__subtitle">
+                基于已分析简历优先覆盖相关技能，并在报告中给出“简历自述 vs 本场实测”对比。
+              </p>
+            </div>
+            <el-switch
+              v-model="personalizedEnabled"
+              class="section__switch"
+              active-text="开启"
+              inactive-text="关闭"
+              inline-prompt
+              data-testid="setup-personalized-switch"
+              @change="handlePersonalizedToggle"
+            />
+          </header>
+
+          <p v-if="!personalizedEnabled" class="personalized__off">
+            默认关闭：按岗位能力模型通用组卷，创建请求不携带简历信息。
+          </p>
+
+          <div v-else class="personalized">
+            <p v-if="resumeLoading" class="personalized__hint">正在加载已分析的简历…</p>
+
+            <div v-else-if="resumeError" class="personalized__error" role="alert">
+              <span>{{ resumeError }}</span>
+              <el-button text type="primary" size="small" @click="loadResumeOptions"
+                >重试</el-button
+              >
+            </div>
+
+            <div
+              v-else-if="analyzedResumes.length === 0"
+              class="personalized__empty"
+              data-testid="setup-resume-empty"
+            >
+              <p class="personalized__empty-title">还没有可用的已分析简历</p>
+              <p class="personalized__empty-hint">
+                <template v-if="otherResumeCount > 0">
+                  另有 {{ otherResumeCount }} 份简历正在分析或分析失败，可到简历管理页查看进度。
+                </template>
+                <template v-else>先上传一份简历并等待分析完成，即可用于个性化面试。</template>
+              </p>
+              <el-button type="primary" plain size="small" @click="goResumeManagement">
+                去上传简历
+              </el-button>
+            </div>
+
+            <template v-else>
+              <div class="personalized__picker">
+                <el-select
+                  v-model="selectedResumeId"
+                  placeholder="选择一份已分析简历"
+                  size="large"
+                  class="personalized__select"
+                  data-testid="setup-resume-select"
+                  @change="handleResumeChange"
+                >
+                  <el-option
+                    v-for="item in analyzedResumes"
+                    :key="item.id"
+                    :label="resumeOptionLabel(item)"
+                    :value="item.id"
+                  >
+                    <span class="resume-option">
+                      <span class="resume-option__name">{{ item.fileName }}</span>
+                      <span class="resume-option__meta">
+                        <el-tag v-if="item.isActive" size="small" effect="plain" round>默认</el-tag>
+                        <span v-if="item.overallScore != null">{{ item.overallScore }} 分</span>
+                      </span>
+                    </span>
+                  </el-option>
+                </el-select>
+                <el-button text type="primary" size="small" @click="loadResumeOptions">
+                  刷新列表
+                </el-button>
+              </div>
+              <p class="personalized__hint">
+                简历绑定岗位可与当前面试岗位不同；命中按当前岗位技能计算。
+                <el-button text type="primary" size="small" @click="goResumeManagement">
+                  管理简历
+                </el-button>
+              </p>
+
+              <div v-if="selectedResume" class="focus" data-testid="setup-focus-preview">
+                <div class="focus__head">
+                  <strong>重点考察预览</strong>
+                  <span v-if="focus" class="focus__ratio">
+                    命中率 {{ formatPercent(focus.hitRatio) }}
+                  </span>
+                </div>
+
+                <p v-if="focusLoading" class="focus__hint">正在计算命中技能…</p>
+                <p
+                  v-else-if="focusError"
+                  class="focus__notice focus__notice--warning"
+                  role="status"
+                >
+                  {{ focusError }}
+                </p>
+                <template v-else-if="focus">
+                  <p v-if="focus.matched.length === 0" class="focus__notice">
+                    简历与岗位技能暂无交集，将按通用策略组卷。
+                  </p>
+                  <div v-if="focus.matched.length > 0" class="focus__group">
+                    <span class="focus__label">命中技能</span>
+                    <ul class="focus-chips">
+                      <li
+                        v-for="skill in focus.matched"
+                        :key="skill.skillCode"
+                        :title="(skill.matchedTerms ?? []).join('、') || skill.skillName"
+                      >
+                        {{ skill.skillName }}
+                        <small v-if="skill.weight != null">
+                          {{ formatPercent(skill.weight) }}
+                        </small>
+                      </li>
+                    </ul>
+                  </div>
+                  <div v-if="focus.gaps.length > 0" class="focus__group">
+                    <span class="focus__label">缺口技能</span>
+                    <ul class="focus-chips focus-chips--gap">
+                      <li v-for="skill in focus.gaps" :key="skill.skillCode">
+                        {{ skill.skillName }}
+                        <small>简历未体现</small>
+                      </li>
+                    </ul>
+                  </div>
+                  <p
+                    v-if="focus.matched.length === 0 && focus.gaps.length === 0"
+                    class="focus__hint"
+                  >
+                    暂无预览结果，仍可继续创建。
+                  </p>
+                </template>
+                <p v-else class="focus__hint">选择简历后显示重点技能预览。</p>
+              </div>
+            </template>
+          </div>
+        </GlassPanel>
+
         <GlassPanel class="section">
           <header class="section__header">
-            <span class="section__index">02</span>
+            <span class="section__index">03</span>
             <div>
               <h2 class="section__title">作答方式</h2>
               <p class="section__subtitle">文字模式最稳定；语音模式在支持的浏览器上可用。</p>
@@ -421,7 +751,7 @@ onMounted(() => {
 
         <GlassPanel class="section">
           <header class="section__header">
-            <span class="section__index">03</span>
+            <span class="section__index">04</span>
             <div>
               <h2 class="section__title">难度与规模</h2>
               <p class="section__subtitle">主问题难度在组卷时锁定；追问会按回答质量自适应。</p>
@@ -517,6 +847,18 @@ onMounted(() => {
             <div>
               <dt>时长</dt>
               <dd>{{ form.durationMinutes }} 分钟</dd>
+            </div>
+            <div>
+              <dt>个性化面试</dt>
+              <dd>{{ personalizedEnabled ? '开启' : '关闭' }}</dd>
+            </div>
+            <div v-if="personalizedEnabled">
+              <dt>来源简历</dt>
+              <dd class="summary__resume">{{ selectedResume?.fileName || '未选择' }}</dd>
+            </div>
+            <div v-if="personalizedEnabled && focus">
+              <dt>重点技能命中率</dt>
+              <dd>{{ formatPercent(focus.hitRatio) }}</dd>
             </div>
             <div>
               <dt>技能覆盖</dt>
@@ -656,6 +998,204 @@ onMounted(() => {
   background: rgba(254, 242, 242, 0.72);
   color: var(--color-danger);
   font-size: var(--font-size-sm);
+}
+
+.section__header--with-switch {
+  align-items: center;
+}
+
+.section__heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.section__switch {
+  flex: none;
+}
+
+.personalized__off,
+.personalized__hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.65;
+}
+
+.personalized__off {
+  padding: var(--space-3);
+  border: 1px dashed var(--glass-border-strong);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.personalized__picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.personalized__select {
+  width: min(440px, 100%);
+}
+
+.personalized__error {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid rgba(220, 38, 38, 0.22);
+  border-radius: var(--radius-md);
+  background: rgba(254, 242, 242, 0.72);
+  color: var(--color-danger);
+  font-size: var(--font-size-sm);
+}
+
+.personalized__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px dashed var(--glass-border-strong);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.personalized__empty-title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+}
+
+.personalized__empty-hint {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.65;
+}
+
+.resume-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.resume-option__name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.resume-option__meta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+}
+
+.focus {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: var(--radius-md);
+  background: rgba(239, 246, 255, 0.5);
+}
+
+.focus__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.focus__head strong {
+  font-size: var(--font-size-sm);
+}
+
+.focus__ratio {
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.focus__hint {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+}
+
+.focus__notice {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.42);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+}
+
+.focus__notice--warning {
+  border-color: rgba(217, 119, 6, 0.28);
+  background: rgba(255, 247, 237, 0.72);
+  color: var(--color-warning);
+}
+
+.focus__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.focus__label {
+  flex: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.focus-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.focus-chips li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 4px 9px;
+  border: 1px solid rgba(37, 99, 235, 0.16);
+  border-radius: var(--radius-pill);
+  background: rgba(37, 99, 235, 0.07);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.focus-chips li small {
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.focus-chips--gap li {
+  border-color: rgba(148, 163, 184, 0.28);
+  background: rgba(255, 255, 255, 0.32);
+  color: var(--color-text-tertiary);
+}
+
+.focus-chips--gap li small {
+  color: var(--color-text-tertiary);
 }
 
 .position-select {
@@ -924,6 +1464,12 @@ onMounted(() => {
   font-weight: 700;
 }
 
+.summary__resume {
+  max-width: 62%;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
 .summary__error {
   padding: var(--space-3);
   border: 1px solid rgba(220, 38, 38, 0.24);
@@ -987,6 +1533,15 @@ onMounted(() => {
   .mode-grid,
   .field-grid {
     grid-template-columns: 1fr;
+  }
+
+  .section__header--with-switch {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .section__switch {
+    margin-left: 46px;
   }
 }
 </style>

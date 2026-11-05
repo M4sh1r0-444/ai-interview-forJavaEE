@@ -1,6 +1,7 @@
 export * from '@/api/auth'
 export * from '@/api/position'
 export * from '@/api/interview'
+export * from '@/api/resume'
 export * from '@/api/growth'
 export * from '@/api/admin'
 export * from '@/api/aiConfig'

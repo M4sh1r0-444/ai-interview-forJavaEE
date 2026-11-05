@@ -2,6 +2,7 @@
 import {
   Briefcase,
   Clock,
+  Document,
   HomeFilled,
   MagicStick,
   TrendCharts,
@@ -14,6 +15,7 @@ import type { ShellMenuItem } from '@/components/layout/types'
 const menuItems: ShellMenuItem[] = [
   { path: '/home', label: '首页', icon: HomeFilled },
   { path: '/positions', label: '岗位选择', icon: Briefcase },
+  { path: '/resumes', label: '简历管理', icon: Document },
   { path: '/history', label: '面试历史', icon: Clock },
   { path: '/growth', label: '能力成长', icon: TrendCharts },
   { path: '/recommendations', label: '学习推荐', icon: MagicStick },

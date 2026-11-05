@@ -7,7 +7,7 @@
 
 ## 1. 项目简介
 
-面向学生求职场景的 **AI 模拟面试与能力提升平台**（当前交付后端 M1~M6 + 增量 R1~R4 + 前端 F1~F6）。学生选择目标岗位后，系统自动组卷并驱动大模型进行**多轮模拟面试**（支持动态追问、追问难度/提示强度自适应；主问题在组卷时按目标难度一次锁定、回答期间不漂移），面试结束后产出**六维评估报告**，并基于能力短板给出**学习资源推荐与成长曲线**。增量功能支持**上传简历 → PII 脱敏解析 → AI 多维评分与分级改进建议 → 个性化面试**（按简历技能偏好组卷、题干结合项目经历改写、追问深挖项目细节、报告"简历 vs 实测"对比）。
+面向学生求职场景的 **AI 模拟面试与能力提升平台**（当前交付后端 M1~M6 + 增量 R1~R4 + 前端 F1~F6 + 简历前端 RF1~RF5）。学生选择目标岗位后，系统自动组卷并驱动大模型进行**多轮模拟面试**（支持动态追问、追问难度/提示强度自适应；主问题在组卷时按目标难度一次锁定、回答期间不漂移），面试结束后产出**六维评估报告**，并基于能力短板给出**学习资源推荐与成长曲线**。增量功能支持**上传简历 → PII 脱敏解析 → AI 多维评分与分级改进建议 → 个性化面试**（按简历技能偏好组卷、题干结合项目经历改写、追问深挖项目细节、报告"简历 vs 实测"对比）。
 
 业务闭环：
 
@@ -45,7 +45,7 @@
 | AI | OpenAI 兼容 Chat API / Mock | 默认 `ai.provider=mock` 离线可演示；qwen 模式含三级容错；用户级端点路由（V9） |
 | HTTP 客户端 | Spring WebClient | 调用大模型（30s 超时、API Key 日志脱敏） |
 | 文档解析 | Apache POI 5.3 / PDFBox 3.0 | 简历 docx/pdf 文本抽取（md/txt 走 JDK 内置解码） |
-| 前端 | Vue 3.5 + TypeScript + Vite 5 + Element Plus + Pinia + Vue Router + Axios + ECharts | F1 基座/认证/布局 + F2 面试主流程 + F3 报告与历史 + F4 语音/成长/推荐/个人中心 + F5 管理端 7 页 + F6 质量/部署/验收，全部交付 |
+| 前端 | Vue 3.5 + TypeScript + Vite 5 + Element Plus + Pinia + Vue Router + Axios + ECharts | F1 基座/认证/布局 + F2 面试主流程 + F3 报告与历史 + F4 语音/成长/推荐/个人中心 + F5 管理端 7 页 + F6 质量/部署/验收；RF1~RF5 简历管理/六维分析详情/个性化面试/E2E 契约视觉收口已交付 |
 | 迁移 | Flyway | V1 建表 + V2~V6 种子 + V7 报告证据/时长 + V8 简历功能 + V9 用户级 AI 配置 |
 | 构建 | Maven 3.9 | |
 
@@ -89,7 +89,7 @@
             └── main/resources/db/migration/  # Flyway V1~V9
 ```
 
-## 4. 当前进度（后端 M1~M6 + 增量 R1~R4 全部完成；前端 6/6，F6 已完成）
+## 4. 当前进度（后端 M1~M6 + 增量 R1~R4 全部完成；前端 6/6，F6 已完成；简历前端 4/5，RF4 已完成）
 
 > 实时进度以 [`开发计划/AI模拟面试与能力提升平台_进度记录.md`](开发计划/AI模拟面试与能力提升平台_进度记录.md) 为准。
 > 系统设计（需求基线 + 简历分析与个性化面试 + 接口协议）见 [`开发计划/AI模拟面试与能力提升平台_开发方案.md`](开发计划/AI模拟面试与能力提升平台_开发方案.md)；
@@ -114,6 +114,8 @@
 | R2 | 简历分析（PII 脱敏解析、analyzeResume 双实现、异步编排状态机、R-04/R-05） | ✅ 2026-10-26 |
 | R3 | 个性化面试（resumeId 校验链、偏好组卷、题干改写降级、追问/报告注入、R-08~R-10） | ✅ 2026-10-26 |
 | R4 | 测试与收口（全量 verify 287/287 + 覆盖率 90.36%、qwen 冒烟脚本、文档/演示收口） | ✅ 2026-10-26 |
+| RF1~RF4 | 简历功能前端（契约基座 / 简历管理页 / 六维分析详情 / 个性化设置·房间·报告增量） | ✅ 2026-11-05 |
+| RF5 | 简历前端完整 E2E/契约/最终视觉收口（27/27 E2E、15/15 简历契约、18 张收口截图） | ✅ 2026-11-05 |
 
 **当前已交付（M1~M6 全部）：**
 
@@ -141,9 +143,15 @@
 
 **前端 F6（2026-10-18）**：质量、部署与验收收口。**F6-1** 新增 API 模块契约单测（39 函数 + FormData/Blob/cleanParams），单测 **231/231**（41 文件）、核心目录行覆盖 **90.09%** / 分支 **82.85%**，`test:coverage` 固化 70%/60% 阈值；**F6-2** Playwright E2E **21/21**（F1 认证 1 + F2 6 + F3 4 + F4 5 + F5 5，49.2s），新增 E2E-01 登录/错误密码/角色跳转/登出；**F6-3** `scripts/contract-check.mjs` 覆盖 **39/39 REST + 7/7 错误码**，报告 `frontend/artifacts/contract-check.json`；**F6-4** `frontend/Dockerfile` 改为 node:20 多阶段构建 + 产物写入 `frontend-dist` 卷，Nginx 增加 gzip/no-cache/长缓存：80 端口页面含产品名、JS/CSS 200 且 `Content-Encoding: gzip`、`/api` 登录与 `/ws` 101 全通，frontend `Exited (0)`、nginx Up，离线叠加栈可启动（核心服务外网不通）；**F6-5** 交付 `frontend/README.md`（30 分钟上手/八条铁律/部署/FAQ）、更新根 README 与答辩脚本（P10 权重 payload 修正为 `scoreWeights` 完整三组）、新增 `docs/screenshots/f6/` 15 张答辩索引图；**F6-6** `qa/cleanup_e2e_data.sh` 清理后 `GET /positions` 仅 2 个种子岗位、demo01 历史 7 场、启用岗位 2；`npm run check` 全绿（lint/type-check/coverage/build），`npm audit --omit=dev` 仅 1 个 ECharts moderate（无可用修复，已记录并避免未过滤 HTML 注入）。验收记录见 [`frontend/docs/F6-验收记录.md`](ai-interview/frontend/docs/F6-验收记录.md)。
 
-**简历分析与个性化面试（增量 R1~R4，2026-10-26 后端全部交付）**：新增 `resume` 包（四格式上传解析/PII 脱敏/异步六维分析/技能匹配，REST 8 个）与 Flyway V8（`resume`/`resume_analysis` 两表 + `interview_session.resume_id`）；个性化面试四环节——组卷带内优先命中简历技能（PROJECT 保底、零命中回退）、题干批量改写结合项目经历（all-or-nothing 降级、questionId 与评分基准不变）、追问注入简历要点（Mock 项目深挖池）、报告"简历 vs 实测"对比条目；focus-skills 重点技能预览；配额 20 份/日 10 次；`mvn verify` **287/287 全绿**、行覆盖 **90.36%**；真实 Provider 冒烟 `bash ai-interview/qa/verify_resume_feature.sh`（本地 stub 校验 Bearer + JSON 契约 + 真实链路标记，18 项断言 + 43 次鉴权断言全过）；答辩演示脚本第 16 步（API 演示，mock 离线可完整跑通）。前端页面另行排期。
+**简历分析与个性化面试（增量 R1~R4，2026-10-26 后端全部交付）**：新增 `resume` 包（四格式上传解析/PII 脱敏/异步六维分析/技能匹配，REST 8 个）与 Flyway V8（`resume`/`resume_analysis` 两表 + `interview_session.resume_id`）；个性化面试四环节——组卷带内优先命中简历技能（PROJECT 保底、零命中回退）、题干批量改写结合项目经历（all-or-nothing 降级、questionId 与评分基准不变）、追问注入简历要点（Mock 项目深挖池）、报告"简历 vs 实测"对比条目；focus-skills 重点技能预览；配额 20 份/日 10 次；`mvn verify` **287/287 全绿**、行覆盖 **90.36%**；真实 Provider 冒烟 `bash ai-interview/qa/verify_resume_feature.sh`（本地 stub 校验 Bearer + JSON 契约 + 真实链路标记，18 项断言 + 43 次鉴权断言全过）；答辩演示脚本第 16 步（API 演示，mock 离线可完整跑通）。简历功能前端 RF1~RF5 已全部交付（见下）。
 
-**后续工作**：后端基线 M1~M6、增量 R1~R4、前端 F1~F6 已全部交付；简历功能前端页面按协议文档另行排期。答辩前按 [`答辩演示脚本`](ai-interview/答辩演示脚本.md) 复跑一次正式栈与演示数据清理（`bash ai-interview/qa/cleanup_e2e_data.sh`）。真实大模型 qwen 需自备 key 现场验证（默认 mock 离线可演示；简历链路可用 `qa/verify_resume_feature.sh` 一键冒烟）。
+**简历功能前端 RF1~RF4（2026-11-05）**：RF1 契约基座（`types/resume.ts`、8 个 `api/resume.ts`、10006~10010、`useResumePolling`、路由/菜单）、RF2 简历管理（上传/分页/状态/默认/删除/列表轮询）、RF3 分析详情（2s 轮询、总分/六维雷达/维度条、HIGH→MEDIUM→LOW 建议分组、脱敏摘要、`[PARSE]`/`[AI]` 失败态与 R-05 重分析、40401 空态）。RF1~RF3 交付时全量单测 **314/314**、核心目录行覆盖 **91.46%** / 分支 **84.6%**，`lint`/`type-check`/`build` 全绿；真实后端（MySQL/Redis + dev 18080 mock）以 `qa/samples/resume_demo.md` 验收得 80 分/六维/4 条建议，`resume_short.txt` 得 FAILED `[PARSE]`，R-05/设默认/404 均通过，1440 与 390 无横向滚动、0 pageerror；截图 4 张入库 `frontend/docs/screenshots/rf/`。验收记录见 [`frontend/docs/RF-验收记录.md`](ai-interview/frontend/docs/RF-验收记录.md)。
+
+**简历功能前端 RF4（2026-11-05）**：设置页新增“个性化面试（可选）”开关、只列 ANALYZED 的简历选择与 R-08 重点技能预览（命中/缺口/命中率，旧请求 abort，失败不阻塞创建）；创建请求仅在开启时携带 `resumeId`，10009/40401 就地处理并刷新列表；房间展示“个性化面试”标签与来源文件名（缺失降级）；报告新增 `ResumeComparisonCard`，仅个性化会话按固定前缀拆分“简历自述 vs 本场实测”，原亮点/不足卡片不重复展示，普通报告零差量。新增 RF4 测试 **19** 条，全量 **333/333** 全绿，核心目录行覆盖 **91.84%** / 分支 **84.66%**，`lint`/`type-check`/`build` 全绿；mock API 视觉检查 1440/390 无横向滚动、0 pageerror，截图 6 张入库 `frontend/docs/screenshots/rf/`（D75/D76 已登记）。
+
+**简历功能前端 RF5（2026-11-05，最终收口）**：新增 `e2e/resume.spec.ts` 三条真实后端用例（UI 上传→分析→详情→设默认→删除；FAILED 可读原因/重传入口；个性化设置→focus-skills→房间标识），Playwright 全量 **27/27** 通过；契约脚本新增 RF01~RF15 共 **15** 条简历断言（R-01~R-10、PII 脱敏、10008/10009/40002/40401、基线无 `resumeId`），汇总 REST **39/39** + 简历 **15/15** + 错误码 **7/7**，报告写 `artifacts/contract-check.json`；新增 `scripts/rf5-visual-check.mjs` 在真实后端完成 1440/1024/768/390 四档 **16/16** 项无横向滚动、`.doc` 校验、个性化报告对比卡（1 强 1 弱）、普通房间/报告零增量与 PII 零泄露，截图 18 张入库 `frontend/docs/screenshots/rf/`，结果写 `artifacts/rf5-visual-check.json`；`npm run check` 全绿（333 单测、行覆盖 91.84% / 分支 84.66%、build 成功）。验收记录见 [`frontend/docs/RF-验收记录.md`](ai-interview/frontend/docs/RF-验收记录.md) §6。
+
+**后续工作**：后端基线 M1~M6、增量 R1~R4、前端 F1~F6、简历前端 RF1~RF5 已全部交付（E2E 27/27、契约 39/39 + 15/15 + 7/7、四档视觉 16/16 无横向滚动）。答辩前按 [`答辩演示脚本`](ai-interview/答辩演示脚本.md) 复跑一次正式栈与演示数据清理（`bash ai-interview/qa/cleanup_e2e_data.sh`）。真实大模型 qwen 需自备 key 现场验证（默认 mock 离线可演示；简历链路可用 `qa/verify_resume_feature.sh` 一键冒烟）。
 
 ## 5. 快速开始
 
@@ -178,10 +186,10 @@ npm ci
 npm run dev       # http://127.0.0.1:5173；/api 与 /ws 代理到 127.0.0.1:8080
 # 若后端跑在 18080：echo 'VITE_PROXY_TARGET=http://127.0.0.1:18080' > .env.development.local
 # 质量门禁：npm run check（lint + type-check + coverage + build）
-# E2E（需后端可达；globalSetup 校验 health 并单次登录 demo01/admin；F1 1 + F2 6 + F3 4 + F4 5 + F5 5 = 21 条）
+# E2E（需后端可达；globalSetup 校验 health 并单次登录 demo01/admin；F1~F6 + 简历共 27 条）
 # E2E/契约并行登录会超过默认 5 次/分限流，测试环境请加：APP_SECURITY_LOGIN_RATE_LIMIT_PER_MINUTE=1000
 npm run test:e2e
-# 契约检查（39 REST + 7 错误码，输出 artifacts/contract-check.json）
+# 契约检查（39 REST + 15 简历契约 + 7 错误码，输出 artifacts/contract-check.json）
 npm run test:contract
 ```
 

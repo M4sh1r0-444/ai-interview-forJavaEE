@@ -125,7 +125,11 @@ watch(user, syncForm, { immediate: true })
       </template>
     </AppPageHeader>
 
-    <router-link class="profile-ai-entry" :to="{ name: 'profile-ai-config' }" data-testid="profile-ai-config-entry">
+    <router-link
+      class="profile-ai-entry"
+      :to="{ name: 'profile-ai-config' }"
+      data-testid="profile-ai-config-entry"
+    >
       <GlassPanel class="profile-ai-entry__panel" hoverable :padded="false">
         <span class="profile-ai-entry__icon" aria-hidden="true">
           <el-icon><Cpu /></el-icon>

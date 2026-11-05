@@ -3,7 +3,9 @@ import path from 'node:path'
 
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 
+import type { PageResult } from '../src/types/api'
 import type { InterviewDetailVO, InterviewMode, MessageVO } from '../src/types/interview'
+import type { ResumeDetailVO, ResumeItemVO, UploadResumeVO } from '../src/types/resume'
 
 export interface StudentAuth {
   token: string
@@ -19,6 +21,8 @@ interface RegisterOverrides {
   difficulty?: number
   rounds?: number
   durationMinutes?: number
+  /** 个性化面试（R-09）：省略时请求体不出现该键。 */
+  resumeId?: number
 }
 
 interface ApiEnvelope<T> {
@@ -179,6 +183,124 @@ export async function waitForInterviewStatus(
       { timeout, intervals: [250, 500, 1000] },
     )
     .toBe(true)
+}
+
+// ===== 简历域（RF5 E2E） =====
+
+/** qa/samples 位于 frontend 的上一级，README 中记录的简历样例即此处文件。 */
+export const RESUME_SAMPLES_DIR = path.resolve(process.cwd(), '..', 'qa', 'samples')
+
+const RESUME_MIME: Record<string, string> = {
+  '.md': 'text/markdown',
+  '.txt': 'text/plain',
+  '.pdf': 'application/pdf',
+  '.docx': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+}
+
+export interface UploadResumeOptions {
+  /** 上传后的唯一文件名；默认沿用样例名（批量用例建议覆盖，便于列表定位）。 */
+  fileName?: string
+  positionId?: number
+}
+
+/** R-01：以 API 上传样例简历；返回 ANALYZING/FAILED 等同步结果。 */
+export async function uploadResumeAs(
+  request: APIRequestContext,
+  auth: StudentAuth,
+  sampleName: string,
+  { fileName, positionId }: UploadResumeOptions = {},
+): Promise<UploadResumeVO> {
+  const name = fileName ?? sampleName
+  const ext = path.extname(name).toLowerCase()
+  const buffer = readFileSync(path.join(RESUME_SAMPLES_DIR, sampleName))
+  const multipart: Record<string, string | { name: string; mimeType: string; buffer: Buffer }> = {
+    file: { name, mimeType: RESUME_MIME[ext] ?? 'application/octet-stream', buffer },
+  }
+  if (positionId != null) multipart.positionId = String(positionId)
+  const response = await request.post('/api/resumes', {
+    headers: authHeaders(auth.token),
+    multipart,
+  })
+  return expectOk<UploadResumeVO>(response, '上传简历')
+}
+
+/** R-02：服务端分页列表。 */
+export async function listResumesAs(
+  request: APIRequestContext,
+  auth: StudentAuth,
+  page = 1,
+  size = 50,
+): Promise<PageResult<ResumeItemVO>> {
+  const response = await request.get(`/api/resumes?page=${page}&size=${size}`, {
+    headers: authHeaders(auth.token),
+  })
+  return expectOk<PageResult<ResumeItemVO>>(response, '查询简历列表')
+}
+
+/** R-03：详情/轮询主端点。 */
+export async function getResumeAs(
+  request: APIRequestContext,
+  auth: StudentAuth,
+  resumeId: number,
+): Promise<ResumeDetailVO> {
+  const response = await request.get(`/api/resumes/${resumeId}`, {
+    headers: authHeaders(auth.token),
+  })
+  return expectOk<ResumeDetailVO>(response, '查询简历详情')
+}
+
+/** R-07：逻辑删除（E2E 清理用）。 */
+export async function deleteResumeAs(
+  request: APIRequestContext,
+  auth: StudentAuth,
+  resumeId: number,
+): Promise<void> {
+  const response = await request.delete(`/api/resumes/${resumeId}`, {
+    headers: authHeaders(auth.token),
+  })
+  await expectOk<{ id: number; deleted: boolean }>(response, '删除简历')
+}
+
+/** 轮询 R-03 直到进入目标状态（mock 分析通常 1~3s）。 */
+export async function waitForResumeStatus(
+  request: APIRequestContext,
+  auth: StudentAuth,
+  resumeId: number,
+  statuses: string[],
+  timeout = 60_000,
+): Promise<ResumeDetailVO> {
+  let latest: ResumeDetailVO | null = null
+  await expect
+    .poll(
+      async () => {
+        latest = await getResumeAs(request, auth, resumeId)
+        return statuses.includes(latest.status)
+      },
+      { timeout, intervals: [500, 1000, 2000] },
+    )
+    .toBe(true)
+  return latest as ResumeDetailVO
+}
+
+/**
+ * 清理该账号名下全部简历（逻辑删）。
+ * 用例失败时 afterAll 仍可兜底，避免触发保留 20 份/每日 10 次配额。
+ */
+export async function deleteAllResumesAs(
+  request: APIRequestContext,
+  auth: StudentAuth,
+): Promise<number> {
+  const page = await listResumesAs(request, auth, 1, 50)
+  let deleted = 0
+  for (const item of page.records ?? []) {
+    try {
+      await deleteResumeAs(request, auth, item.id)
+      deleted += 1
+    } catch {
+      // 单个清理失败不掩盖用例主断言；后续 qa/cleanup_e2e_data.sh 仍可统一清理。
+    }
+  }
+  return deleted
 }
 
 // ===== demo01 兼容包装（F2 用例继续使用） =====

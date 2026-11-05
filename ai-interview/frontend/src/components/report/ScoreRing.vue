@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 
-import { formatScore } from '@/utils/format'
 import { scoreLevelLabel, scoreTone } from '@/utils/score'
 
 const props = withDefaults(
@@ -9,11 +8,14 @@ const props = withDefaults(
     score?: number | null
     size?: number
     label?: string
+    /** 小数位（0~2）：报告总分保留两位，简历总分按整数展示 */
+    precision?: number
   }>(),
   {
     score: null,
     size: 168,
     label: '总分',
+    precision: 2,
   },
 )
 
@@ -24,9 +26,11 @@ const safeScore = computed(() => {
   if (props.score == null || !Number.isFinite(props.score)) return 0
   return Math.max(0, Math.min(100, props.score))
 })
-const displayScore = computed(() =>
-  props.score == null || !Number.isFinite(props.score) ? '—' : formatScore(props.score),
-)
+const displayScore = computed(() => {
+  if (props.score == null || !Number.isFinite(props.score)) return '—'
+  const digits = Math.max(0, Math.min(2, Math.trunc(props.precision)))
+  return props.score.toFixed(digits)
+})
 const level = computed(() => scoreLevelLabel(props.score))
 const tone = computed(() => scoreTone(props.score))
 const dashOffset = computed(() => CIRCUMFERENCE * (1 - safeScore.value / 100))

@@ -25,4 +25,13 @@ describe('ScoreRing', () => {
     expect(wrapper.text()).toContain('暂无评分')
     expect(wrapper.classes()).toContain('score-ring--danger')
   })
+
+  it('precision=0 时按整数展示（简历总分），默认仍保留两位', () => {
+    const resumeScore = mount(ScoreRing, { props: { score: 82, precision: 0 } })
+    expect(resumeScore.get('[data-testid="score-ring-value"]').text()).toBe('82')
+    expect(resumeScore.attributes('aria-label')).toContain('82 分')
+
+    const reportScore = mount(ScoreRing, { props: { score: 82 } })
+    expect(reportScore.get('[data-testid="score-ring-value"]').text()).toBe('82.00')
+  })
 })

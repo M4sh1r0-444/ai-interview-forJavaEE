@@ -13,6 +13,8 @@ const RegisterView = () => import('@/views/auth/RegisterView.vue')
 const HomeView = () => import('@/views/student/HomeView.vue')
 const PositionListView = () => import('@/views/student/PositionListView.vue')
 const PositionDetailView = () => import('@/views/student/PositionDetailView.vue')
+const ResumeListView = () => import('@/views/resume/ResumeListView.vue')
+const ResumeDetailView = () => import('@/views/resume/ResumeDetailView.vue')
 const SetupView = () => import('@/views/interview/SetupView.vue')
 const RoomView = () => import('@/views/interview/RoomView.vue')
 const ReportView = () => import('@/views/interview/ReportView.vue')
@@ -85,6 +87,18 @@ const routes: RouteRecordRaw[] = [
         name: 'position-detail',
         component: PositionDetailView,
         meta: { title: '岗位详情', activeMenu: '/positions' },
+      },
+      {
+        path: 'resumes',
+        name: 'resumes',
+        component: ResumeListView,
+        meta: { title: '简历管理', activeMenu: '/resumes' },
+      },
+      {
+        path: 'resumes/:id(\\d+)',
+        name: 'resume-detail',
+        component: ResumeDetailView,
+        meta: { title: '简历分析', activeMenu: '/resumes' },
       },
       {
         path: 'interview/setup',

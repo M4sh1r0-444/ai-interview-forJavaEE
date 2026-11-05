@@ -1,6 +1,7 @@
 # AI 模拟面试与能力提升平台 · 前端（Vue 3 + TypeScript）
 
-> 课程设计前端工程，按《前端开发计划》F1~F6 交付：学生端 12 页 + 管理端 7 页，含文字/语音面试、报告、成长、推荐、管理后台与液态玻璃视觉体系。
+> 课程设计前端工程，按《前端开发计划》F1~F6 交付：学生端基线 12 页 + 管理端 7 页，含文字/语音面试、报告、成长、推荐、管理后台与液态玻璃视觉体系。
+> **简历前端增量（RF1~RF5 已交付，2026-11-05 收口）**：新增“简历管理”页（上传/分页/状态/默认/删除/列表轮询）与 8 个简历 API 封装；`/resumes/:id` 六维分析详情（2s 轮询、总分/雷达/维度条、风险分级建议、失败原因与 R-05 重分析）；面试设置页“个性化面试”开关/已分析简历选择/focus-skills 重点技能预览，房间与报告展示简历来源，报告新增“简历自述 vs 本场实测”对比卡（普通报告零差量）。RF5 补齐正式 Playwright E2E（3 条简历用例）、契约脚本 15 条简历断言、四档视觉/响应式回归与 18 张收口截图；验收证据见 [`docs/RF-验收记录.md`](docs/RF-验收记录.md)。
 > 后端 API/契约与启动见 [`../backend/README.md`](../backend/README.md)；进度以 [`../../开发计划/AI模拟面试与能力提升平台_进度记录.md`](../../开发计划/AI模拟面试与能力提升平台_进度记录.md) 为准。
 
 ---
@@ -18,7 +19,7 @@
 | 语音      | MediaRecorder（webm/opus）+ Web Speech API（失败可手工转写）             |
 | 测试      | Vitest + @vue/test-utils + Playwright（系统 Chrome）                     |
 
-页面：登录/注册/首页/岗位列表/岗位详情/面试设置/面试房间/面试报告/历史/成长/推荐/个人中心；管理端看板/岗位/评分权重/题库/知识库/学习资源/用户；403/404。
+页面：登录/注册/首页/岗位列表/岗位详情/面试设置/面试房间/面试报告/历史/成长/推荐/个人中心/**简历管理/简历分析**；管理端看板/岗位/评分权重/题库/知识库/学习资源/用户；403/404。
 
 ---
 
@@ -72,10 +73,10 @@ curl http://127.0.0.1:18080/actuator/health             # {"status":"UP"}
 | `npm run format:check`                                        | Prettier 校验                              | 全部通过                   |
 | `npm run test:unit`                                           | Vitest 单测/组件测试                       | 全绿                       |
 | `npm run test:coverage`                                       | 覆盖率 + 阈值                              | 核心目录行 ≥70%、分支 ≥60% |
-| `npm run test:e2e`                                            | Playwright 全量 E2E                        | ≥6 条，当前 21 条          |
+| `npm run test:e2e`                                            | Playwright 全量 E2E（含简历 3 条）         | 全绿，当前 27 条           |
 | `npm run check`                                               | lint + type-check + coverage + build       | 全绿                       |
 | `npm run verify`                                              | `check` + E2E                              | 全绿                       |
-| `npm run test:contract`（=`node scripts/contract-check.mjs`） | 39 个 REST 接口契约检查                    | 39/39 + 7 个错误码         |
+| `npm run test:contract`（=`node scripts/contract-check.mjs`） | REST + 简历接口契约检查                    | 39/39 + 15/15 + 7/7        |
 
 覆盖率阈值固化在 `vite.config.ts` 的 `test.coverage.thresholds`；统计范围是 `src/api`、`src/stores`、`src/utils`（核心目录），组件测试单独执行但不计入该阈值。
 
@@ -112,6 +113,7 @@ npm run test:e2e
 
   生产/答辩默认仍为 5 次/分钟，用于演示 42901 限流提示。
 
+- 简历 E2E：`e2e/resume.spec.ts` 覆盖“UI 上传→分析→详情→设默认→删除”“FAILED 重传入口”“个性化设置→房间标识”三条真实后端链路；使用独立 `e2e_*` 学生并在 `afterAll` 删除全部简历，避免 20 份/每日 10 次配额污染。
 - 失败时保留 `test-results/` 与 trace（`trace: 'on-first-retry'`）。
 - 本机 macOS 的 `getUserMedia` 可能 5s 超时（P19）；`audio-flow.spec.ts` 通过 `addInitScript` 注入假 MediaStream/MediaRecorder 与 Web Speech stub，真实麦克风需在答辩机手工复验。
 
@@ -122,8 +124,8 @@ npm run test:contract
 # 指定后端：CONTRACT_BASE_URL=http://127.0.0.1:8080 node scripts/contract-check.mjs
 ```
 
-- 覆盖 39 个 REST 接口关键 shape + 7 个错误码（10002/40101/40301/40001/10005/40401/10004）。
-- 结果写入 `artifacts/contract-check.json`，任一断言失败退出码 1。
+- 覆盖 39 个 REST 接口关键 shape、15 条简历契约（RF01~RF15：R-01~R-10、10008/10009/40002/40401、PII 脱敏）与 7 个错误码（10002/40101/40301/40001/10005/40401/10004）。
+- 结果写入 `artifacts/contract-check.json`（含 `endpoints`、`resumeChecks`、`errorCodes` 分组），任一断言失败退出码 1。
 - 会创建 `e2e_contract_*`/`E2E_CONTRACT_*` 临时数据；结束后请执行 `bash ../qa/cleanup_e2e_data.sh`。
 
 ### 3.4 测试数据清理
@@ -143,17 +145,17 @@ bash qa/cleanup_e2e_data.sh
 frontend/
 ├── src/
 │   ├── api/            # 39 REST 包装 + http 拦截器 + BizError
-│   ├── components/     # common/interview/report/charts/admin/layout
-│   ├── composables/    # useWebSocket/useCountdown/useAudioRecorder/useSpeechRecognition/usePagination...
+│   ├── components/     # common/interview/report/charts/admin/layout/resume
+│   ├── composables/    # useWebSocket/useCountdown/useAudioRecorder/useSpeechRecognition/usePagination/useResumePolling...
 │   ├── layouts/        # AuthLayout/StudentLayout/AdminLayout
 │   ├── router/         # 路由表、角色守卫、懒加载
 │   ├── stores/         # auth/interview/report/ui（Pinia）
 │   ├── styles/         # 设计令牌、液态玻璃、Element 覆盖、打印
 │   ├── types/          # 后端契约类型（单一来源）
 │   ├── utils/          # 格式化/评分色带/轮次/权重/URL/存储/音频/图表
-│   └── views/          # auth/student/interview/growth/user/admin/error
-├── e2e/                # Playwright：auth/f2-text-interview/report/audio-flow/admin
-├── scripts/            # contract-check.mjs / f4-f5 截图脚本
+│   └── views/          # auth/student/interview/growth/user/admin/error/resume
+├── e2e/                # Playwright：auth/f2-text-interview/report/audio-flow/admin/ai-config/resume
+├── scripts/            # contract-check.mjs / f4-f5 截图 / rf5-visual-check.mjs
 ├── docs/               # F1~F6 验收记录与截图
 ├── Dockerfile          # node:20 多阶段构建 → 初始化容器写 frontend-dist 卷
 └── .dockerignore
@@ -189,6 +191,7 @@ frontend/
 | `useWebSocket`           | 指数退避（上限 8 次）、4401 不重连、卸载关闭                            |
 | `useAudioRecorder`       | 能力/权限检测、webm/opus、600s/10MB 上限、MediaStream 释放              |
 | `useSpeechRecognition`   | final/interim、错误映射、onend 重启上限、手工转写兜底                   |
+| `useResumePolling`       | 简历列表/详情 2s 串行轮询、60s 上限、隐藏暂停、错误上限、40401 致命停止 |
 | `GlassPanel/AppBackdrop` | 液态玻璃基座；`@supports`、`prefers-reduced-transparency`、打印白底降级 |
 
 ---
@@ -271,7 +274,7 @@ Nginx 已启用静态 gzip、`index.html` no-cache、`/assets/` 长缓存；`/ap
 
 - 前端计划：[`../../开发计划/AI模拟面试与能力提升平台_开发计划.md`](../../开发计划/AI模拟面试与能力提升平台_开发计划.md)
 - 验收记录：[`docs/F1-验收记录.md`](docs/F1-验收记录.md) ~ [`docs/F6-验收记录.md`](docs/F6-验收记录.md)
-- 截图：[`docs/screenshots/`](docs/screenshots/)（f1~f6，f6 为答辩 15 步索引）
+- 截图：[`docs/screenshots/`](docs/screenshots/)（f1~f6，f6 为答辩 15 步索引；`rf/` 为 RF3/RF4 与 RF5 最终收口截图，RF5 共 18 张）
 - 后端契约：[`../backend/README.md`](../backend/README.md)、[`../backend/api.http`](../backend/api.http)
 - 答辩脚本：[`../答辩演示脚本.md`](../答辩演示脚本.md)
 
@@ -281,5 +284,6 @@ Nginx 已启用静态 gzip、`index.html` no-cache、`/assets/` 长缓存；`/ap
 - `/admin/evaluation` 是评分权重页别名，无独立后端接口（D33）。
 - Web Speech 依赖网络与 Chrome/Edge；离线仅文字模式或手工转写（R-F1）。
 - 真实麦克风在无头/部分 macOS 环境不可用，E2E 使用注入假设备（P19）；答辩机需手工复验一次。
-- 前端不感知 AI Provider；Mock/qwen 由后端 `AI_PROVIDER` 切换。
+- 前端不感知 AI Provider 内部降级链；Mock/qwen 由后端 `AI_PROVIDER` 切换，页面只展示响应中的 `provider` 来源。
+- 可选 E2E-RF-04（完整个性化报告流程）未纳入 Playwright 正式套件以控制全量时长；对比卡由 `scripts/rf5-visual-check.mjs` 在真实后端验证（1 强 1 弱非空态），条目去重/空态由组件测试覆盖（D78）。
 - `npm audit --omit=dev` 有 1 个 ECharts moderate（GHSA-fgmj-fm8m-jvvx，XSS，暂无上游修复）；前端不使用 `v-html`、不把用户输入拼进 ECharts formatter，作为已记录风险接受（F6 验收记录 §8）。

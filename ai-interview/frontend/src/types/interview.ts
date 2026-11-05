@@ -25,6 +25,12 @@ export interface InterviewDetailVO {
   finishedAt?: string | null
   createdAt?: string | null
   remainSeconds?: number | null
+  /** 个性化面试来源简历；普通面试缺席或为 null */
+  resumeId?: number | null
+  /** 简历被删除后缺失；房间/报告页需降级展示 */
+  resumeFileName?: string | null
+  /** 后端恒返回；前端仍按可选布尔处理以兼容旧响应/测试桩 */
+  personalized?: boolean
 }
 
 export interface MessageVO {
@@ -51,6 +57,8 @@ export interface CreateInterviewPayload {
   difficulty: number
   rounds: number
   durationMinutes: number
+  /** 可选；关闭个性化面试时必须不出现该字段 */
+  resumeId?: number
 }
 
 export interface TextAnswerPayload {
