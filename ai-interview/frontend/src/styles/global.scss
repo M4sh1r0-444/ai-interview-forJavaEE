@@ -37,6 +37,13 @@ p {
   margin: 0;
 }
 
+/* 中文长标题在窄屏更容易出现「最后一行只剩 1~2 字」，用 balance 优化断行。 */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
 a {
   color: var(--color-primary);
   text-decoration: none;
@@ -240,6 +247,10 @@ pre,
 }
 
 /* 分数色带（颜色只是辅助，必须配等级文字） */
+.score {
+  font-variant-numeric: tabular-nums;
+}
+
 .score--danger {
   color: var(--color-danger);
 }

@@ -178,13 +178,23 @@ watch(
               </dd>
             </div>
           </dl>
+
+          <div class="summary-card__tip">
+            <strong>面试准备建议</strong>
+            <p>
+              准备 1~2 个可量化的项目案例；回答尽量按「结论 → 依据 → 取舍」展开，
+              更容易被评分引擎识别为有效证据。
+            </p>
+          </div>
         </GlassPanel>
 
         <GlassPanel class="weight-card">
           <header class="weight-card__header">
             <div>
               <h2 class="weight-card__title">能力模型</h2>
-              <p class="weight-card__subtitle">技能权重用于组卷覆盖与评分加权。</p>
+              <p class="weight-card__subtitle">
+                技能权重用于组卷覆盖与评分加权；条形长度表示该技能的要求等级。
+              </p>
             </div>
             <el-tag :type="weightValid ? 'success' : 'danger'" effect="light" round size="small">
               {{ weightValid ? '权重校验通过' : '权重合计异常' }}
@@ -207,13 +217,20 @@ watch(
                   <strong>{{ skill.skillName }}</strong>
                   <code>{{ skill.skillCode }}</code>
                 </div>
-                <span class="skill-row__weight">{{ formatPercent(skill.weight) }}</span>
+                <span class="skill-row__weight">权重 {{ formatPercent(skill.weight) }}</span>
               </div>
               <p v-if="skill.description" class="skill-row__desc">{{ skill.description }}</p>
-              <div class="skill-row__bar" aria-hidden="true">
+              <div
+                v-if="skill.requiredLevel != null"
+                class="skill-row__bar"
+                role="img"
+                :aria-label="`要求等级 ${skill.requiredLevel} / 100`"
+              >
                 <span
                   class="skill-row__bar-fill"
-                  :style="{ width: `${Math.min(100, Math.max(4, (skill.weight || 0) * 100))}%` }"
+                  :style="{
+                    width: `${Math.min(100, Math.max(2, skill.requiredLevel ?? 0))}%`,
+                  }"
                 />
               </div>
               <p v-if="skill.requiredLevel != null" class="skill-row__level">
@@ -376,6 +393,27 @@ watch(
   font-variant-numeric: tabular-nums;
 }
 
+.summary-card__tip {
+  padding: var(--space-3);
+  border: 1px dashed rgba(37, 99, 235, 0.24);
+  border-radius: var(--radius-md);
+  background: rgba(37, 99, 235, 0.05);
+}
+
+.summary-card__tip strong {
+  display: block;
+  color: var(--color-primary);
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.06em;
+}
+
+.summary-card__tip p {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.7;
+}
+
 .weight-card__header {
   display: flex;
   align-items: flex-start;
@@ -469,10 +507,15 @@ watch(
 
 .skill-row__weight {
   flex: none;
+  padding: 2px 8px;
+  border: 1px solid rgba(37, 99, 235, 0.14);
+  border-radius: var(--radius-pill);
+  background: rgba(37, 99, 235, 0.07);
   color: var(--color-primary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .skill-row__desc {

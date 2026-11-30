@@ -1,0 +1,9 @@
+{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/fj7cgn","index":1,"layout":{"id":"ly/lwf69c3q","name":"Blank"},"backgroundColor":"rgba(255,255,255,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
+"elements":[
+{"id":"sh/zihknulg","kind":"textbox","name":"项目背景与建设目标","position":{"left":64,"top":44,"width":1152,"height":66},"text":"项目背景与建设目标","style":{"fontSize":44,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/0jq1wz21","kind":"textbox","name":"02","position":{"left":1170,"top":672,"width":46,"height":24},"text":"02","style":{"fontSize":17,"typeface":"Hiragino Sans GB","color":"#526879","alignment":"right"},"geometry":"rect","lineWidth":0},
+{"id":"sh/lkz2p4jm","kind":"textbox","name":"面向计算机专业学生的日常求职训练","position":{"left":64,"top":132,"width":1140,"height":44},"text":"面向计算机专业学生的日常求职训练","style":{"fontSize":29,"typeface":"Hiragino Sans GB","color":"#087F8C","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"tb/r6lojyxs","kind":"table","position":{"left":64,"top":204,"width":1152,"height":344},"text":"需求痛点\t拟采用的设计\n练习机会有限\t按岗位发起面试，支持文字与语音输入\n反馈缺少依据\t结合评分理由、得分点和回答证据生成报告\n通用题库缺少针对性\t分别设计 Java 后端与 Web 前端能力模型\n练习与个人经历脱节\t引入简历分析、项目追问和技能对照","rows":5,"cols":2},
+{"id":"sh/buxkjulk","kind":"textbox","name":"建设目标","position":{"left":64,"top":584,"width":164,"height":40},"text":"建设目标","style":{"fontSize":27,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/cv61sz2p","kind":"textbox","name":"让学生知道本次问题在哪里，以及下一次应练什么","position":{"left":248,"top":584,"width":952,"height":60},"text":"让学生知道本次问题在哪里，以及下一次应练什么","style":{"fontSize":29,"typeface":"Hiragino Sans GB","color":"#087F8C","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0}
+]}

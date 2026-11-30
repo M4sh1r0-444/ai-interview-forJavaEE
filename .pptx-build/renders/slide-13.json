@@ -1,0 +1,7 @@
+{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/hrdpsp","index":12,"layout":{"id":"ly/lwf69c3q","name":"Blank"},"backgroundColor":"rgba(255,255,255,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
+"elements":[
+{"id":"sh/pcbmpcbi","kind":"textbox","name":"测试计划与验收目标","position":{"left":64,"top":44,"width":1152,"height":66},"text":"测试计划与验收目标","style":{"fontSize":44,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/2pknexcr","kind":"textbox","name":"13","position":{"left":1170,"top":672,"width":46,"height":24},"text":"13","style":{"fontSize":17,"typeface":"Hiragino Sans GB","color":"#526879","alignment":"right"},"geometry":"rect","lineWidth":0},
+{"id":"tb/61wne947","kind":"table","position":{"left":64,"top":149,"width":1152,"height":422},"text":"验收方向\t计划检查项与目标\n业务流程\t2 个岗位，每岗至少 20 题、覆盖 4 类题型\n贯通文字／语音面试、报告、历史、成长与推荐\nAI 与评分\t每岗准备 20 条人工标注问答\n至少 80% 样本与人工基准分差不超过 15 分\n简历与个性化\t验证 4 种格式、脱敏、六维评分与证据建议\n校验个性化改写保留原题评分基准\n工程质量\t后端行覆盖率目标 ≥60%，前端行 ≥70%／分支 ≥60%\n检查权限隔离、异常恢复、Compose 启动和离线链路","rows":5,"cols":2},
+{"id":"sh/0ni5c7u1","kind":"textbox","name":"测试层次：单元测试、接口集成测试、端到端测试与 AI 质量抽测","position":{"left":64,"top":612,"width":1152,"height":45},"text":"测试层次：单元测试、接口集成测试、端到端测试与 AI 质量抽测","style":{"fontSize":26,"typeface":"Hiragino Sans GB","color":"#087F8C","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0}
+]}

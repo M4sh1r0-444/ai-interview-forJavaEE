@@ -7,9 +7,11 @@
   --color-primary-hover: #1d4ed8;
   --color-primary-light: #eff6ff;
   --color-primary-soft: rgba(37, 99, 235, 0.12);
-  --color-success: #16a34a;
+  /* 文字/图标使用 700 级色阶，保证在浅玻璃底上的 4.5:1 对比度；
+     浅色底仍使用 *-light，避免状态标签整体变重。 */
+  --color-success: #15803d;
   --color-success-light: #f0fdf4;
-  --color-warning: #d97706;
+  --color-warning: #b45309;
   --color-warning-light: #fffbeb;
   --color-danger: #dc2626;
   --color-danger-light: #fef2f2;
@@ -46,9 +48,10 @@
   --glass-blur-strong: 32px;
   --glass-blur-subtle: 12px;
   --glass-saturate: 165%;
-  --glass-bg: rgba(255, 255, 255, 0.56);
-  --glass-bg-strong: rgba(255, 255, 255, 0.74);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.4);
+  /* 面板提高约 8% 不透明度：保留透光感，同时让 12~13px 辅助文字更清晰。 */
+  --glass-bg: rgba(255, 255, 255, 0.64);
+  --glass-bg-strong: rgba(255, 255, 255, 0.82);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.48);
   --glass-bg-brand: rgba(255, 255, 255, 0.14);
   --glass-bg-fallback: rgba(255, 255, 255, 0.94);
   --glass-border: rgba(255, 255, 255, 0.62);

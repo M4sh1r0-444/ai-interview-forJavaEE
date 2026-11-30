@@ -26,6 +26,9 @@ const errorText = computed(() => errorMessage(error.value, '看板数据加载�
 const errorCode = computed(() => (isBizError(error.value) ? error.value.code : undefined))
 const errorTrace = computed(() => (isBizError(error.value) ? error.value.traceId : ''))
 const trendPoints = computed(() => data.value?.recent7Days ?? [])
+const activeTrendDays = computed(
+  () => trendPoints.value.filter((point) => (point.sessionCount ?? 0) > 0).length,
+)
 const hasData = computed(() => data.value != null)
 
 const statCards = computed(() => [
@@ -146,6 +149,9 @@ onMounted(load)
           <div>
             <h2>近 7 日趋势</h2>
             <p>柱=每日开始场次（左轴）；线=当日出分平均分（右轴），无出分记录保持断点。</p>
+            <p v-if="activeTrendDays <= 1" class="dashboard-chart-panel__sparse">
+              近 7 日仅 {{ activeTrendDays }} 天有面试数据，趋势会随场次积累逐步清晰。
+            </p>
           </div>
           <el-tag type="info" effect="plain" round>含今日 · 日期升序</el-tag>
         </div>
@@ -281,6 +287,16 @@ onMounted(load)
   margin-top: 2px;
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
+}
+
+.dashboard-chart-panel__head .dashboard-chart-panel__sparse {
+  display: inline-block;
+  margin-top: var(--space-2);
+  padding: 2px 8px;
+  border: 1px solid rgba(180, 83, 9, 0.18);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 251, 235, 0.72);
+  color: var(--color-warning);
 }
 
 .dashboard-chart-panel__body {

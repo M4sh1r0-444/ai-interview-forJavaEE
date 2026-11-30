@@ -1,0 +1,22 @@
+{
+  "schema_version": "qwenwork.pptx.qa/v1",
+  "valid": true,
+  "preflight": {
+    "valid": true,
+    "issue_summary": {
+      "errors": 0,
+      "truncated": false
+    }
+  },
+  "layout": {
+    "finding_count": 8,
+    "error_count": 0,
+    "warning_count": 0,
+    "blocking_findings": [],
+    "warnings": []
+  },
+  "package": {
+    "valid": true,
+    "detail": null
+  }
+}

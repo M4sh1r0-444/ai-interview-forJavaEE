@@ -92,10 +92,55 @@ export function growthDeltaText(series: GrowthSeries): string {
 }
 
 /**
+ * 时间轴格式自适应：同一天的多场面试只显示 MM-DD 时，所有刻度会重复成同一天，
+ * 无法区分场次。按数据跨度在「月-日 / 时:分 / 时:分:秒」之间切换，并给首尾留白，
+ * 避免单点数据贴在坐标轴边缘。
+ */
+function buildTimeAxis(series: GrowthSeries[]): {
+  min?: number
+  max?: number
+  formatter: (value: unknown) => string
+} {
+  const timestamps = series
+    .flatMap((item) => item.points.map((point) => point.timestamp))
+    .filter((value) => Number.isFinite(value))
+  if (timestamps.length === 0) {
+    return {
+      formatter: (value: unknown) =>
+        typeof value === 'number' ? dayjs(value).format('MM-DD') : String(value),
+    }
+  }
+
+  const first = Math.min(...timestamps)
+  const last = Math.max(...timestamps)
+  const span = last - first
+  const padding = span > 0 ? Math.max(span * 0.06, 20_000) : 30 * 60_000
+  const pattern =
+    span > 2 * 86_400_000
+      ? 'MM-DD'
+      : span > 6 * 3_600_000
+        ? 'MM-DD HH:mm'
+        : span > 5 * 60_000
+          ? 'HH:mm'
+          : 'HH:mm:ss'
+
+  return {
+    min: first - padding,
+    max: last + padding,
+    formatter: (value: unknown) =>
+      typeof value === 'number' ? dayjs(value).format(pattern) : String(value),
+  }
+}
+
+/**
  * ECharts 多折线（计划 §8.4）：x=time、y=0~100、每技能一条、legend 可滚动、
  * 空点不连（connectNulls:false）。颜色复用全局 7 色板。
  */
 export function buildGrowthOption(series: GrowthSeries[]): EChartsCoreOption {
+  const timeAxis = buildTimeAxis(series)
+  const pointTotal = series.reduce((sum, item) => sum + item.points.length, 0)
+  const sparse = pointTotal <= 6
+
   return {
     color: series.map((_, index) => chartColor(index)),
     animationDuration: 300,
@@ -104,10 +149,11 @@ export function buildGrowthOption(series: GrowthSeries[]): EChartsCoreOption {
       type: 'scroll',
       top: 0,
       icon: 'roundRect',
-      itemWidth: 12,
-      itemHeight: 8,
-      textStyle: { color: '#475569', fontSize: 12 },
-      pageTextStyle: { color: '#64748b', fontSize: 11 },
+      itemWidth: 9,
+      itemHeight: 7,
+      itemGap: 6,
+      textStyle: { color: '#475569', fontSize: 11 },
+      pageTextStyle: { color: '#64748b', fontSize: 10 },
     },
     tooltip: {
       trigger: 'axis',
@@ -122,14 +168,16 @@ export function buildGrowthOption(series: GrowthSeries[]): EChartsCoreOption {
     xAxis: {
       type: 'time',
       boundaryGap: false,
+      min: timeAxis.min,
+      max: timeAxis.max,
+      splitNumber: 4,
       axisLine: { lineStyle: { color: '#e2e8f0' } },
       axisTick: { show: false },
       axisLabel: {
         color: '#64748b',
-        fontSize: 12,
+        fontSize: 11,
         hideOverlap: true,
-        formatter: (value: unknown) =>
-          typeof value === 'number' ? dayjs(value).format('MM-DD') : String(value),
+        formatter: timeAxis.formatter,
       },
       splitLine: { show: false },
     },
@@ -151,10 +199,23 @@ export function buildGrowthOption(series: GrowthSeries[]): EChartsCoreOption {
         smooth: false,
         showSymbol: true,
         symbol: 'circle',
-        symbolSize: 6,
+        symbolSize: sparse ? 9 : 6,
         connectNulls: false,
         lineStyle: { width: 2 },
         itemStyle: { borderColor: '#ffffff', borderWidth: 1 },
+        // 记录点很少时把分数直接标在点上方，避免大块空白图表难以读数。
+        label: {
+          show: sparse,
+          position: 'top',
+          distance: 6,
+          color: '#334155',
+          fontSize: 11,
+          fontWeight: 600,
+          formatter: (params: unknown) => {
+            const value = (params as { value?: [number, number] } | null)?.value
+            return typeof value?.[1] === 'number' ? value[1].toFixed(0) : ''
+          },
+        },
         emphasis: { focus: 'series' },
         data: item.points.map((point) => [point.timestamp, point.score]),
       })),

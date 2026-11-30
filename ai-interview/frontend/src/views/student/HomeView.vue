@@ -335,6 +335,40 @@ onMounted(() => {
           <el-button type="primary" @click="startInterview()">开始第一场面试</el-button>
         </div>
 
+        <ul
+          v-if="lastInterview && history.length > 1"
+          class="recent-list"
+          aria-label="更早的面试记录"
+        >
+          <li v-for="item in history.slice(1, 3)" :key="item.sessionId">
+            <button
+              type="button"
+              class="recent-list__item"
+              :aria-label="`查看 ${item.positionName || '岗位'} 的面试记录`"
+              @click="handleRecentAction(item)"
+            >
+              <span class="recent-list__body">
+                <strong>{{ item.positionName || `岗位 #${item.positionId}` }}</strong>
+                <small>
+                  {{ formatDateTime(item.startedAt) }} · {{ INTERVIEW_MODE_LABELS[item.mode] }}
+                </small>
+              </span>
+              <StatusTag :status="item.status" size="small" class="recent-list__status" />
+              <strong
+                class="recent-list__score"
+                :class="
+                  item.totalScore == null
+                    ? 'text-muted'
+                    : `score score--${scoreTone(item.totalScore)}`
+                "
+              >
+                {{ item.totalScore == null ? '—' : formatScore(item.totalScore) }}
+              </strong>
+              <el-icon class="recent-list__arrow" :size="14"><ArrowRight /></el-icon>
+            </button>
+          </li>
+        </ul>
+
         <footer v-if="history.length > 1" class="panel__footer">
           <span>共 {{ historyTotal }} 场记录</span>
           <el-button text type="primary" @click="router.push('/history')">
@@ -704,7 +738,7 @@ onMounted(() => {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
-  margin: 0 var(--space-5) var(--space-5);
+  margin: 0 var(--space-5) var(--space-3);
   padding: var(--space-4);
   border: 1px solid rgba(37, 99, 235, 0.16);
   border-radius: var(--radius-lg);
@@ -784,6 +818,79 @@ onMounted(() => {
 
 .recent__action {
   flex: none;
+}
+
+/* 次近记录：把“最近面试”从单条摘要扩成一条可扫读的时间线，填补左侧卡片空白。 */
+.recent-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0 var(--space-5) var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+
+.recent-list li + li {
+  border-top: 1px solid rgba(148, 163, 184, 0.16);
+}
+
+.recent-list__item {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 6px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--transition-fast);
+}
+
+.recent-list__item:hover {
+  background: rgba(255, 255, 255, 0.46);
+}
+
+.recent-list__body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.recent-list__body strong {
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-list__body small {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.recent-list__status {
+  flex: none;
+}
+
+.recent-list__score {
+  min-width: 48px;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.recent-list__arrow {
+  flex: none;
+  color: var(--color-text-tertiary);
 }
 
 /* ===== 推荐 ===== */
@@ -942,14 +1049,102 @@ onMounted(() => {
 }
 
 @media (max-width: 760px) {
-  .quick-grid,
-  .positions__grid,
-  .hero__stats {
+  .positions__grid {
     grid-template-columns: 1fr;
   }
 
   .hero {
-    padding: var(--space-5);
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+
+  .hero__title {
+    font-size: 26px;
+  }
+
+  .hero__subtitle {
+    margin-top: var(--space-2);
+    font-size: var(--font-size-base);
+    line-height: 1.6;
+  }
+
+  .hero__actions {
+    gap: var(--space-2);
+    margin-top: var(--space-4);
+  }
+
+  .hero__actions :deep(.el-button) {
+    flex: 1 1 140px;
+  }
+
+  .hero__actions :deep(.el-button + .el-button) {
+    margin-left: 0;
+  }
+
+  /* 三列 KPI 而不是三行：首屏高度从约 290px 压到约 90px。 */
+  .hero__stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .hero__stat {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px;
+    padding: 8px 10px;
+  }
+
+  .hero__stat-label {
+    flex: 1 0 100%;
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .hero__stat-value {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .hero__stat-unit {
+    font-size: 10px;
+  }
+
+  /* 快捷入口 2×2：保留说明文字，同时避免 4 张全宽卡片占满首屏。 */
+  .quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .quick-card {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .quick-card__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+  }
+
+  .quick-card__body strong {
+    font-size: var(--font-size-xs);
+    line-height: 1.4;
+  }
+
+  .quick-card__body span {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 1.35;
+    white-space: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+
+  .quick-card__arrow {
+    display: none;
   }
 
   .recent {
@@ -967,6 +1162,15 @@ onMounted(() => {
     width: 100%;
   }
 
+  .recent-list__status {
+    display: none;
+  }
+
+  .recent-list__item {
+    gap: var(--space-2);
+    padding: 10px 4px;
+  }
+
   .panel__header,
   .panel__footer {
     padding-left: var(--space-4);
@@ -974,6 +1178,7 @@ onMounted(() => {
   }
 
   .recent,
+  .recent-list,
   .recommend {
     margin-left: var(--space-4);
     margin-right: var(--space-4);

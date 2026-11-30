@@ -177,7 +177,7 @@ async function handleSubmit(): Promise<void> {
 
       <div class="auth-form__row">
         <el-checkbox v-model="remember">记住用户名</el-checkbox>
-        <span class="auth-form__hint">不勾选“记住密码”，仅保存用户名</span>
+        <span class="auth-form__hint">仅保存用户名，不保存密码</span>
       </div>
 
       <div v-if="formError" class="auth-form__error" role="alert" data-testid="login-error">

@@ -47,7 +47,7 @@
   min-height: 320px;
   border-radius: 50%;
   filter: blur(72px);
-  opacity: 0.52;
+  opacity: 0.42;
   transform: translate3d(0, 0, 0);
   animation: orb-drift 26s ease-in-out infinite alternate;
   will-change: transform;
@@ -105,7 +105,7 @@
     rgba(245, 158, 11, 0.08) 60%,
     transparent 72%
   );
-  opacity: 0.36;
+  opacity: 0.3;
   animation-delay: -20s;
   animation-duration: 38s;
 }
@@ -118,7 +118,7 @@
     linear-gradient(90deg, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
   background-size: 48px 48px;
   mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 82%);
-  opacity: 0.55;
+  opacity: 0.4;
 }
 
 .app-backdrop__grain {

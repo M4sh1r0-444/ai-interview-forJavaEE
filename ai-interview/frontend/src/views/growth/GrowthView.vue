@@ -268,7 +268,13 @@ watch(
             <h2>掌握度曲线</h2>
             <p>纵轴 0~100；每条折线代表一个技能，图例可点击显隐，悬停查看各场分数。</p>
           </div>
-          <span class="growth-panel-head__count">{{ recordedSkills }} 个技能</span>
+          <div class="growth-panel-head__aside">
+            <span v-if="pointTotal <= 3" class="growth-panel-head__hint">
+              <el-icon><InfoFilled /></el-icon>
+              记录点较少，曲线仅供参考
+            </span>
+            <span class="growth-panel-head__count">{{ recordedSkills }} 个技能</span>
+          </div>
         </header>
         <div class="growth-chart-panel__body">
           <GrowthLineChart :series="series" />
@@ -399,6 +405,27 @@ watch(
   font-size: var(--font-size-xs);
 }
 
+.growth-panel-head__aside {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.growth-panel-head__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border: 1px solid rgba(180, 83, 9, 0.2);
+  border-radius: var(--radius-pill);
+  background: rgba(255, 251, 235, 0.7);
+  color: var(--color-warning);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
 .growth-panel-head__count {
   flex: none;
   color: var(--color-text-tertiary);
@@ -492,15 +519,41 @@ watch(
     padding: var(--space-3) var(--space-4);
   }
 
-  .growth-toolbar__select {
-    width: 100%;
-  }
-
+  /* 390px 下 label 会被 260px 的 select 挤成两行「查看岗/位」，改为整行布局。 */
   .growth-toolbar__field {
     width: 100%;
   }
 
-  .growth-panel-head,
+  .growth-toolbar__label {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .growth-toolbar__select {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+
+  .growth-toolbar__meta {
+    display: grid;
+    gap: 2px;
+  }
+
+  .growth-panel-head {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+
+  .growth-panel-head__aside {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+  }
+
   .growth-chart-panel__body {
     padding-left: var(--space-4);
     padding-right: var(--space-4);

@@ -1,0 +1,9 @@
+{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/fseuvd","index":13,"layout":{"id":"ly/lwf69c3q","name":"Blank"},"backgroundColor":"rgba(255,255,255,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
+"elements":[
+{"id":"sh/zmdsnq5o","kind":"textbox","name":"项目分工与六周开发计划","position":{"left":64,"top":44,"width":1152,"height":66},"text":"项目分工与六周开发计划","style":{"fontSize":44,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/kn6twvm9","kind":"textbox","name":"14","position":{"left":1170,"top":672,"width":46,"height":24},"text":"14","style":{"fontSize":17,"typeface":"Hiragino Sans GB","color":"#526879","alignment":"right"},"geometry":"rect","lineWidth":0},
+{"id":"tb/0n2hkrux","kind":"table","position":{"left":64,"top":138,"width":1152,"height":224},"text":"成员\t方案阶段职责\n李明泽\t总体方案、需求整理、数据库设计\n刘宏硕\t面试流程、AI 追问与评分规则设计\n林振荣\t页面原型、语音输入方案、测试计划","rows":4,"cols":2},
+{"id":"tb/ri9g7mdg","kind":"table","position":{"left":64,"top":407,"width":1152,"height":151},"text":"W1\tW2\tW3\tW4\tW5\tW6\n基础工程\n认证、岗位与题库\t文字面试\n状态机与动态追问\t报告历史\n评分与证据记录\t语音知识库\n转写与轻量 RAG\t提升管理\n推荐与后台维护\t测试部署\n验收与演示准备","rows":2,"cols":6},
+{"id":"sh/7qxsrq5k","kind":"textbox","name":"增量规划","position":{"left":64,"top":597,"width":174,"height":40},"text":"增量规划","style":{"fontSize":27,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
+{"id":"sh/8r6t0vm5","kind":"textbox","name":"主流程稳定后安排简历分析、个性化面试和用户 AI 配置","position":{"left":252,"top":594,"width":964,"height":68},"text":"主流程稳定后安排简历分析、个性化面试和用户 AI 配置","style":{"fontSize":25,"typeface":"Hiragino Sans GB","color":"#087F8C","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0}
+]}
