@@ -1,76 +1,202 @@
 package com.example.interview.knowledge.service;
 
+import com.example.interview.common.config.RagProperties;
+import com.example.interview.common.util.JsonUtils;
+import com.example.interview.knowledge.config.RagSqlDeadline;
+import com.example.interview.knowledge.embedding.*;
 import com.example.interview.knowledge.entity.KnowledgeChunk;
+import com.example.interview.knowledge.entity.KnowledgeIndexJob;
 import com.example.interview.knowledge.mapper.KnowledgeChunkMapper;
+import com.example.interview.knowledge.mapper.KnowledgeIndexJobMapper;
+import com.example.interview.knowledge.model.*;
+import com.example.interview.knowledge.vector.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
-/**
- * 知识检索（计划 §6.2 第 4 步 / §4.3 knowledge）：按关键词 FULLTEXT 检索 Top5 片段，
- * 格式化为 Prompt 可嵌入的短文本；无结果返回空列表，上层自然降级（方案 §14）。
- */
+import static com.example.interview.knowledge.model.FallbackReason.*;
+
+/** 向量优先、MySQL 权威回源、有界全文降级；所有热路径都不重试。 */
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class KnowledgeSearchService {
-
-    private static final int TOP_K = 5;
-    /** Prompt 中每个片段的正文截断长度（控制上下文规模） */
-    private static final int EXCERPT_CHARS = 200;
-
     private final KnowledgeChunkMapper chunkMapper;
-    private final KeywordExtractor keywordExtractor;
+    private final KnowledgeIndexJobMapper jobMapper;
+    private final EmbeddingProvider embedding;
+    private final VectorStore vectors;
+    private final KnowledgeSegmenter segmenter;
+    private final KnowledgeQueryBuilder queryBuilder;
+    private final FulltextKnowledgeRetriever fulltext;
+    private final KnowledgeContextFormatter formatter;
+    private final RagProperties properties;
 
-    /**
-     * 从回答文本检索知识片段（FIX-15 两级查询）：提取关键词 → 严格查询（前 2 高置信词
-     * AND）→ 0 命中回退宽松查询（前 4 词 OR，按 MATCH 分数排序）→ 仍空返回空列表
-     * （检索失败/无结果均不阻断面试）。
-     */
+    /** 兼容 answer-only 基线，始终为全文模式。 */
     public List<String> searchForAnswer(Long positionId, String answerText) {
-        List<String> keywords = keywordExtractor.extract(answerText);
-        String strict = keywordExtractor.buildBooleanQuery(keywords);
-        if (strict == null) {
-            log.debug("知识检索跳过：回答未提取到有效关键词 positionId={}", positionId);
-            return List.of();
-        }
-        List<String> hits = search(positionId, strict);
-        if (!hits.isEmpty()) {
-            return hits;
-        }
-        String loose = keywordExtractor.buildLooseQuery(keywords);
-        if (loose == null || loose.equals(strict)) {
-            return hits;
-        }
-        log.debug("知识检索严格查询 0 命中，回退宽松查询 positionId={} strict={} loose={}",
-                positionId, strict, loose);
-        return search(positionId, loose);
+        return fulltextResult(new KnowledgeSearchRequest(positionId, null, null, answerText, List.of()),
+                Deadline.after(properties.getTotalTimeoutMs()), null, 0, 0, "", System.nanoTime()).formattedChunks();
     }
 
-    /** 按构造好的 BOOLEAN MODE 查询串检索并格式化。 */
+    /** 明确的全文兼容入口，不访问任何向量客户端。 */
     public List<String> search(Long positionId, String booleanQuery) {
         try {
-            List<KnowledgeChunk> chunks =
-                    chunkMapper.searchByFulltext(positionId, booleanQuery, TOP_K);
-            List<String> result = new ArrayList<>(chunks.size());
-            for (KnowledgeChunk c : chunks) {
-                result.add("《" + c.getTitle() + "》" + abbreviate(c.getContent()));
-            }
-            log.debug("知识检索 positionId={} query={} 命中 {}/{} 条",
-                    positionId, booleanQuery, chunks.size(), TOP_K);
-            return result;
+            return formatter.format(fulltext.query(positionId, booleanQuery, Deadline.after(properties.getTotalTimeoutMs())));
         } catch (Exception e) {
-            // 检索故障不阻断面试（方案 §14 知识库无匹配降级）
-            log.warn("知识检索失败 positionId={} query={}: {}", positionId, booleanQuery, e.getMessage());
+            log.warn("RAG 全文兼容查询失败 position={} error={}", positionId, e.getClass().getSimpleName());
             return List.of();
         }
     }
 
-    private String abbreviate(String content) {
-        String c = content != null ? content.replaceAll("\\s+", "") : "";
-        return c.length() <= EXCERPT_CHARS ? c : c.substring(0, EXCERPT_CHARS) + "…";
+    public KnowledgeSearchResult retrieve(KnowledgeSearchRequest request) {
+        long started = System.nanoTime();
+        Deadline total = Deadline.after(properties.getTotalTimeoutMs());
+        if (request == null || request.positionId() == null || request.positionId() <= 0) {
+            return result(List.of(), EMPTY_QUERY, 0, 0, "", started);
+        }
+        String query = queryBuilder.build(request);
+        if (query.isBlank()) return result(List.of(), EMPTY_QUERY, 0, 0, "", started);
+        if (!properties.isVectorMode()) return fulltextResult(request, total, null, 0, 0, "", started);
+        if (!embedding.configured() || !properties.isVectorModeConfigured() || properties.getMinScore() == null) {
+            // 无阈值不接受默认返回的任意/零相似度点。显式联调阈值不代表质量已验收。
+            return fulltextResult(request, total, CONFIG_MISSING, 0, 0, "", started);
+        }
+        Deadline vectorDeadline = total.limit(properties.getVectorBudgetMs());
+        int candidates = 0;
+        int qualified = 0;
+        String fingerprint = "";
+        FallbackReason reason;
+        try {
+            EmbeddingProfile profile = embedding.profile();
+            fingerprint = profile.fingerprint().substring(0, Math.min(12, profile.fingerprint().length()));
+            if (!compatibleManifest(profile, vectorDeadline)) {
+                return fulltextResult(request, total, PROFILE_MISMATCH, 0, 0, fingerprint, started);
+            }
+            float[] vector = embedding.embedQuery(query, vectorDeadline);
+            List<VectorSearchHit> raw = vectors.query(properties.getQdrant().getReadAlias(), vector,
+                    properties.getCandidateLimit(), request.positionId(), profile.fingerprint(),
+                    properties.getMinScore(), vectorDeadline).stream().limit(properties.getCandidateLimit()).toList();
+            candidates = raw.size();
+            List<VectorSearchHit> scored = raw.stream()
+                    .filter(h -> Double.isFinite(h.score()) && h.score() >= properties.getMinScore()).toList();
+            if (scored.isEmpty()) reason = NO_QUALIFIED_HITS;
+            else {
+                List<Long> ids = scored.stream().map(VectorSearchHit::chunkId).distinct().toList();
+                Map<Long, KnowledgeChunk> sources = RagSqlDeadline.call(vectorDeadline,
+                                () -> chunkMapper.selectSourcesBounded(ids, RagSqlDeadline.timeoutMs(vectorDeadline)))
+                        .stream().collect(Collectors.toMap(KnowledgeChunk::getId, Function.identity()));
+                Map<Long, List<KnowledgeSegment>> segments = new HashMap<>();
+                List<VectorSearchHit> valid = scored.stream().filter(h -> validSource(h, request.positionId(),
+                        profile, sources.get(h.chunkId()), segments)).sorted(Comparator
+                        .comparingDouble(VectorSearchHit::score).reversed()
+                        .thenComparing(Comparator.comparingInt((VectorSearchHit h) ->
+                                skillOverlap(sources.get(h.chunkId()), request.skillTags())).reversed())).toList();
+                qualified = valid.size();
+                if (vectorDeadline.isExpired() || total.isExpired()) reason = BUDGET_EXHAUSTED;
+                else if (valid.isEmpty()) reason = SOURCE_VALIDATION_FAILED;
+                else {
+                    // 使用 MySQL 重切的原文，不直接信任 payload 正文。
+                    List<KnowledgeRetrievalHit> hits = new ArrayList<>();
+                    Set<Long> selected = new LinkedHashSet<>();
+                    for (VectorSearchHit hit : valid) {
+                        if (!selected.contains(hit.chunkId()) && selected.size() >= properties.getTopK()) continue;
+                        selected.add(hit.chunkId());
+                        KnowledgeChunk source = sources.get(hit.chunkId());
+                        hits.add(new KnowledgeRetrievalHit(hit.chunkId(), hit.sourceVersion(), hit.segmentNo(),
+                                source.getTitle(), segments.get(hit.chunkId()).get(hit.segmentNo()).text(), hit.score(),
+                                RetrievalType.VECTOR, hit.indexVersion()));
+                    }
+                    return result(hits, null, candidates, qualified, fingerprint, started);
+                }
+            }
+        } catch (RagSqlDeadline.Exhausted e) { reason = BUDGET_EXHAUSTED;
+        } catch (EmbeddingException e) {
+            reason = e.getError() == EmbeddingError.TIMEOUT ? EMBEDDING_TIMEOUT
+                    : e.getError() == EmbeddingError.NOT_CONFIGURED ? CONFIG_MISSING : EMBEDDING_ERROR;
+        } catch (VectorStoreException e) {
+            reason = switch (e.getError()) {
+                case TIMEOUT -> QDRANT_TIMEOUT;
+                case INCOMPATIBLE, FINGERPRINT_MISMATCH -> PROFILE_MISMATCH;
+                default -> QDRANT_ERROR;
+            };
+        } catch (Exception e) {
+            reason = total.isExpired() || causedByBudget(e) ? BUDGET_EXHAUSTED : SOURCE_VALIDATION_FAILED;
+        }
+        return fulltextResult(request, total, reason, candidates, qualified, fingerprint, started);
+    }
+
+    private boolean compatibleManifest(EmbeddingProfile profile, Deadline deadline) {
+        String collection = vectors.resolveAlias(properties.getQdrant().getReadAlias(),
+                deadline.limit(properties.getQdrant().getTimeoutMs()));
+        if (collection == null) return false;
+        IndexManifest manifest = vectors.describeCollection(collection,
+                deadline.limit(properties.getQdrant().getTimeoutMs()));
+        if (!manifest.isCompatibleWith(profile.dimensions())) return false;
+        KnowledgeIndexJob build = RagSqlDeadline.call(deadline,
+                () -> jobMapper.selectReadManifest(collection, RagSqlDeadline.timeoutMs(deadline)));
+        if (build == null || !properties.getIndex().getVersion().equals(build.getIndexVersion())
+                || !profile.fingerprint().equals(build.getEmbeddingFingerprint())) return false;
+        try {
+            var snapshot = JsonUtils.mapper().readTree(build.getEmbeddingProfileJson());
+            // batchSize 不改变向量，其余规范字段必须逐项匹配。
+            return profile.toSnapshot().entrySet().stream().filter(e -> !e.getKey().equals("batchSize"))
+                    .allMatch(e -> snapshot.has(e.getKey())
+                            && String.valueOf(e.getValue()).equals(snapshot.get(e.getKey()).asText()));
+        } catch (Exception e) { return false; }
+    }
+
+    private boolean validSource(VectorSearchHit hit, Long positionId, EmbeddingProfile profile,
+                                KnowledgeChunk source, Map<Long, List<KnowledgeSegment>> segments) {
+        if (source == null || !positionId.equals(source.getPositionId()) || hit.positionId() != positionId
+                || !"ENABLED".equals(source.getStatus()) || source.getContentVersion() == null
+                || source.getContentVersion() != hit.sourceVersion() || source.getContentHash() == null
+                || !source.getContentHash().equals(hit.sourceHash())
+                || !source.getContentHash().equals(segmenter.sourceHash(source))
+                || !profile.fingerprint().equals(hit.embeddingFingerprint())
+                || !properties.getIndex().getVersion().equals(hit.indexVersion())) return false;
+        List<KnowledgeSegment> pieces = segments.computeIfAbsent(hit.chunkId(), k -> segmenter.segment(source.getContent()));
+        return hit.segmentNo() >= 0 && hit.segmentNo() < pieces.size()
+                && pieces.get(hit.segmentNo()).text().equals(hit.text())
+                && segmenter.pointId(hit.indexVersion(), hit.chunkId(), hit.sourceVersion(), hit.sourceHash(),
+                        hit.segmentNo()).equals(hit.pointId());
+    }
+
+    private int skillOverlap(KnowledgeChunk source, List<String> skills) {
+        if (skills == null) return 0;
+        return (int) KeywordExtractor.splitCsv(source.getSkillTags()).stream().filter(skills::contains).count();
+    }
+
+    private KnowledgeSearchResult fulltextResult(KnowledgeSearchRequest request, Deadline total,
+                                                 FallbackReason reason, int candidates, int qualified,
+                                                 String fingerprint, long started) {
+        try {
+            List<KnowledgeRetrievalHit> hits = fulltext.retrieve(request, total);
+            if (total.isExpired()) return result(List.of(), BUDGET_EXHAUSTED, candidates, qualified, fingerprint, started);
+            return result(hits, reason, candidates, qualified, fingerprint, started);
+        } catch (RagSqlDeadline.Exhausted e) {
+            return result(List.of(), BUDGET_EXHAUSTED, candidates, qualified, fingerprint, started);
+        } catch (Exception e) {
+            return result(List.of(), total.isExpired() || causedByBudget(e) ? BUDGET_EXHAUSTED : FULLTEXT_ERROR,
+                    candidates, qualified, fingerprint, started);
+        }
+    }
+
+    private boolean causedByBudget(Throwable error) {
+        for (Throwable cause = error; cause != null; cause = cause.getCause()) {
+            if (cause instanceof RagSqlDeadline.Exhausted) return true;
+        }
+        return false;
+    }
+
+    private KnowledgeSearchResult result(List<KnowledgeRetrievalHit> hits, FallbackReason reason,
+                                          int candidates, int qualified, String fingerprint, long started) {
+        List<String> formatted = formatter.format(hits);
+        RetrievalType type = formatted.isEmpty() ? RetrievalType.EMPTY : hits.get(0).retrievalType();
+        String version = type == RetrievalType.VECTOR ? properties.getIndex().getVersion() : null;
+        return new KnowledgeSearchResult(hits, formatted, type, reason,
+                (System.nanoTime() - started) / 1_000_000, version, candidates, qualified, fingerprint);
     }
 }

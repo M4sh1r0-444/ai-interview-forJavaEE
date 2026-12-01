@@ -2,18 +2,27 @@
 #   docker compose -f docker-compose.yml -f docker-compose.offline.yml up -d
 #
 # 原理（模拟"演示机断网"，不真断宿主机网络）：
-#   - svc 网络标记 internal: true——mysql/redis/backend/frontend 全部隔离在内网，
+#   - svc 网络标记 internal: true——mysql/redis/qdrant/backend/frontend 全部隔离在内网，
 #     对外 TCP/DNS 一律不通（= 系统核心无任何外网依赖，AI 只能走 mock 规则引擎）；
 #   - nginx 额外挂 edge 普通网络作为唯一入口，宿主机仍经 80 端口访问系统
 #     （nginx 仅静态页 + 反代，自身不发起外部请求）。
 # 一键编排脚本见 qa/m6_offline_drill.sh（自动切栈 → 断网证明 → 全流程演练 → 恢复 dev 栈）。
+#
+# 向量 RAG（向量RAG改造 P1-01）：qdrant 加入 svc 内网；backend 显式固定全文模式、关闭索引 worker、
+# AI 走 mock——这些值写死在本文件，不取宿主机 .env 的在线值，保证断网演练零外网依赖。
 services:
   mysql:
     networks: [svc]
   redis:
     networks: [svc]
+  qdrant:
+    networks: [svc]              # 仅供内网访问；全文模式下 backend 不依赖它
   backend:
     networks: [svc]
+    environment:
+      RAG_MODE: fulltext                      # 离线必须全文模式：不发起 Embedding / Qdrant 请求
+      RAG_INDEX_WORKER_ENABLED: "false"       # 离线不启用后台索引 worker
+      AI_PROVIDER: mock                       # 不读宿主机 .env 的在线 AI 配置
   frontend:
     networks: [svc]
   nginx:
@@ -23,3 +32,6 @@ networks:
   svc:
     internal: true                 # 核心服务零外网出口
   edge: {}                         # 仅 nginx 入口（发布 80 端口）
+
+volumes:
+  qdrant-data: {}                  # 与基础文件同名同卷；在此声明以保证本文件可独立解析

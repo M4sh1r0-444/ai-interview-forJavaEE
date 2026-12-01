@@ -16,3 +16,6 @@ app:
 
 ai:
   provider: mock                        # 集成测试固定 mock，不依赖外网（计划 §8.2）
+
+rag:
+  mode: fulltext                        # 默认测试固定全文模式：不访问 Qdrant / Embedding（真实 Qdrant 用例以 RAG_QDRANT_IT=true 显式开启）

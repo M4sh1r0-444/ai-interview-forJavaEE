@@ -1,6 +1,7 @@
-# 开发期依赖：仅 MySQL + Redis（计划 §2.2）
+# 开发期依赖：MySQL + Redis + Qdrant（计划 §2.2；Qdrant 见向量 RAG 改造 P1-01）
 # 说明：本机 6379 已被其他项目的容器占用，开发期 Redis 固定映射宿主机 6380
 # （application-dev.yml 中 spring.data.redis.port 与之保持一致）。
+# Qdrant 为可选增强依赖：仅绑定 127.0.0.1:6333，全文模式（RAG_MODE=fulltext）不访问它也能启动。
 services:
   mysql:
     image: mysql:8.0
@@ -32,5 +33,25 @@ services:
       interval: 5s
       retries: 10
 
+  # 向量索引副本（权威原文仍在 MySQL knowledge_chunk，可随时重建）
+  qdrant:
+    image: qdrant/qdrant:v1.20.2             # 固定版本（支持 Query API），不写 latest
+    container_name: aiinterview-qdrant
+    environment:
+      TZ: Asia/Shanghai
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-}   # 可空：开发环境默认不启用鉴权
+    ports:
+      - "127.0.0.1:6333:6333"                # 仅本机回环访问，不对外暴露
+    volumes:
+      - qdrant-data:/qdrant/storage          # 持久化卷：重启后数据存在
+    healthcheck:
+      # 镜像内只有 bash，没有 curl/wget/nc（已实测 v1.20.2）：用 bash 的 /dev/tcp 探测 /readyz。
+      # v1.20.2 实测 /readyz 返回「all shards are ready」，按 "ready" 子串匹配以兼容新旧文案。
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.1\\r\\nhost: 127.0.0.1:6333\\r\\nconnection: close\\r\\n\\r\\n\" >&3 && grep -q \"ready\" <&3'"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
 volumes:
   mysql-data:
+  qdrant-data:

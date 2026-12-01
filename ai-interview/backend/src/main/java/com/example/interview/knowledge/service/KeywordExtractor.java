@@ -52,6 +52,7 @@ public class KeywordExtractor {
     private volatile List<String> dictionary = null;
 
     /** 管理端新增知识片段后调用；也可在词典为空时自动触发懒加载。 */
+    @org.springframework.context.event.EventListener(org.springframework.boot.context.event.ApplicationReadyEvent.class)
     public synchronized void refresh() {
         LinkedHashSet<String> terms = new LinkedHashSet<>();
         // 字符串列名 QueryWrapper：不依赖 lambda 缓存，脱离 Spring 容器亦可运行（单测友好）
@@ -72,10 +73,19 @@ public class KeywordExtractor {
 
     /** 从回答文本提取关键词 TopN(10)：先词典最长匹配，再补英文技术词，停用词过滤。 */
     public List<String> extract(String text) {
+        if (text == null || text.isBlank()) return List.of();
+        return extractUsing(text, dictionary());
+    }
+
+    /** 在线检索只读快照；词典在启动、管理端写入和原回答提词路径中刷新，不在检索预算内读库。 */
+    public List<String> extractCached(String text) {
+        return extractUsing(text, dictionary == null ? List.of() : dictionary);
+    }
+
+    private List<String> extractUsing(String text, List<String> dict) {
         if (text == null || text.isBlank()) {
             return List.of();
         }
-        List<String> dict = dictionary();
         String normalized = text.replaceAll("\\s+", "").toLowerCase(Locale.ROOT);
 
         // 词典命中：按词长降序做最长匹配（长词命中后其子串短词不再入选）

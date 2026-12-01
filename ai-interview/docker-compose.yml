@@ -1,5 +1,6 @@
-# 正式部署：五服务编排（计划 §10.1）—— mysql / redis / backend / frontend(构建期) / nginx
+# 正式部署：六服务编排（计划 §10.1）—— mysql / redis / qdrant / backend / frontend(构建期) / nginx
 # 一键启动：docker compose up -d --build   （需先在同级目录准备 .env，参见 .env.example）
+# qdrant 为可选增强依赖（向量 RAG 改造 P1-01）：RAG_MODE=fulltext 时 backend 不访问它也能启动。
 services:
   mysql:
     image: mysql:8.0
@@ -23,6 +24,22 @@ services:
     volumes:
       - redis-data:/data
 
+  # 向量索引副本：权威原文在 MySQL knowledge_chunk，可随时重建。
+  # 只在内部网络提供服务（不发布端口），backend 经服务名 http://qdrant:6333 访问，不新增公共代理路径。
+  qdrant:
+    image: qdrant/qdrant:v1.20.2             # 固定版本（支持 Query API），不写 latest
+    environment:
+      TZ: Asia/Shanghai
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:-}   # 可空：按部署配置启用
+    volumes:
+      - qdrant-data:/qdrant/storage
+    healthcheck:
+      # 镜像内只有 bash，没有 curl/wget/nc（已实测 v1.20.2）：用 bash 的 /dev/tcp 探测 /readyz
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/6333 && printf \"GET /readyz HTTP/1.1\\r\\nhost: 127.0.0.1:6333\\r\\nconnection: close\\r\\n\\r\\n\" >&3 && grep -q \"ready\" <&3'"]
+      interval: 10s
+      timeout: 3s
+      retries: 20
+
   backend:
     build: ./backend
     environment:
@@ -36,12 +53,42 @@ services:
       AI_API_KEY: ${AI_API_KEY:-}
       AI_MODEL: ${AI_MODEL:-qwen-plus}
       APP_SECURITY_TRUST_PROXY: "true"   # FIX-09：Nginx 前置，登录限流按 X-Real-IP 分桶
+      # ---- 向量 RAG（向量RAG改造/README §4）配置透传：默认 fulltext，保持现状 ----
+      QDRANT_URL: http://qdrant:6333     # 容器内走服务名
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
+      RAG_MODE: ${RAG_MODE:-fulltext}
+      RAG_TOTAL_TIMEOUT_MS: ${RAG_TOTAL_TIMEOUT_MS:-2500}
+      RAG_VECTOR_BUDGET_MS: ${RAG_VECTOR_BUDGET_MS:-1800}
+      RAG_CANDIDATE_LIMIT: ${RAG_CANDIDATE_LIMIT:-20}
+      RAG_TOP_K: ${RAG_TOP_K:-5}
+      RAG_MIN_SCORE: ${RAG_MIN_SCORE:-}
+      RAG_CONTEXT_MAX_CHARS: ${RAG_CONTEXT_MAX_CHARS:-3000}
+      RAG_PER_SOURCE_MAX_CHARS: ${RAG_PER_SOURCE_MAX_CHARS:-900}
+      RAG_EMBEDDING_API_URL: ${RAG_EMBEDDING_API_URL:-}
+      RAG_EMBEDDING_API_KEY: ${RAG_EMBEDDING_API_KEY:-}
+      RAG_EMBEDDING_MODEL: ${RAG_EMBEDDING_MODEL:-text-embedding-v4}
+      RAG_EMBEDDING_DIMENSIONS: ${RAG_EMBEDDING_DIMENSIONS:-1024}
+      RAG_EMBEDDING_BATCH_SIZE: ${RAG_EMBEDDING_BATCH_SIZE:-10}
+      RAG_EMBEDDING_TIMEOUT_MS: ${RAG_EMBEDDING_TIMEOUT_MS:-1200}
+      RAG_READ_ALIAS: ${RAG_READ_ALIAS:-knowledge_active}
+      RAG_WRITE_COLLECTION: ${RAG_WRITE_COLLECTION:-knowledge_v1}
+      QDRANT_TIMEOUT_MS: ${QDRANT_TIMEOUT_MS:-400}
+      RAG_INDEX_VERSION: ${RAG_INDEX_VERSION:-rag-v1}
+      RAG_INDEX_WORKER_ENABLED: ${RAG_INDEX_WORKER_ENABLED:-false}
+      RAG_ADMIN_WRITE_ENABLED: ${RAG_ADMIN_WRITE_ENABLED:-true}
+      RAG_INDEX_POLL_INTERVAL_MS: ${RAG_INDEX_POLL_INTERVAL_MS:-5000}
+      RAG_INDEX_LEASE_MS: ${RAG_INDEX_LEASE_MS:-60000}
+      RAG_INDEX_MAX_ATTEMPTS: ${RAG_INDEX_MAX_ATTEMPTS:-5}
+      RAG_INDEX_EMBEDDING_TIMEOUT_MS: ${RAG_INDEX_EMBEDDING_TIMEOUT_MS:-30000}
+      RAG_INDEX_QDRANT_TIMEOUT_MS: ${RAG_INDEX_QDRANT_TIMEOUT_MS:-10000}
+      RAG_INDEX_TASK_TIMEOUT_MS: ${RAG_INDEX_TASK_TIMEOUT_MS:-45000}
       TZ: Asia/Shanghai
     volumes:
       - uploads:/app/uploads               # 音频持久化（风险 R10）
     depends_on:
       mysql: { condition: service_healthy }
       redis: { condition: service_started }
+      # 刻意不依赖 qdrant：全文模式必须能在 Qdrant 不健康时独立启动
     mem_limit: 768m                        # colima 2C/2G 约束（计划 §11-R2 应对）
 
   frontend:
@@ -69,5 +116,6 @@ services:
 volumes:
   mysql-data: {}
   redis-data: {}
+  qdrant-data: {}
   uploads: {}
   frontend-dist: {}

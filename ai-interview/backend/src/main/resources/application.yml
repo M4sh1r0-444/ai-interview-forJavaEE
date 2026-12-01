@@ -11,6 +11,9 @@ spring:
     url: jdbc:mysql://${DB_HOST:127.0.0.1}:3306/ai_interview?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
     username: root
     password: ${MYSQL_PASSWORD:root123456}
+    hikari:
+      connection-timeout: 500          # RAG SQL 预算为取连接预留同样的 500ms
+      validation-timeout: 250
   flyway:
     enabled: true
     locations: classpath:db/migration
@@ -71,3 +74,38 @@ app:
     max-analysis-chars: 20000          # 送模型文本上限，超出截断（全量仍计 char_count）
     max-count-per-user: ${APP_RESUME_MAX_COUNT_PER_USER:20}   # 保留上限（逻辑删除不占额度）
     daily-upload-limit: ${APP_RESUME_DAILY_UPLOAD_LIMIT:10}   # 每用户每日上传上限
+
+# 向量 RAG（向量RAG改造/README §4 配置契约）：默认 fulltext，不发起 Embedding/Qdrant 请求即可启动。
+# vector = 向量优先、失败或无合格命中后回退全文检索；阶段四有真实效果证据后再决定部署默认值。
+rag:
+  mode: ${RAG_MODE:fulltext}                          # fulltext / vector
+  total-timeout-ms: ${RAG_TOTAL_TIMEOUT_MS:2500}      # 总检索预算
+  vector-budget-ms: ${RAG_VECTOR_BUDGET_MS:1800}      # 预留全文回退预算
+  candidate-limit: ${RAG_CANDIDATE_LIMIT:20}
+  top-k: ${RAG_TOP_K:5}                               # 5 个不同知识来源
+  min-score: ${RAG_MIN_SCORE:}                        # 可空；阶段四用开发集标定
+  context-max-chars: ${RAG_CONTEXT_MAX_CHARS:3000}    # 格式化后知识区总字符预算
+  per-source-max-chars: ${RAG_PER_SOURCE_MAX_CHARS:900}
+  embedding:                                          # 平台统一 Embedding 配置（不读取用户级聊天模型/Key）
+    api-url: ${RAG_EMBEDDING_API_URL:}                # 完整 /embeddings 端点，按账户地域配置
+    api-key: ${RAG_EMBEDDING_API_KEY:}                # 运行环境注入，不落日志或仓库
+    model: ${RAG_EMBEDDING_MODEL:text-embedding-v4}
+    dimensions: ${RAG_EMBEDDING_DIMENSIONS:1024}
+    batch-size: ${RAG_EMBEDDING_BATCH_SIZE:10}        # 还需服从服务端条数与 token 限制
+    timeout-ms: ${RAG_EMBEDDING_TIMEOUT_MS:1200}      # 在线单次请求上限
+  qdrant:
+    url: ${QDRANT_URL:}                               # dev / prod profile 分别给出默认值
+    api-key: ${QDRANT_API_KEY:}                       # 可空；按部署配置启用
+    read-alias: ${RAG_READ_ALIAS:knowledge_active}
+    write-collection: ${RAG_WRITE_COLLECTION:knowledge_v1}   # 必须与当前别名目标一致
+    timeout-ms: ${QDRANT_TIMEOUT_MS:400}              # 在线单次请求上限
+  index:
+    version: ${RAG_INDEX_VERSION:rag-v1}              # 可读发布名；严格兼容以 fingerprint 为准
+    worker-enabled: ${RAG_INDEX_WORKER_ENABLED:false} # 阶段三交付后在向量部署开启
+    admin-write-enabled: ${RAG_ADMIN_WRITE_ENABLED:true}     # 迁移窗口置 false
+    poll-interval-ms: ${RAG_INDEX_POLL_INTERVAL_MS:5000}
+    lease-ms: ${RAG_INDEX_LEASE_MS:60000}             # 可续租；不是网络请求超时
+    max-attempts: ${RAG_INDEX_MAX_ATTEMPTS:5}         # 包含第一次执行
+    embedding-timeout-ms: ${RAG_INDEX_EMBEDDING_TIMEOUT_MS:30000}   # 后台单批次上限
+    qdrant-timeout-ms: ${RAG_INDEX_QDRANT_TIMEOUT_MS:10000}         # 后台单次写入上限
+    task-timeout-ms: ${RAG_INDEX_TASK_TIMEOUT_MS:45000}             # 单来源执行上限，小于租约

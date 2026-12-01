@@ -17,11 +17,11 @@
 
 | 项 | 当前值 |
 |---|---|
-| 当前阶段 | **后端 M6 ✅ / 前端 F6 ✅（基线全部交付）；增量"简历分析与个性化面试"后端 R1~R4 ✅；简历功能前端 RF1~RF5 ✅（全部交付）** |
-| 当前里程碑 | 基线：后端 M6 ✅（2026-10-15）、前端 F6 ✅（2026-10-18）；增量：**R1 ✅ R2 ✅ R3 ✅ R4 ✅（2026-10-26）；RF1 ✅ RF2 ✅（2026-10-29）、RF3 ✅ RF4 ✅ RF5 ✅（2026-11-05）** |
-| 整体进度 | 后端基线 6/6；前端 6/6；简历增量后端 **4/4**；简历功能前端 **5/5**（RF1 契约基座、RF2 简历管理页、RF3 分析详情、RF4 个性化闭环、RF5 E2E/契约/视觉/文档收口全部交付） |
-| 上次更新 | 2026-11-05 |
-| 上次更新人 | DeepSeek Harness（简历功能前端 RF5 会话） |
+| 当前阶段 | **后端 M6 ✅ / 前端 F6 ✅（基线全部交付）；增量"简历分析与个性化面试"后端 R1~R4 ✅；简历功能前端 RF1~RF5 ✅；增量"向量 RAG 改造"阶段一、二 🔧 代码完成但环境待验证（2026-12-01，待真实 Embedding Key）** |
+| 当前里程碑 | 基线：后端 M6 ✅（2026-10-15）、前端 F6 ✅（2026-10-18）；增量：**R1 ✅ R2 ✅ R3 ✅ R4 ✅（2026-10-26）；RF1 ✅ RF2 ✅（2026-10-29）、RF3 ✅ RF4 ✅ RF5 ✅（2026-11-05）**；向量 RAG 改造：**阶段一 🔧（2026-11-30）、阶段二 🔧（2026-12-01）、阶段三~四 ⬜** |
+| 整体进度 | 后端基线 6/6；前端 6/6；简历增量后端 **4/4**；简历功能前端 **5/5**；向量 RAG 改造 **0/4 验收**（阶段一基础设施、阶段二在线检索及真实 Qdrant 协议链路已完成；真实 Embedding、实际库 query-v2 索引和语义质量仍待验证） |
+| 上次更新 | 2026-12-01 |
+| 上次更新人 | Codex（向量 RAG 改造阶段二会话） |
 
 ### 里程碑状态
 
@@ -69,6 +69,17 @@
 | RF3 | 简历分析详情：轮询、六维雷达/维度条、分级建议、失败态与重分析 | ✅ 已完成 | 2026-11-05 | 2026-11-05 |
 | RF4 | 个性化面试设置、房间与报告增量（focus-skills、resumeId、对比卡） | ✅ 已完成 | 2026-11-05 | 2026-11-05 |
 | RF5 | 契约/E2E/视觉/文档与最终验收 | ✅ 已完成 | 2026-11-05 | 2026-11-05 |
+
+### 向量 RAG 改造里程碑状态（增量，阶段一~四）
+
+> 依据《开发计划/向量RAG改造/》（README 公共契约 + 四份阶段文档，2026-11-30 创建）。状态口径：未开始 / 进行中 / 代码完成但环境待验证 / 已验收。面试业务检索在阶段四切换前保持 fulltext；阶段一未修改 `TurnEngine`/`PromptBuilder`；阶段二已接入面试检索与知识 Prompt，阶段三管理端索引接口尚未开始。
+
+| 阶段 | 内容 | 状态 | 开始日期 | 完成日期 |
+|---|---|---|---|---|
+| 阶段一 | 基础设施与存量索引：RagProperties、独立 WebClient、Embedding 客户端、规范化/切分、Qdrant 适配、V10 迁移、批量索引 CLI、Compose/Qdrant | 🔧 代码完成但环境待验证 | 2026-11-30 | — |
+| 阶段二 | 面试检索接入与降级 | 🔧 代码完成但环境待验证（真实 Embedding/语义质量待验证） | 2026-12-01 | — |
+| 阶段三 | 索引任务与管理端 | ⬜ 未开始 | — | — |
+| 阶段四 | 评测迁移与最终验收 | ⬜ 未开始 | — | — |
 
 > ⚠ 2026-10-17 复核：M6-6.3 的"静态页 200"只验证了 HTTP 状态码，**未校验页面内容**；`frontend-dist` 卷实际为 nginx 默认欢迎页（见 P9）。
 > ✅ 2026-10-17 FIX-02 先修复卷挂载（占位页）；2026-10-18 F6-4 用真实 Vue3 产物复验：80 页面含产品名、assets 200、gzip、/api、/ws 101，P9 最终关闭。
@@ -118,6 +129,10 @@
 
 | 34 | **简历功能前端 RF4：个性化面试闭环** | `frontend/src/views/interview/{SetupView,RoomView,ReportView}.vue`、`frontend/src/components/report/ResumeComparisonCard.vue`、`frontend/src/views/interview/__tests__/{SetupView,RoomView,ReportView}.spec.ts`、`frontend/src/components/report/__tests__/ResumeComparisonCard.spec.ts` | 2026-11-05 | ✅ 已交付（RF4） | Setup 开关默认关闭/只列 ANALYZED/默认选中 isActive/关闭时 payload 无 `resumeId`；R-08 命中/缺口/命中率 + AbortController/`focusSeq` 作废旧请求，失败不阻塞；10009/40401 就地处理并刷新；Room 个性化标签与来源文件名降级；Report 仅在 `personalized=true` 时拆分固定前缀并渲染对比卡，原亮点/不足不重复，普通报告零差量；新增 19 条测试，全量 333/333，行覆盖 91.84%/分支 84.66%；mock 视觉 1440/390，截图 6 张；登记 D75/D76 |
 | 35 | **简历功能前端 RF5：E2E/契约/视觉/文档最终收口** | `frontend/e2e/resume.spec.ts`、`frontend/e2e/helpers.ts`（简历 API 准备/轮询/清理）、`frontend/scripts/contract-check.mjs`（RF01~RF15）、`frontend/scripts/rf5-visual-check.mjs`、`frontend/artifacts/{contract-check,rf5-visual-check}.json`、`frontend/docs/RF-验收记录.md`、`frontend/docs/screenshots/rf/rf5-*.png`（18 张）、`frontend/README.md`、根 `README.md` | 2026-11-05 | ✅ 已交付（RF5） | 正式 E2E 3 条（上传→分析详情→设默认→删除、FAILED 重传、个性化设置→房间标识），全量 **27/27**；契约新增 **15** 条简历断言（R-01~R-10/PII/10008/10009/40002/40401/基线无 resumeId），REST 39/39 + 简历 15/15 + 错误码 7/7、失败 0；四档视口 16/16 无横向滚动、`.doc` 校验、个性化报告对比卡 1 强 1 弱、普通房间/报告零增量、PII 零泄露、0 pageerror；`npm run check` 全绿（333 单测、行 91.84%/分支 84.66%、build 成功）；截图 18 张入库；登记 D77（本机 MySQL/Redis 直跑等价环境）/D78（可选 E2E-RF-04 证据来源）/D79（testid 命名映射） |
+
+| 36 | **向量 RAG 改造规划（公共契约 + 四份阶段执行文档）** | `开发计划/向量RAG改造/{README.md, 阶段一_基础设施与存量索引.md, 阶段二_面试检索接入与降级.md, 阶段三_索引任务与管理端.md, 阶段四_评测迁移与最终验收.md}` | 2026-11-30 | ✅ 已交付（规划） | 公共契约：仓库基线、固定架构与不变量（10 条）、配置契约（28 键）、数据模型契约（V10 / job / task / Qdrant point）、跨阶段接口约定、测试与交接规则；四份阶段文档含任务编号、验收标准、测试清单与交接区。2026-11-30 阶段一实施后 README 状态与 §4 / §6 已同步实施结果 |
+| 37 | **向量 RAG 改造阶段一：基础设施与存量索引（P1-01~P1-06）** | `backend/src/main/java/com/example/interview/common/config/RagProperties.java`、`knowledge/{config/RagClientConfig+RagIndexConfig; embedding/EmbeddingProvider+OpenAiCompatibleEmbeddingProvider+EmbeddingError+EmbeddingException; vector/VectorStore+QdrantVectorStore+VectorStoreError+VectorStoreException; model/Deadline+EmbeddingProfile+KnowledgeSegment+VectorPoint+VectorSearchHit+PointMeta+IndexManifest+IndexReport; service/KnowledgeSegmenter+KnowledgeIndexService+IndexCommandException; cli/RagIndexCli+RagIndexCliConfig; entity/KnowledgeIndexJob+KnowledgeIndexTask; mapper/KnowledgeIndexJobMapper+KnowledgeIndexTaskMapper}`、`db/migration/V10__knowledge_vector_index.sql`、`KnowledgeChunk`/`KnowledgeChunkMapper`/`KnowledgeAdminService` 增量、`application*.yml`（rag.*）、`pom.xml`（mainClass）、三个 Compose、`.env.example`、`qa/rag_index.sh`、`qa/rag/{README.md, stub_embedding_server.py, stub-build-*.json, stub-verify.json}`；测试 9 类 90 用例（`RagPropertiesTest`、`EmbeddingProviderTest`、`KnowledgeSegmenterTest`、`QdrantVectorStoreTest`、`RagIndexCliTest`、`KnowledgeVectorMigrationIT`、`KnowledgeBatchIndexFlowIT`、`KnowledgeBatchIndexIT`、`QdrantVectorStoreIT`）+ 工具 `StubEmbeddingServer`、`FakeQdrant` | 2026-11-30 | 🔧 代码完成但环境待验证 | Flyway **V10**（knowledge_chunk +content_version/content_hash/updated_at；新表 knowledge_index_job、knowledge_index_task），空库 V1→V10 与存量 V9→V10 双路径在独立临时库验证；dev / 测试库已迁 V10（dev 迁移前备份 `~/backups/ai_interview_pre_v10_20261130_203804.sql`）；28 个 `rag.*` 配置键全部落地并透传；Qdrant 固定 `qdrant/qdrant:v1.20.2`；独立索引命令 `qa/rag_index.sh build/verify/alias-inspect`（独立 Spring 上下文，`--resume-job-id` 恢复、熔断、逐来源对账）；JDK17 `mvn verify` **377/377 全绿**（基线 287 + 新增 90；13 个真实 Qdrant 用例未开关时跳过），JaCoCo 行覆盖 **89.95%**；显式开关下真实 Qdrant **13/13、0 跳过**（幂等 / 过滤 / 版本删除 / 分页 / 别名 / 容器重启）；全文模式在 Qdrant 停止、Embedding 为空时正常启动（探针 0 连接）；**未验证**：真实 Embedding 与实际库真实构建（本机无 Key，登记 P26） |
+| 38 | **向量 RAG 改造阶段二：面试检索接入与降级（P2-01～P2-06）** | `knowledge/model/{KnowledgeSearchRequest,KnowledgeRetrievalHit,KnowledgeSearchResult,RetrievalType,FallbackReason}`、`knowledge/service/{KnowledgeSearchService,FulltextKnowledgeRetriever,KnowledgeQueryBuilder,KnowledgeContextFormatter}`、`knowledge/config/RagSqlDeadline`、`knowledge/mapper/OnlineKnowledgeSql`、Mapper 限时查询、`TurnEngine`、`PromptBuilder`、词典预热与 MDC 传播；新增 10 个测试类 / 63 用例（含显式真实 Qdrant 1 项）；`qa/rag/p2-integration.json` | 2026-12-01 | 🔧 代码完成但环境待验证 | query-v2、向量/全文结构化结果、严格 MySQL 源校验、总/单来源 code point 预算、SQL 毫秒执行上限与驱动网络限时；文字/语音同轮一次检索复用；真实 Qdrant + Stub 协议链路通过；真实 Embedding/语义质量待验证，默认仍 fulltext |
 
 > 后续产物（backend 工程、Flyway 脚本、docker-compose 等）交付时在此表**按序追加**，注明对应里程碑任务编号。前端产物的任务编号使用 F1~F6（见前端开发计划 §11），不占用 M 编号。
 
@@ -351,7 +366,35 @@
 
 > F6 验收细节、部署验证命令与 §12 对照见 [`frontend/docs/F6-验收记录.md`](../ai-interview/frontend/docs/F6-验收记录.md)。
 
+### 向量 RAG 改造阶段一（P1-01~P1-06，2026-11-30，代码完成但环境待验证）
+
+> 任务编号对应《开发计划/向量RAG改造/阶段一_基础设施与存量索引.md》§3；逐项复选与完整交接见该文件 §7。
+
+| 任务 | 内容 | 状态 | 完成日期 | 验证方式与结果 |
+|---|---|---|---|---|
+| P1-01 | 配置和基础设施 | ✅ | 2026-11-30 | `RagProperties` 分模式校验（嵌套 `@Valid` 级联，拒绝原因落到字段，`RagPropertiesTest` 8）；独立 `ragEmbeddingWebClient` / `ragQdrantWebClient`；Qdrant v1.20.2 固定版本 + `qdrant-data` 卷；dev 仅绑定 `127.0.0.1:6333`、主栈仅内网且 backend 不依赖；离线叠加强制 fulltext / worker=false / mock；三条 Compose `config --quiet` 通过；全文模式在 Qdrant 容器停止、Embedding 为空时 10.09s 启动、health UP、探针 0 连接 |
+| P1-02 | 数据迁移与兼容性 | ✅ | 2026-11-30 | V10 迁移；`KnowledgeVectorMigrationIT` 3（独立临时库，用后 DROP）：空库 V1→V10、存量 V9→V10（44 行原有列逐值不变、12 组召回矩阵一致、V1~V9 checksum 未变）、互斥键唯一约束；dev 库迁移后核对 44 行原文 / 命中与排序 / checksum 不变（`KnowledgeSearchIT`、`KnowledgeSearchRecallIT` 在 V10 后通过）；MATCH 数值分数在 DDL 后变化属 InnoDB 既有行为（D83） |
+| P1-03 | Embedding 客户端 | 🔧 代码完成但环境待验证 | 2026-11-30 | OpenAI 兼容完整端点、Bearer、`model/input/dimensions`、按 `data[].index` 还原、批次 / 维度 / 有限数值 / 非零校验、可分类异常、不含 Key 的 fingerprint、不重试（`EmbeddingProviderTest` 16，本地 stub）；在线 / 后台不同超时并取剩余预算较小值；**真实接口未实测、真实查询 / 文档向量未生成（缺 Key，P26）** |
+| P1-04 | 规范化与切分 | ✅ | 2026-11-30 | 规范 source hash（长度前缀序列化，保留内部空白，只统一 BOM 与换行；Python 独立实现复算一致）；≤800 code point 整段，长文目标 700 / 上限 800 / 重叠 80，段落 > 句边界 > 硬切，按 code point 推进不切断代理对；doc-v1 / query-v1 模板；UUID v5 稳定 point ID（`KnowledgeSegmenterTest` 19） |
+| P1-05 | Qdrant 适配 | ✅ | 2026-11-30 | collection + 5 个 payload 索引；分批 upsert `wait=true` 且必须 completed；只删更低版本 / 同版本异 hash；Query API 固定岗位 / ENABLED / fingerprint 过滤；count / 分页 scroll / 配置检查 / alias-inspect / 原子切换；不兼容拒绝不重建。真实 Qdrant `QdrantVectorStoreIT` 10（含容器重启持久化）+ `QdrantVectorStoreTest` 19（内存 fake） |
+| P1-06 | 批量索引和命令入口 | 🔧 代码完成但环境待验证 | 2026-11-30 | `qa/rag_index.sh build/verify/alias-inspect`：独立 Spring 上下文、显式物理 collection、游标扫描全部 ENABLED、BOOTSTRAP job / task、`--resume-job-id`、写入后复核来源版本、稳定 ID 不增量、逐来源对账、熔断与全局故障中止、退出码。`KnowledgeBatchIndexFlowIT` 7（默认，内存 fake）+ `KnowledgeBatchIndexIT` 3（真实 Qdrant）+ `RagIndexCliTest` 5；测试库端到端演练失败 → 恢复 → 对账通过（stub 报告 `qa/rag/stub-*.json`）；**实际库 44 来源 / 预期 44 段的真实构建未做（缺 Key，P26）** |
+
 ---
+
+
+### 向量 RAG 改造阶段二（2026-12-01，代码完成但环境待验证）
+
+| 任务 | 实际交付与验证 | 状态 |
+|---|---|---|
+| P2-01 | 提取全文严格→宽松两级检索，旧 search/searchForAnswer 始终全文；默认模式无向量调用；回答提词/词典刷新保留 | ✅ 实现与回归通过 |
+| P2-02 | query-v2 固定模板，实际展示主问题/当前已发追问/有效回答或 ASR，600/300/800 code point；空答/不会/答偏/未来题隔离有测试 | ✅ 实现与协议测试通过 |
+| P2-03 | alias/维度/Cosine/成功构建 profile 校验；岗位/ENABLED/fingerprint 强过滤；批量 MySQL 回查、版本/hash/原文重算/稳定 point ID/段正文校验；按来源 TopK、同分技能增强 | ✅ 真实 Qdrant + Stub 协议通过；真实语义待验证 |
+| P2-04 | 2500/1800ms 共享 deadline；外部不重试；MySQL MAX_EXECUTION_TIME 毫秒 hint + JDBC networkTimeout；Hikari 等待 500ms；错误分类、有界降级与空知识继续面试 | ✅ HTTP 取消、SQL 3024、驱动超时、连接池恢复实测通过 |
+| P2-05 | 稳定来源标记、总 3000/每源 900 code point、保留代码空白与去重；Prompt 资料边界、候选人证据规则和原 JSON 输出结构 | ✅ 单元/契约测试通过 |
+| P2-06 | traceId/session/round/岗位/类型/候选/合格/耗时/fingerprint 前缀/原因；MDC 传播，取消完整 Prompt 与远端错误体日志 | ✅ 实现与日志隐私测试通过 |
+
+详情与可复现命令见 `开发计划/向量RAG改造/阶段二_面试检索接入与降级.md` §6。阶段三未开始，真实 Embedding 缺 Key 不切换生产默认。
+
 
 ## 4. 变更与决策记录
 
@@ -442,6 +485,20 @@
 | 2026-11-05 | 决策 | **D77：RF5 验证环境用本机 MySQL/Redis 二进制直跑**——本轮 Docker daemon 不可用，使用 MySQL 8.0.36（3306，root/root123456）与 Redis 7.2.5（6380）直跑，后端 dev 18080 + Vite 5173；端口/账号/配置与 `docker-compose.dev.yml` 一致，未改代码/配置。仓库规范启动方式仍为 compose | 简历前端计划 RF5-1~RF5-5 |
 | 2026-11-05 | 决策 | **D78：可选 E2E-RF-04 不纳入 Playwright 正式套件**——为控制全量 E2E 时长，完整个性化报告流程由 `scripts/rf5-visual-check.mjs` 在真实后端验证（对比卡 1 强 1 弱、非空态），条目去重/空态由组件测试覆盖；符合计划“可选 P1”定位 | 简历前端计划 §7.3/§9.1 US-4 |
 | 2026-11-05 | 决策 | **D79：附录 B 推荐 testid 与实现命名差异不重命名**——实际为 `setup-focus-preview`、`setup-resume-empty`、`room-personalized-tag`、`resume-comparison-card`；语义等价，重命名会破坏已交付组件测试与文档，故在验收记录 §7 登记映射，E2E 以实际 testid 为准 | 简历前端计划附录 B |
+| 2026-11-30 | 决策 | **D80：按请求设置 responseTimeout 不可行，改用 Reactor deadline**——`ReactorClientHttpRequest` 在 Spring 6.1.20 为包私有，外部拿不到原生请求；在线与后台共用一个 WebClient（只设连接超时），由每次调用取「自身默认超时与剩余预算的较小值」施加 `Mono.timeout`，超时即取消订阅并关闭连接，不遗留后台请求 | 向量 RAG 改造 P1-01 / P1-03；EmbeddingProvider、QdrantVectorStore |
+| 2026-11-30 | 决策 | **D81：Qdrant 固定 v1.20.2，健康检查用 bash `/dev/tcp` 探测 `/readyz` 并按「ready」子串匹配**——官方发布最新稳定版（2026-11-16），digest `sha256:d2775927…afbcac`；镜像内只有 bash、无 curl/wget/nc；v1.20.2 的 `/readyz` 返回「all shards are ready」，首版按旧文案匹配导致容器一直 starting，实测后修正；空 `QDRANT__SERVICE__API_KEY` 被视为未启用鉴权 | 三个 Compose；QdrantVectorStore 适配的 API 版本 |
+| 2026-11-30 | 决策 | **D82：`deleteStaleVersions` 只删「版本更低」或「版本相同但 hash 不同」的 point，更高版本一律保留**——首版按「与保留版本不同即删」会误伤并发写入的更高版本，由适配器测试发现并修正 | QdrantVectorStore；KnowledgeIndexService 单来源索引 |
+| 2026-11-30 | 偏差 | **D83：InnoDB FULLTEXT 的 MATCH 数值分数在任意 DDL 后变化，不是 V10 改变了数据**——dev 库迁移后 12 组查询命中与排序完全一致、分数普遍变大；在独立实验库用与 V10 无关的 ADD COLUMN 复现同样数值（6.507→10.8126），现有「重建全文索引」（OPTIMIZE TABLE）接口亦然。对账 / 评测若依赖分数绝对值需注意 | knowledge_chunk FULLTEXT；V10 迁移；后续评测设计 |
+| 2026-11-30 | 决策 | **D84：索引命令增加「连错库」护栏**——请求运行环境中不存在对应配置的 profile 直接拒绝（exit 2），执行任何命令前打印实际生效的目标数据库（连接串，不含密码），用法错误在连接数据库之前拒绝；由 P25 事故驱动，`RagIndexCliTest` 固定 | RagIndexCli；qa/rag_index.sh；qa/rag/README 演练指引改为显式 `--spring.datasource.url` |
+| 2026-11-30 | 决策 | **D85：报告口径分离**——BUILD 的来源总数 / 成功 / 失败 / 跳过为任务口径（job 中每个来源的最新 task），对账结果只在 `consistentSources` / 段数 / 缺失 / 过期 / 多余中给出（首版对账覆盖了任务计数）；job 因熔断或全局故障中止时报告携带 errorCode / errorSummary（首版缺失）；`IndexReport` 增 `embeddingProvider`（api-url host，区分真实服务与 stub） | KnowledgeIndexService；IndexReport；CLI 输出 |
+| 2026-11-30 | 决策 | **D86：`--resume-job-id` 先重做「游标之前且未成功」的来源，再从游标续扫**——首版只续扫，上次已扫到末尾时失败来源不会被重试（集成测试发现）；随后收紧为仅游标之前，避免游标之后的来源被重复计次 | KnowledgeIndexService.runScan |
+| 2026-11-30 | 决策 | **D87：熔断与全局故障中止**——连续 5 个来源失败，或遇全局性错误（Embedding NOT_CONFIGURED / AUTH / CONNECT / NOT_FOUND，Qdrant CONNECT / AUTH / INCOMPATIBLE / FINGERPRINT_MISMATCH）即中止 job、释放互斥键并保留 jobId；全局故障不落到 task 上，避免把所有来源标成失败 | KnowledgeIndexService；`KnowledgeBatchIndexFlowIT` |
+| 2026-11-30 | 决策 | **D88：Embedding 响应「缺 embedding 字段」归 BAD_RESPONSE，维度不符才是 DIMENSION_MISMATCH**；source hash 中 null 与空串可区分（normalize 不作用于 null） | OpenAiCompatibleEmbeddingProvider；KnowledgeSegmenter |
+| 2026-11-30 | 决策 | **D89：默认 `mvn test` 不依赖 Qdrant 也要覆盖核心流程**——真实 Qdrant 用例以 `RAG_QDRANT_IT=true` 显式开启（未开启整类跳过、不计通过）；另以内存 `FakeQdrant` 承载同一套批量索引断言（`KnowledgeBatchIndexFlowIT`）与适配器请求形态（`QdrantVectorStoreTest`），核心服务默认行覆盖由约 4% 提升到 90.4%；配置校验须对嵌套对象加 `@Valid` 才级联生效，拒绝类测试一律断言「因哪个字段被拒」 | 测试结构；RagProperties |
+| 2026-12-01 | 决策 | **D90：查询模板升为 query-v2**——固定主问题/当前追问/回答摘要，按 600/300/800 code point 裁剪，实际展示题干优先；fingerprint 随之变化，旧 query-v1 collection 不复用，必须新建物理 collection 重建 | 阶段二；KnowledgeQueryBuilder、KnowledgeSegmenter、EmbeddingProfile、阶段三/四交接 |
+| 2026-12-01 | 决策 | **D91：SQL 同步执行受真实剩余预算约束**——MySQL MAX_EXECUTION_TIME 使用经校验的毫秒整数 hint，其余参数绑定；JDBC networkTimeout 退出恢复；Hikari 获取连接 500ms，SQL 预算先预留取连接时间。实测 TLS 超时关闭会再耗一个 socket timeout，因此服务端/驱动上限取剩余预算一半，预留关闭时间；不用 Future 留后台查询 | RagSqlDeadline、OnlineKnowledgeSql、application.yml；RagSqlDeadlineIT |
+| 2026-12-01 | 决策 | **D92：向量配置缺失走显式全文降级**——vector 缺端点/Key 时允许启动，在线返回 CONFIG_MISSING；min-score 为空也回退全文，不把默认返回的零相似度点当作合格命中。测试 0.5 只作联调，真实阈值仍由阶段四标定；默认始终 fulltext | RagProperties、KnowledgeSearchService；真实质量风险 P26 |
+| 2026-12-01 | 决策 | **D93：在线词典只读缓存，日志只记检索元数据**——词典启动预热、保留既有管理端刷新及回答提词，避免在检索内无界全表读取；一次检索复用于评分与追问；MDC 传播 traceId，移除完整 Prompt 和远端错误体日志 | KeywordExtractor、TurnEngine、AsyncConfig、Embedding/Qdrant 日志 |
 
 
 ## 5. 问题与风险跟踪
@@ -476,6 +533,13 @@
 | P23 | 2026-10-18 | 正式栈 favicon 403：宿主机 `public/favicon.svg` 权限 0600，Docker `COPY` 保留权限，nginx worker（非 root）不可读 | ✅ 已修复（F6-4） | Dockerfile 产物层 `RUN chmod -R a+rX /opt/frontend-dist`；重建镜像并重新初始化卷后 favicon 200 |
 | P24 | 2026-10-18 | Docker 构建内 `npm ci` 直连 registry.npmjs.org 长时间无进展（容器可 DNS/连通但卡在下载层） | ✅ 已规避（F6-4） | Dockerfile 暴露 `NPM_REGISTRY` build arg，compose 默认 `https://registry.npmmirror.com`；实测 414 packages/12s 完成；`.env.example` 可覆盖 |
 
+| P25 | 2026-11-30 | **阶段一实施事故：stub 构建误打到 dev 实际库**。经 `qa/rag_index.sh` 演练时传入 `--spring.profiles.active=test`，但打包 jar 不含 `application-test.yml`，profile 无配置 → 数据源静默回落到 `application.yml` 默认库 `ai_interview`。两次 stub 构建（8 维占位向量）写入 1 个 job、44 个 task 行，44 条知识的 `content_hash` 被回填、`updated_at` 被更新，Qdrant 出现 `rag_cli_e2e` | ✅ 已恢复 | 由报告来源数（44 而非测试库的 76）发现并立即核对；删除该 collection 与 job / task，`content_hash` 恢复为全空；核对 44 行原文逐值不变、12 组召回与排序一致、V1~V9 checksum 未变。不可还原：dev 库 44 行 `updated_at`（迁移时刻 → 恢复时刻）。未调用真实 Embedding、未改任何知识原文。根因修复见 D84；其后在确认目标库为 `ai_interview_test` 的前提下重做演练 |
+| P26 | 2026-11-30 | 本机无任何真实 Embedding Key（`.env` 中 `AI_API_KEY` 亦为空；且契约规定共享索引不得复用聊天 Key）：真实 Embedding 接口、真实查询 / 文档向量、实际库真实构建与对账均未验证 | ⚠ 环境待验证 | 阶段一状态保持「代码完成但环境待验证」。获得 Key 后按阶段一文档 §7 末尾命令补做：`build` → `verify` → `alias-inspect`，并回填 fingerprint（providerId 取 api-url host，会变化）、来源 / 段数与耗时；两项完成前不得改为「已验收」 |
+| P27 | 2026-11-30 | dev 库迁移后 FULLTEXT 的 MATCH 数值分数变化（命中与排序不变），一度使迁移核对脚本报「召回不一致」 | ✅ 已定位 | 见 D83：独立实验库用无关 ADD COLUMN 复现，属 InnoDB 在 DDL 后刷新相关性统计的既有行为；核对口径改为比较命中集合与排序 |
+| P28 | 2026-12-01 | 第二阶段 SQL 故障测试发现 JDBC TLS 读超时后的关闭额外耗时：800ms 预算实测 1710ms，未满足 1500ms 测试容差 | ✅ 已修复 | 保留 500ms 取连接预算，驱动与服务端上限取剩余预算一半，预留 TLS 关闭；真实 MySQL 复测阻塞读 948ms、CPU 查询 62ms/错误 3024、池耗尽 509ms，均回收连接且后续查询成功。完整回归首次 SQL 故障项失败，其余 33 项通过；修复后定向 4/4 通过 |
+| P29 | 2026-12-01 | `mvn -B -o verify` 的 440 项测试无失败（14 项显式开关跳过），JaCoCo 报告却因旧 target/jacoco.exec 损坏（Unknown block type 63）失败；离线 clean 插件未缓存，clean 未执行 | ✅ 已解决 | 已确认没有其他测试 JVM，仅删除生成的 target/jacoco.exec 后完整重跑：440 项，426 通过/14 跳过/0 失败/0 错误，JaCoCo 总体行 90.49%、门禁通过；没有改测试断言、覆盖率阈值或 pom 配置 |
+
+
 > 开发中新遇到的问题在此追加；已解决的把状态改为 ✅ 并填解决方式。计划 §11 的 R1~R12 作为预置风险清单，触发时在此登记。
 
 ## 6. 环境状态备忘
@@ -485,15 +549,18 @@
 | JDK 17 | ✅ Temurin 17.0.20（`~/tools/jdk-17.0.20.1+1`，tarball 安装） | 运行/测试统一 `JAVA_HOME=~/tools/jdk-17.0.20.1+1/Contents/Home` |
 | JDK 25 | 仍存在（系统默认） | 仅做兜底；编译由 `maven.compiler.release=17` 保证 |
 | Maven | 3.9.16（~/tools/apache-maven-3.9.16） | settings.xml 已配阿里云镜像 |
-| Docker | ✅ colima 运行中（4C/4G；2026-10-26 R1 会话开始时未运行，`colima start` + `docker compose -f docker-compose.dev.yml up -d` 重新拉起，两容器 healthy） | 镜像经 daocloud 源拉取（D7）；node:20-alpine/nginx:1.27-alpine 已本地化；前端构建 npm 默认走 npmmirror（D48/P24） |
-| aiinterview-mysql | ✅ healthy，端口 3306 | dev 库 **V8**（2026-10-26 R1：`resume`/`resume_analysis` 两表 + `interview_session.resume_id`，11 张业务表；迁移前备份 `~/backups/ai_interview_pre_v8_20261026_112706.sql`）+ 演示数据不变（2 岗位/demo01 历史 7 场/61 题/28 资源/43 知识）；冒烟产生的 resume 行与 `uploads/resume/` 已清理；测试库 ai_interview_test 同步 V8 |
+| Docker | ✅ colima 运行中（4C/4G；2026-11-30 阶段一会话开始时未运行，`colima start` + `docker compose -f docker-compose.dev.yml up -d` 拉起；dev 栈现含 mysql / redis / qdrant 三容器 healthy） | 镜像经 daocloud 源拉取（D7）；node:20-alpine/nginx:1.27-alpine 已本地化；前端构建 npm 默认走 npmmirror（D48/P24） |
+| aiinterview-mysql | ✅ healthy，端口 3306 | **2026-11-30：dev 库与测试库已迁 V10**（dev 迁移前备份 `~/backups/ai_interview_pre_v10_20261130_203804.sql`；44 条知识原文 / 召回 / checksum 不变，`content_hash` 待真实构建回填，索引 job / task 表为空）。历史：dev 库 **V8**（2026-10-26 R1：`resume`/`resume_analysis` 两表 + `interview_session.resume_id`，11 张业务表；迁移前备份 `~/backups/ai_interview_pre_v8_20261026_112706.sql`）+ 演示数据不变（2 岗位/demo01 历史 7 场/61 题/28 资源/43 知识）；冒烟产生的 resume 行与 `uploads/resume/` 已清理；测试库 ai_interview_test 同步 V8 |
 | aiinterview-redis | ✅ healthy，宿主机端口 6380 | 6379 被其他项目占用（D6） |
+| aiinterview-qdrant | ✅ healthy，仅绑定 `127.0.0.1:6333`（2026-11-30 新增，`qdrant/qdrant:v1.20.2`，卷 `ai-interview_qdrant-data`） | 向量索引副本；阶段一结束时无 collection、`knowledge_active` 别名未绑定。Qdrant 为可选依赖，`RAG_MODE=fulltext` 时不访问；健康检查用 bash `/dev/tcp` |
 | 本机 8080 | ⚠ 2026-10-17 检测空闲；历史 P6 曾被其他项目占用 | 当前 dev 后端跑在 18080（health 200）；前端代理默认 8080，可用 `.env.development.local` 指 18080 |
 | 本机 18080 | 当前空闲（2026-10-26 R1 用 `java -jar` 临时起 dev 后端做 V8 迁移与 R-01~R-07 curl 冒烟，验后已停；R4-2 冒烟用独立 18083 + 独立库，验后已清理） | 前端联调临时用；正式演示用 compose 80 |
 | 本机 5173 | ✅ F1 起由 Vite dev 占用（`npm run dev`） | 固定端口 + `strictPort: true`；后端 18080 通过 `.env.development.local` 代理；F4 语音 E2E 使用注入假麦克风（P19） |
 | 本机 80 | ✅ F6-4 已用正式 compose 栈验证真实 Vue 页面（nginx/1.27.5） | 验证后已撤栈，当前空闲；答辩时 `docker compose up -d` 重新占用，入口 `http://127.0.0.1` |
 | frontend 工程 | ✅ Vue3 + Vite + TS 工程（F6 完成，2026-10-18；RF3 后 2026-11-05） | `npm ci && npm run dev`；学生端 12 页 + 管理端 7 页 + 简历管理/分析详情；E2E 21/21（RF3 未新增正式 E2E）、单测 **314/314**、覆盖率 **91.46%/84.6%**；Dockerfile 已替换为 node:20 多阶段并验证 `frontend-dist` 卷（P9 关闭） |
 | Node / npm | v22.23.3 / npm 10.9.9（pnpm 12.11.2 可用） | F1 实测 412 packages 安装成功；计划按 Node 20 LTS 兼容写法，Docker 用 node:20-alpine |
+
+> 2026-11-30 向量 RAG 改造阶段一环境：`colima start` + `docker compose -f docker-compose.dev.yml up -d`（MySQL 8 / Redis 7 / Qdrant v1.20.2）保持运行；临时冒烟后端（`:18080`，jar）与连接探针已停止；索引命令用 `bash ai-interview/qa/rag_index.sh …`（自动选 JDK 17 并打包）。对测试库演练必须显式 `--spring.datasource.url=…ai_interview_test…`，并用输出首行的「目标数据库」确认。
 
 > 2026-11-05 RF3 验收环境：临时 `colima start` + `docker compose -f docker-compose.dev.yml up -d`（MySQL 8/Redis 7）+ 后端 dev `:18080`（mock、`java -jar`）+ Vite `:5173`；真实样例验收完成后已停止后端/Vite、`docker compose down` 与 `colima stop`，MySQL 数据卷保留；下次开发按下方命令重新拉起。
 
@@ -552,3 +619,5 @@ cd backend && mvn spring-boot:run                        # dev profile，Redis �
 | 2026-11-05 | **简历功能前端 RF5 完成（产物 #35，RF1~RF5 全部收口）**：RF5-1 新增 `e2e/resume.spec.ts` 3 条真实后端用例（E2E-RF-01 UI 上传→列表轮询→详情六维/建议→设默认→删除；E2E-RF-02 短文本 FAILED 可读原因/`[PARSE]`/重传入口；E2E-RF-03 API 准备 ANALYZED→设置页开关/focus-skills→创建→房间标签与来源），全量 Playwright **27/27**（38.3s）；本 spec 使用独立 `e2e_*` 学生、afterAll 删除全部简历，避免配额污染。RF5-2 `scripts/contract-check.mjs` 增加 RF01~RF15 共 **15** 条简历断言（R-01/R-02 Page 与 size=51→40002/R-03/R-04/R-05/R-06/R-07 删除后 40401/R-08/R-09 个性化与基线无 resumeId/R-10/FAILED→10008→创建 10009/PII），汇总 REST **39/39** + 简历 **15/15** + 错误码 **7/7**、失败 0，写 `artifacts/contract-check.json`；脚本自动清理临时简历/会话。RF5-3 新增 `scripts/rf5-visual-check.mjs`：1440/1024/768/390 四档、列表/详情/个性化设置 **16/16** 项无横向滚动；`.doc` 校验提示；个性化报告对比卡 1 强 1 弱非空态；普通房间 0 标签/0 来源、普通报告 0 对比卡；详情 DOM 与 API 无样例手机号/邮箱；0 pageerror；截图 **18** 张入库 `frontend/docs/screenshots/rf/`，结果写 `artifacts/rf5-visual-check.json`。RF5-4 更新 `docs/RF-验收记录.md`（新增 §6）、frontend/根 README、本文；RF5-5 `npm run check` 全绿（lint/type-check 0/0、57 文件 **333/333**、行 **91.84%**/分支 **84.66%**、build 成功）。登记 D77（本机 MySQL 8.0.36/Redis 7.2.5 直跑等价环境，Docker daemon 不可用）、D78（可选 E2E-RF-04 由真实后端视觉脚本+组件测试覆盖）、D79（附录 B testid 命名映射）。**简历功能前端 RF1~RF5 全部完成** | DeepSeek Harness（简历功能前端 RF5 会话） |
 | 2026-11-05 | **简历功能前端 RF3 完成（产物 #33）**：`ResumeDetailView` 以 R-03 为唯一事实源，2s 串行轮询、ANALYZED/FAILED 停止、40401 空态、路由 ID 变化/卸载 abort；ANALYZED 缺 analysis 补 R-04（10006 继续轮询，非 10006 页面内 warning）；`ResumeScorePanel`（总分整数环/Provider/summary/六维条）、`ResumeRadarChart`（固定顺序、缺维不补 0、<3 维不画图）、`ResumeSuggestionGroup`（HIGH→MEDIUM→LOW、默认展开策略、空态）、`ResumeAnalysisProgress`（等待秒数/60s 超时）与摘要折叠；失败态区分 `[PARSE]`/`[AI]`/未知原因，R-05 后清空旧结果重新轮询、10006 提示、删除二次确认含历史报告说明；设默认仅 ANALYZED。测试：RF3 组件 13 + 详情 14 = 27 条，另 ScoreRing precision 1 条；全量 **314/314** 全绿，覆盖率行 **91.46%** / 分支 **84.6%**，`lint`/`type-check` 0/0、`build` 成功；真实后端（MySQL/Redis + dev 18080 mock）以 `qa/samples/resume_demo.md` 得 80 分/六维/4 条建议，`resume_short.txt` 得 FAILED `[PARSE]`，R-05 回 ANALYZED、设默认回显、40401 空态，1440/390 无横向滚动、0 pageerror，截图 4 张入库；本轮 2 份简历已删除（列表 0）。登记 D73/D74，D71 关闭、D70 维持；RF4~RF5 仍待开工 | DeepSeek Harness（简历功能前端 RF3 会话） |
 | 2026-11-05 | **简历功能前端 RF4 完成（产物 #34）：个性化面试闭环**——RF4-1 设置页新增“个性化面试（可选）”区块：开关开启才 `listResumes({page:1,size:50})`、只列 ANALYZED、按 `isActive→第一份` 回选，关闭时清空选择且创建 payload **不含 `resumeId` 键**；无 ANALYZED 时内联空态 + “去上传简历” CTA 且禁用提交。RF4-2 `getFocusSkills(resumeId, positionId, signal)` 展示命中技能（名称+权重+matchedTerms）、缺口技能（“简历未体现”）与命中率；每次请求独立 AbortController + `focusSeq` 序号，简历/岗位变化即作废旧请求；40401 清空选择并刷新列表、40001 提示参数、其他错误固定“预览暂不可用，不影响创建面试”，均不阻塞提交。RF4-3 创建 10009 就地提示并刷新简历列表、40401 清空失效简历并刷新，成功沿用 `autoStart` 进入房间；普通面试 40401 仍走原岗位错误。RF4-4 房间头部 `personalized=true` 显示“个性化面试”标签与“来源：{resumeFileName}”，文件名缺失降级“来源简历已删除或不可用”，普通面试零新增 DOM。RF4-5 新增 `components/report/ResumeComparisonCard.vue`：仅 `detail.personalized===true` 时按 `简历中的 `/`简历中自述掌握 ` 前缀拆分报告 strengths/weaknesses，原亮点/不足卡只渲染剩余条目并同步计数，两类都为空时展示稳定空态；普通报告完全不拆分、不渲染卡片。RF4-6 新增 Setup 7 / Room 3 / Report 4 / 对比卡 5，共 **19** 条测试；全量 **333/333** 全绿，覆盖率行 **91.84%** / 分支 **84.66%**（阈值 70/60），`lint`/`type-check` 0/0、`build` 成功。视觉（mock API + 系统 Chrome）：设置页命中率 60.0%/Java 命中/Redis 缺口、房间标签与来源、报告对比卡 1 强 1 弱且原卡片无重复；1440/390 均无横向滚动、0 pageerror/0 console error，截图 6 张入库。登记 D75（创建 40401 简历/岗位共用错误码，个性化路径按计划清空简历选择）、D76（R-08 失败不阻塞创建）；RF5（正式 E2E/契约/README/最终视觉收口）仍待开工 | DeepSeek Harness（简历功能前端 RF4 会话） |
+| 2026-11-30 | **向量 RAG 改造阶段一实施（产物 #36 规划登记 + #37 交付；代码完成但环境待验证）**：登记《开发计划/向量RAG改造/》公共契约与四份阶段文档；实施 P1-01~P1-06——`RagProperties`（28 键、分模式校验、嵌套级联）、独立 `ragEmbeddingWebClient` / `ragQdrantWebClient`、`OpenAiCompatibleEmbeddingProvider`（批次 / 顺序还原 / 校验 / 可分类异常 / 不含 Key 的 fingerprint / 不重试）、`KnowledgeSegmenter`（规范 hash、≤800 整段、700/800/80 切分、UUID v5 稳定 point ID）、`QdrantVectorStore`（collection + payload 索引、wait=true、按版本删除、过滤查询、分页 scroll、别名原子切换）、Flyway **V10**（knowledge_chunk 三列 + knowledge_index_job / knowledge_index_task；空库与存量双路径在独立临时库验证；dev / 测试库已迁，迁移前备份）、`KnowledgeIndexService`（游标扫描、hash 回填 / 修复、写入后复核、恢复、熔断、逐来源对账）、独立索引命令 `qa/rag_index.sh build/verify/alias-inspect`、Qdrant v1.20.2 进入三个 Compose、`.env.example` 28 键。JDK17 `mvn verify` **377/377 全绿**（基线 287 + 新增 90）、JaCoCo 行覆盖 **89.95%**（门禁通过）；显式开关下真实 Qdrant **13/13、0 跳过**（含容器重启）；三条 Compose 解析通过；全文模式在 Qdrant 停止、Embedding 为空时正常启动（探针 0 连接）；管理端新建知识的 hash 与 Python 独立实现复算一致。过程修复的真实缺陷：约束未级联、缺字段误分类、hash null 折叠、清理误删更高版本（D82）、恢复不重试失败来源（D86）、报告缺中止错误码与口径混写（D85）、CLI 非 Web 约束只在 main。**事故 P25**：stub 演练因 jar 无 test 配置误连 dev 库，已撤销副作用并核对，新增护栏 D84。**未验证**：真实 Embedding 与实际库真实构建（无 Key，P26）。登记 D80~D89、P25~P27；阶段一文档 §3 / §4 / §6 / §7、公共契约 README、阶段二入口提示、backend/README 与根 README 已同步；代码未提交 | ZCode（向量 RAG 改造阶段一会话） |
+| 2026-12-01 | **向量 RAG 改造阶段二实施（产物 #38；代码完成但环境待验证）**：完成 P2-01～P2-06，新增结构化检索结果、题目主导 query-v2、向量/全文编排、alias/维度/成功构建 profile 校验、MySQL 原文与版本/hash/段落校验、来源去重和上下文预算；TEXT/AUDIO 复用同次检索供评分与追问，实际展示题干/当前追问/ASR 有测试；SQL MAX_EXECUTION_TIME 毫秒 hint + JDBC networkTimeout，取连接与 TLS 关闭有预算；日志只记检索元数据。新增 10 类/63 用例。JDK 17 `mvn -B -o verify` **BUILD SUCCESS：440 项测试，426 项通过、14 项按显式 Qdrant 开关跳过，0 失败/0 错误**；JaCoCo 报告总体行覆盖 **90.49%**，原有 ≥60% 门禁通过，后端 jar 打包成功。 显式真实 Qdrant + Stub 在线链路和 SQL 定向 **4/4、0 跳过**；临时来源/任务/collection/alias 已清理，实际库仍 44 行/hash 全空，未切业务别名。记录 D90～D93、P28/P29；真实 Embedding 缺 Key、实际 query-v2 索引与真实语义质量待验证，默认 fulltext、worker=false，阶段三未开始；代码未提交 | Codex（向量 RAG 改造阶段二会话） |

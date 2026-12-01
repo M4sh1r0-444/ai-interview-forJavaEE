@@ -27,7 +27,12 @@ public class KnowledgeChunk {
     private String skillTags;
     /** MANUAL / DOC_SLICE */
     private String sourceType;
-    /** ENABLED / DISABLED */
+    /** ENABLED / DISABLED（业务状态；与向量索引状态分离） */
     private String status;
+    /** 内容版本（V10）：检索相关字段经服务层变更时递增，向量 point 携带所索引的版本 */
+    private Long contentVersion;
+    /** 规范序列化 SHA-256（V10，KnowledgeSegmenter.sourceHash）；存量记录由批量构建程序回填，可空 */
+    private String contentHash;
     private LocalDateTime createdAt;
+    private LocalDateTime updatedAt;
 }

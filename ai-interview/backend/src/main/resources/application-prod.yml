@@ -7,6 +7,10 @@ spring:
       host: ${REDIS_HOST:redis}
       port: 6379
 
+rag:
+  qdrant:
+    url: ${QDRANT_URL:http://qdrant:6333}      # 容器内走服务名，不新增公共代理路径
+
 app:
   upload-dir: /app/uploads
   websocket:                           # WS 握手 Origin（FIX-04）：默认含 Nginx 80 入口两源 + 开发 5173

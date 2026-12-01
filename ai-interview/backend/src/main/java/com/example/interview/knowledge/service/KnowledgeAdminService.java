@@ -23,6 +23,7 @@ public class KnowledgeAdminService {
     private final KnowledgeChunkMapper chunkMapper;
     private final PositionMapper positionMapper;
     private final KeywordExtractor keywordExtractor;
+    private final KnowledgeSegmenter segmenter;
 
     /** 新增知识片段（sourceType=MANUAL），刷新词典使其立即可被检索。 */
     @Transactional
@@ -38,6 +39,9 @@ public class KnowledgeAdminService {
         chunk.setSkillTags(req.getSkillTags());
         chunk.setSourceType("MANUAL");
         chunk.setStatus("ENABLED");
+        // V10：新来源自带版本与规范 hash，后续向量索引据此判定是否需要重建（存量记录由批量构建回填）
+        chunk.setContentVersion(1L);
+        chunk.setContentHash(segmenter.sourceHash(chunk));
         chunkMapper.insert(chunk);
         keywordExtractor.refresh();
         log.info("新增知识片段 id={} position={} title={}", chunk.getId(), req.getPositionId(), req.getTitle());

@@ -6,6 +6,10 @@ spring:
     redis:
       port: 6380
 
+rag:
+  qdrant:
+    url: ${QDRANT_URL:http://127.0.0.1:6333}   # 开发期 Qdrant 仅绑定本机回环（docker-compose.dev.yml）
+
 logging:
   level:
     com.example.interview: DEBUG

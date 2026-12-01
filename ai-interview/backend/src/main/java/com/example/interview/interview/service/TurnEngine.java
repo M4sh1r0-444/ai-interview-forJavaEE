@@ -5,7 +5,6 @@ import com.example.interview.ai.model.AiNextQuestionResult;
 import com.example.interview.ai.model.AiTurnEvaluation;
 import com.example.interview.ai.model.NextQuestionContext;
 import com.example.interview.ai.model.TurnEvaluationContext;
-import com.example.interview.ai.prompt.PromptBuilder;
 import com.example.interview.ai.provider.AiProvider;
 import com.example.interview.assessment.engine.ScoreCalculator;
 import com.example.interview.assessment.engine.VoiceMetricsCalculator;
@@ -25,6 +24,9 @@ import com.example.interview.interview.statemachine.InterviewStateMachine;
 import com.example.interview.interview.websocket.InterviewWebSocketHandler;
 import com.example.interview.interview.websocket.WsMessageType;
 import com.example.interview.knowledge.service.KnowledgeSearchService;
+import com.example.interview.knowledge.model.KnowledgeSearchRequest;
+import com.example.interview.knowledge.model.KnowledgeSearchResult;
+import org.slf4j.MDC;
 import com.example.interview.position.dto.CompetencyModel;
 import com.example.interview.position.entity.Position;
 import com.example.interview.position.mapper.PositionMapper;
@@ -51,9 +53,9 @@ import java.util.Map;
  * <pre>
  * [同步事务段 由 InterviewService 完成] 校验归属/状态 → PROCESSING_AI → 存 USER 消息 + 关键词提取
  * [异步 aiExecutor 本类完成]
- *   知识检索（M4：回答关键词 FULLTEXT 召回 Top5，空结果自然降级）
+ *   知识检索（题目主导、向量优先 + 有界 FULLTEXT 回退，空结果自然降级）
  *   → evaluateTurn 逐题评分（+ AUDIO 场注入 voice 维度；快照入暂存，唤醒规则引擎 D15）
- *   → 规则引擎决策 → PromptBuilder 拼 Prompt（知识片段段 DEBUG 可观测，M4-4.4）
+ *   → 规则引擎决策 → Provider 拼装 Prompt（日志只记录检索元数据）
  *   → AiProvider.nextQuestion → 硬规则覆盖（追问≥3 强制换题）→ 追问落库并推 FOLLOW_UP / 推进轮次
  *   / 轮次用尽 → FINISHED → ReportService 异步生成报告（M3）
  * </pre>
@@ -69,7 +71,6 @@ public class TurnEngine {
     private final PositionMapper positionMapper;
     private final InterviewStateMachine stateMachine;
     private final FollowupRuleEngine ruleEngine;
-    private final PromptBuilder promptBuilder;
     private final AiProvider aiProvider;
     private final InterviewWebSocketHandler wsHandler;
     private final InterviewTimerScheduler timerScheduler;
@@ -115,9 +116,16 @@ public class TurnEngine {
         String lastAnswer = reversedUserText(roundMsgs);
         int followupCount = (int) roundMsgs.stream().filter(m -> "AI".equals(m.getSpeaker())).count() - 1;
 
-        // 知识检索（M4-4.3/4.4）：按回答关键词召回本岗位知识片段，注入评分与出题上下文
-        List<String> knowledgeChunks =
-                knowledgeSearchService.searchForAnswer(s.getPositionId(), lastAnswer);
+        String currentFollowup = roundMsgs.stream().filter(m -> "AI".equals(m.getSpeaker()))
+                .skip(1).reduce((previous, current) -> current).map(InterviewMessage::getContentText).orElse(null);
+        KnowledgeSearchResult retrieval = knowledgeSearchService.retrieve(new KnowledgeSearchRequest(
+                s.getPositionId(), mainQuestion.getContentText(), currentFollowup, lastAnswer,
+                question != null ? question.getSkillTags() : List.of()));
+        List<String> knowledgeChunks = retrieval.formattedChunks();
+        log.info("RAG traceId={} sessionId={} round={} position={} type={} candidates={} qualified={} elapsedMs={} fingerprint={} fallback={}",
+                MDC.get("traceId"), sessionId, round, s.getPositionId(), retrieval.retrievalType(),
+                retrieval.candidateCount(), retrieval.qualifiedCount(), retrieval.elapsedMs(),
+                retrieval.fingerprintPrefix(), retrieval.fallbackReason());
 
         Position position = positionMapper.selectById(s.getPositionId());
         Map<String, String> skillNames = skillNameMapOf(position);
@@ -144,11 +152,10 @@ public class TurnEngine {
                 .build();
         FollowupDecision decision = ruleEngine.decide(ruleCtx);
 
-        // 拼装 AI 上下文与 Prompt（DEBUG 可观测；知识片段段即 M4-4.4 的 Prompt 注入）
+        // 两次 Provider 调用复用同一次检索，日志只记录诊断元数据。
         NextQuestionContext aiCtx = buildContext(s, position, question, roundMsgs, followupCount,
                 lastAnswer, decision, knowledgeChunks);
-        String prompt = promptBuilder.buildNextQuestionPrompt(aiCtx);
-        log.debug("session={} round={} prompt:\n{}", sessionId, round, prompt);
+        log.debug("session={} round={} knowledgeSources={}", sessionId, round, knowledgeChunks.size());
 
         // AiProvider 产出（mock 默认；真实 Provider 三级容错 M4-4.6 接入）
         AiNextQuestionResult r = aiProvider.nextQuestion(aiCtx);
@@ -350,7 +357,8 @@ public class TurnEngine {
                 .roundNo(s.getCurrentRound())
                 .plannedRounds(s.getPlannedRounds())
                 .questionId(question != null ? question.getId() : null)
-                .questionContent(question != null ? question.getContent() : "")
+                .questionContent(roundMsgs.stream().filter(m -> "AI".equals(m.getSpeaker()))
+                        .findFirst().map(InterviewMessage::getContentText).orElse(""))
                 .questionDifficulty(question != null ? question.getDifficulty() : null)
                 .questionType(question != null ? question.getType() : null)
                 .keyPoints(question != null ? question.getKeyPoints() : null)
@@ -449,7 +457,7 @@ public class TurnEngine {
     private String reversedUserText(List<InterviewMessage> roundMsgs) {
         for (int i = roundMsgs.size() - 1; i >= 0; i--) {
             InterviewMessage m = roundMsgs.get(i);
-            if ("USER".equals(m.getSpeaker())) {
+            if ("USER".equals(m.getSpeaker()) && m.getContentText() != null && !m.getContentText().isBlank()) {
                 return m.getContentText() != null ? m.getContentText() : "";
             }
         }

@@ -39,14 +39,15 @@
 | 框架 | Spring Boot 3.3.12 / Spring MVC | 单体后端 |
 | 安全 | Spring Security 6 + JWT (jjwt 0.12) | 无状态认证 + Redis 黑名单/限流 |
 | ORM | MyBatis-Plus 3.5.7 | boot3 starter；JSON 列 JacksonTypeHandler |
-| 数据库 | MySQL 8.0（utf8mb4 + FULLTEXT ngram） | 11 张业务表（基线 9 + 简历 2，另有 `interview_session` 可空加列） |
+| 数据库 | MySQL 8.0（utf8mb4 + FULLTEXT ngram） | 14 张业务表（基线 9 + 简历 2 + 用户 AI 配置 1 + 知识向量索引 2，另有 `interview_session` 可空加列） |
+| 向量库 | Qdrant v1.20.2（可选） | 知识向量索引副本，权威原文仍在 MySQL；默认 `rag.mode=fulltext` 不访问它（阶段一、二代码完成但环境待验证） |
 | 缓存 | Redis 7 | token 黑名单、限流、推荐缓存 |
 | 实时 | Spring WebSocket | 面试过程推送 |
 | AI | OpenAI 兼容 Chat API / Mock | 默认 `ai.provider=mock` 离线可演示；qwen 模式含三级容错；用户级端点路由（V9） |
 | HTTP 客户端 | Spring WebClient | 调用大模型（30s 超时、API Key 日志脱敏） |
 | 文档解析 | Apache POI 5.3 / PDFBox 3.0 | 简历 docx/pdf 文本抽取（md/txt 走 JDK 内置解码） |
 | 前端 | Vue 3.5 + TypeScript + Vite 5 + Element Plus + Pinia + Vue Router + Axios + ECharts | F1 基座/认证/布局 + F2 面试主流程 + F3 报告与历史 + F4 语音/成长/推荐/个人中心 + F5 管理端 7 页 + F6 质量/部署/验收；RF1~RF5 简历管理/六维分析详情/个性化面试/E2E 契约视觉收口已交付 |
-| 迁移 | Flyway | V1 建表 + V2~V6 种子 + V7 报告证据/时长 + V8 简历功能 + V9 用户级 AI 配置 |
+| 迁移 | Flyway | V1 建表 + V2~V6 种子 + V7 报告证据/时长 + V8 简历功能 + V9 用户级 AI 配置 + V10 知识向量索引 |
 | 构建 | Maven 3.9 | |
 
 ## 3. 仓库结构
@@ -59,8 +60,8 @@
 │   ├── AI模拟面试与能力提升平台_验收与质量记录.md  # M6 验收自检 v1/v2、AI 抽测、检查报告、修复计划与验证（时间线六篇）
 │   └── AI模拟面试与能力提升平台_进度记录.md       # 唯一进度事实源（实时更新）
 └── ai-interview/
-    ├── docker-compose.dev.yml       # 开发期 MySQL 8 + Redis 7
-    ├── docker-compose.yml           # 正式五服务编排（mysql/redis/backend/frontend/nginx）
+    ├── docker-compose.dev.yml       # 开发期 MySQL 8 + Redis 7 + Qdrant（仅 127.0.0.1:6333）
+    ├── docker-compose.yml           # 正式六服务编排（mysql/redis/qdrant/backend/frontend/nginx）
     ├── docker-compose.offline.yml   # 离线（断网）演练叠加编排（M6-6.4）
     ├── .env(.example)               # 部署环境变量（AI_PROVIDER/AI_API_KEY 等）
     ├── nginx/nginx.conf             # 静态页 + /api 反代 + /ws 升级
@@ -86,10 +87,10 @@
             │   ├── growth/      # 掌握度更新、成长曲线、个性化推荐、历史
             │   ├── admin/       # 管理端接口（题库、知识库、岗位、资源、用户、看板）
             │   └── common/      # 统一响应、异常、配置、工具、日志
-            └── main/resources/db/migration/  # Flyway V1~V9
+            └── main/resources/db/migration/  # Flyway V1~V10
 ```
 
-## 4. 当前进度（后端 M1~M6 + 增量 R1~R4 全部完成；前端 6/6，F6 已完成；简历前端 4/5，RF4 已完成）
+## 4. 当前进度（后端 M1~M6 + 增量 R1~R4 全部完成；前端 6/6；简历前端 RF1~RF5 完成；增量「向量 RAG 改造」阶段一、二代码完成但环境待验证）
 
 > 实时进度以 [`开发计划/AI模拟面试与能力提升平台_进度记录.md`](开发计划/AI模拟面试与能力提升平台_进度记录.md) 为准。
 > 系统设计（需求基线 + 简历分析与个性化面试 + 接口协议）见 [`开发计划/AI模拟面试与能力提升平台_开发方案.md`](开发计划/AI模拟面试与能力提升平台_开发方案.md)；
@@ -116,6 +117,8 @@
 | R4 | 测试与收口（全量 verify 287/287 + 覆盖率 90.36%、qwen 冒烟脚本、文档/演示收口） | ✅ 2026-10-26 |
 | RF1~RF4 | 简历功能前端（契约基座 / 简历管理页 / 六维分析详情 / 个性化设置·房间·报告增量） | ✅ 2026-11-05 |
 | RF5 | 简历前端完整 E2E/契约/最终视觉收口（27/27 E2E、15/15 简历契约、18 张收口截图） | ✅ 2026-11-05 |
+| 向量 RAG 阶段一 | 基础设施与存量索引：V10、`RagProperties`、Embedding 客户端、切分、Qdrant 适配、批量索引命令（`mvn verify` 377/377、覆盖率 89.95%；真实 Qdrant 13/13） | 🔧 2026-11-30（代码完成但环境待验证：真实 Embedding 与实际库真实构建待 Key） |
+| 向量 RAG 阶段二 | 题目主导查询、向量召回与 MySQL 校验、有界全文降级、上下文/评分证据边界；真实 Qdrant + Stub 协议联调通过；verify 426 通过/14 跳过、行覆盖 90.49% | 🔧 2026-12-01（代码完成但环境待验证：真实 Embedding/语义质量待验证，默认仍 fulltext） |
 
 **当前已交付（M1~M6 全部）：**
 
@@ -130,6 +133,7 @@
 - 质量与部署（M6 6.1~6.3 + 2026-10-17 验收修复 + R4-1 复核）：`mvn verify` 全绿 + JaCoCo 行覆盖率 **90.36%**（核心包全部 ≥60%，check 门禁固化进 pom）；AI 质量抽测 **40/40 条人工分差 ≤15（100%，达标线 80%）**，记录见 [`开发计划/AI模拟面试与能力提升平台_验收与质量记录.md`](开发计划/AI模拟面试与能力提升平台_验收与质量记录.md)；五服务 Docker 编排（mysql/redis/backend/frontend/nginx）一键启动，Nginx 80 端口 `/api` 反代 + `/ws` 升级全通。
   > 2026-10-17 验收修复（FIX-02）：`frontend` 改为初始化容器，启动时把产物强制覆盖进 `frontend-dist` 卷——80 端口页面内容含产品名（新卷/旧卷均验证），不再是默认页（P9 已修复）。
 - 验收与文档（M6 6.4~6.6）：**Mock 断网离线演练 13/13 项通过**（核心服务 internal 网络零外网出口，容器内实测外网 IP/DNS 不通；断网下完整走通 文字+语音面试 → 报告 → 历史/成长/推荐 → 管理端 → WebSocket，一键复跑 `bash ai-interview/qa/m6_offline_drill.sh`）；验收自检见 [`开发计划/AI模拟面试与能力提升平台_验收与质量记录.md`](开发计划/AI模拟面试与能力提升平台_验收与质量记录.md)（2026-10-17 验收复核后：#15 已修复，#6/#14 降为"协议级通过、真实 key 待环境验证"，未取得真实 key 前不宣称 15/15）；新人 30 分钟启动文档（[`ai-interview/backend/README.md`](ai-interview/backend/README.md)）与 15 步答辩演示脚本（[`ai-interview/答辩演示脚本.md`](ai-interview/答辩演示脚本.md)）。
+- 向量 RAG 改造（增量，2026-11-30 阶段一，代码完成但环境待验证）：Flyway **V10**（`knowledge_chunk` 加版本 / hash / 更新时间三列 + `knowledge_index_job`、`knowledge_index_task` 两表）；`RagProperties`（28 个 `rag.*` 键，默认 `fulltext`）；平台统一的 OpenAI 兼容 Embedding 客户端与 Qdrant 适配器（`knowledge/embedding`、`knowledge/vector`）；规范 hash 与切分（`KnowledgeSegmenter`）；独立批量索引命令 `bash ai-interview/qa/rag_index.sh build|verify|alias-inspect`（支持 `--resume-job-id`、逐来源对账）。**阶段二已完成面试检索接入与降级，部署默认仍为 fulltext**，见[阶段二交接](开发计划/向量RAG改造/阶段二_面试检索接入与降级.md)。阶段一验收时 `mvn verify` **377 个用例全绿**（67 个测试类，13 个真实 Qdrant 用例未开关时跳过）、JaCoCo 行覆盖率 **89.95%**——上面「测试」「质量与部署」两条中的 287 用例 / 90.36% 是 R4 收口时的数值。真实 Embedding 与实际库真实构建待 Key，见[阶段一交接](开发计划/向量RAG改造/阶段一_基础设施与存量索引.md)与 [qa/rag/README.md](ai-interview/qa/rag/README.md)。
 
 **前端 F1（2026-10-17）**：Vue3 工程 + 认证/守卫 + Student/Admin/Auth 三布局 + 403/404 + 液态玻璃视觉基座（`AppBackdrop`/`GlassPanel`/Element Plus 玻璃化/打印与无障碍降级）；`lint/type-check/34 单测/build` 全绿，验收记录见 [`frontend/docs/F1-验收记录.md`](ai-interview/frontend/docs/F1-验收记录.md)。
 
@@ -235,7 +239,7 @@ curl -s "$BASE/api/users/me/recommendations?positionId=1" -H "$AUTH"
 # node -e 'const ws=new WebSocket(`ws://127.0.0.1:8080/ws/interviews/'$SID'?token='$TOKEN'`);ws.onmessage=e=>console.log(e.data)'
 ```
 
-运行测试：`cd ai-interview/backend && mvn test`（使用独立测试库 `ai_interview_test`，不影响开发库；当前 287 用例全绿）。全量质量门禁：`mvn verify`（enforcer 限定 JDK [17,25) + JaCoCo 行覆盖率检查，核心代码 ≥60% 门禁固化，当前 90.36%，报告见 `backend/target/site/jacoco/`）。
+运行测试：`cd ai-interview/backend && mvn test`（使用独立测试库 `ai_interview_test`，不影响开发库；当前 377 用例全绿，其中 13 个真实 Qdrant 用例需 `RAG_QDRANT_IT=true` 才运行、否则跳过）。全量质量门禁：`mvn verify`（enforcer 限定 JDK [17,25) + JaCoCo 行覆盖率检查，核心代码 ≥60% 门禁固化，当前 89.95%，报告见 `backend/target/site/jacoco/`）。
 
 **切换真实大模型**（可选，默认 mock 离线可演示）：
 
@@ -269,3 +273,5 @@ docker compose down           # 收栈（卷保留；正式栈与 dev 栈共用 
 ---
 
 > 课程：JavaEE 课程设计 · 项目：AI 模拟面试与能力提升平台 · 后端交付（Spring Boot 3.3 单体）
+
+阶段二最新后端验收（2026-12-01）：JDK 17 `mvn -B -o verify` **BUILD SUCCESS：440 项测试，426 项通过、14 项按显式 Qdrant 开关跳过，0 失败/0 错误**；JaCoCo 报告总体行覆盖 **90.49%**，原有 ≥60% 门禁通过，后端 jar 打包成功。 真实 Qdrant + Stub 验证报告见 [p2-integration.json](ai-interview/qa/rag/p2-integration.json)；真实 Embedding 与语义质量仍待验证，默认保持 fulltext。

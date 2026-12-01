@@ -13,7 +13,7 @@ Spring Boot 3.3 单体后端：**简历上传与多维分析 → 个性化 AI �
 |---|---|---|
 | JDK | 17 | `maven.compiler.release=17`；更高版本 JDK 编译目标仍是 17，但运行建议直接用 17（ByteBuddy/CGLIB 兼容） |
 | Maven | 3.9+ | 国内网络建议配阿里云镜像（本仓库 `docker-maven-settings.xml` 有一份参考） |
-| Docker | 任意可运行 compose 的环境 | 提供 MySQL 8 + Redis 7；Docker Hub 直连超时可换镜像加速源 |
+| Docker | 任意可运行 compose 的环境 | 提供 MySQL 8 + Redis 7 + Qdrant（可选，向量索引）；Docker Hub 直连超时可换镜像加速源 |
 | Node | ≥ 18（可选） | 仅手工验证 WebSocket 时用（原生 `WebSocket` 客户端）；不装不影响开发 |
 
 > 本项目开发机约定（供参考，其他机器按自身环境调整）：JDK 17 装在 `~/tools/jdk-17.0.20.1+1`，运行前 `export JAVA_HOME=~/tools/jdk-17.0.20.1+1/Contents/Home`；本机 6379 被别的项目占用，开发期 Redis 固定映射 **6380**（`application-dev.yml` 与 `docker-compose.dev.yml` 已一致）。
@@ -32,7 +32,7 @@ export JAVA_HOME=~/tools/jdk-17.0.20.1+1/Contents/Home && export PATH="$JAVA_HOM
 docker compose -f docker-compose.dev.yml up -d
 docker ps          # 等 aiinterview-mysql / aiinterview-redis 变成 (healthy)
 
-# 2) 启动后端（dev profile：Flyway 自动建 11 张业务表并灌种子 V2~V6 + 简历功能 V8 + 用户级 AI 配置 V9）
+# 2) 启动后端（dev profile：Flyway 自动建 14 张业务表并灌种子 V2~V6 + 简历功能 V8 + 用户级 AI 配置 V9 + 知识向量索引 V10）
 cd backend
 mvn spring-boot:run
 
@@ -119,8 +119,9 @@ curl -s -X POST $BASE/api/interviews/$SID/start -H "$AUTH"
 
 ```bash
 cd backend
-mvn test      # 287 个用例（58 个测试类，其中 30 个集成测试类）：单测 + 集成测试（@SpringBootTest + MockMvc）
-mvn verify    # 全量质量门禁：测试 + JaCoCo 行覆盖率 ≥60% 检查（核心业务代码口径，当前 90.4%）
+mvn test      # 377 个用例（67 个测试类，其中 34 个集成测试类）：单测 + 集成测试（@SpringBootTest + MockMvc）
+              #   13 个真实 Qdrant 用例需 RAG_QDRANT_IT=true 才运行，未开启时跳过（不计通过）
+mvn verify    # 全量质量门禁：测试 + JaCoCo 行覆盖率 ≥60% 检查（核心业务代码口径，当前 89.95%）
 ```
 
 - 集成测试使用**独立测试库** `ai_interview_test`（`createDatabaseIfNotExist`，同一 MySQL 容器、不污染 dev 库）与 6380 Redis；
@@ -140,6 +141,7 @@ mvn verify    # 全量质量门禁：测试 + JaCoCo 行覆盖率 ≥60% 检查�
 | `AI_PROVIDER` | `mock` | `mock`=离线规则引擎（无网可完整演示）；`qwen`=真实大模型 |
 | `AI_API_URL` / `AI_API_KEY` / `AI_MODEL` | 空 / 空 / qwen-plus | qwen 模式必填 URL+KEY，否则**启动即失败**（显式暴露配置错误）；运行期失败自动重试 1 次→降级 mock→连续 3 次锁定该会话 |
 | `APP_RESUME_MAX_COUNT_PER_USER` / `APP_RESUME_DAILY_UPLOAD_LIMIT` | 20 / 10 | 简历保留/每日上传配额（超出 10010）；另有 `app.resume.{allowed-types,min-text-chars,max-analysis-chars}` 见 application.yml |
+| `RAG_MODE` / `QDRANT_URL` / `RAG_EMBEDDING_API_URL` / `RAG_EMBEDDING_API_KEY` 等 28 个 `rag.*` 键 | `fulltext` / 空 / 空 / 空 | 向量 RAG（V10）：默认 `fulltext` 仅全文检索，不访问 Qdrant / Embedding 即可启动；`vector` 为向量优先 + 全文回退，需端点 / Key / Qdrant 齐备否则启动失败。全部键与默认值见 `ai-interview/.env.example` 与《开发计划/向量RAG改造/README.md》§4 |
 | `APP_CIPHER_KEY` | 内置开发密钥 | 用户级 AI 配置 apiKey 的 AES-256-GCM 密钥（base64 32B），生产必换 |
 | `UPLOAD_DIR` | `./uploads` | 音频/简历落盘目录（prod 指向卷 `/app/uploads`） |
 | `APP_WEBSOCKET_ALLOWED_ORIGINS` | dev：5173 两源；prod：含 `http://127.0.0.1`、`http://localhost` | WS 握手 Origin 白名单（逗号分隔，FIX-04；生产经 Nginx 80 入口必含同源两源） |
@@ -179,7 +181,7 @@ src/main/java/com/example/interview/
 ├── growth/       # 掌握度更新（0.7/0.3 折算 + 幂等）、历史、成长曲线、短板识别 + 推荐引擎
 ├── admin/        # 管理端：题库/知识库/岗位与权重/学习资源/用户/统计看板（ROLE_ADMIN + 审计日志）
 └── common/       # 统一响应 {code,message,data,traceId}、异常与错误码、JWT 工具、切面、配置
-src/main/resources/db/migration/   # Flyway V1 建表 + V2~V6 种子 + V7 报告证据/时长 + V8 简历两表 + V9 用户 AI 配置
+src/main/resources/db/migration/   # Flyway V1 建表 + V2~V6 种子 + V7 报告证据/时长 + V8 简历两表 + V9 用户 AI 配置 + V10 知识向量索引
 api.http                           # IDEA HTTP Client 用例 108 组（与开发计划附录 C / 简历协议同步）
 ```
 
@@ -220,6 +222,32 @@ docker compose down                  # 收栈（卷保留）
 bash qa/m6_offline_drill.sh         # 一键：切栈 → 断网证明 → 面试→报告→推荐全流程 → 恢复 dev 栈
 ```
 
+## 8.x 向量 RAG（V10，阶段一与阶段二）
+
+生产默认继续 **全文检索**（`rag.mode=fulltext`）。阶段二已接入题目主导的向量优先检索、MySQL 回源校验及有界全文降级，同一次知识结果复用于逐题评分和追问。真实 Embedding 未配置，状态为**代码完成但环境待验证**，详见《开发计划/向量RAG改造/阶段二_面试检索接入与降级.md》§6。阶段一基础设施包括：`knowledge_chunk` 增 `content_version / content_hash / updated_at`，新增 `knowledge_index_job / knowledge_index_task` 两表；平台统一的 Embedding 客户端与 Qdrant 适配器（`knowledge/embedding`、`knowledge/vector`）；以及一个独立的批量索引命令。状态为**代码完成但环境待验证**（真实 Embedding 未验证），交接见《开发计划/向量RAG改造/阶段一_基础设施与存量索引.md》§7。
+
+```bash
+# 从仓库根目录运行；脚本自动选用 JDK 17 并在需要时重新打包，无需自己拼 classpath
+bash ai-interview/qa/rag_index.sh build --collection knowledge_v1 --report /tmp/rag-p1-build.json     # 需 RAG_EMBEDDING_API_URL / RAG_EMBEDDING_API_KEY
+bash ai-interview/qa/rag_index.sh verify --collection knowledge_v1 --report /tmp/rag-p1-verify.json
+bash ai-interview/qa/rag_index.sh alias-inspect --alias knowledge_active
+```
+
+命令执行前会打印**实际生效的目标数据库**，每次都先核对这一行。打包 jar 不含测试配置，`--spring.profiles.active=test` 会让数据源静默回落到默认库——CLI 会直接拒绝这种 profile；对测试库演练请用 `--spring.datasource.url=…ai_interview_test…` 显式指定。没有真实 Key 时的 stub 演练与报告约定见 [`qa/rag/README.md`](../qa/rag/README.md)。
+
+阶段二运行约定：显式设置 `RAG_MODE=vector`、平台 Embedding 配置、已绑定的读 alias 和 `RAG_MIN_SCORE` 才尝试向量链路；缺配置、未设阈值、不兼容 profile 或故障时回退全文。阈值 0.5 仅用于测试，真实阈值仍需阶段四标定。查询模板已升级为 **query-v2**，必须构建新的 collection/fingerprint，旧 query-v1 索引不能直接复用。知识上下文默认总 3000、每来源 900 code point；完整 Prompt 不再写日志。
+
+SQL 查询使用 MySQL 毫秒执行上限与 JDBC 网络限时，Hikari 获取连接上限为 500ms（validation 250ms）；`RagSqlDeadline` 同步预留取连接和 TLS 关闭预算，部署覆盖连接等待配置后须一并复测。`search` 和 `searchForAnswer` 保持全文兼容入口。worker 与新管理端索引接口属于阶段三，当前未启用。
+
+```bash
+# 后端目录，JDK 17；需要本地 MySQL / Redis
+mvn -B -o verify
+# 显式真实 Qdrant + 本地 Stub Embedding，只验证协议；唯一测试 collection/alias 用后删除
+RAG_QDRANT_IT=true RAG_P2_WRITE_REPORT=true mvn -B -o -Dtest=RagSqlDeadlineIT,P2VectorRetrievalIT test
+```
+
+报告见 [`qa/rag/p2-integration.json`](../qa/rag/p2-integration.json)，明确不代表真实语义质量。
+
 ## 9. 常见问题（按实际踩坑整理）
 
 | 现象 | 原因与处理 |
@@ -243,3 +271,5 @@ bash qa/m6_offline_drill.sh         # 一键：切栈 → 断网证明 → 面�
 - 进度与决策/偏差记录（唯一事实源）：`开发计划/AI模拟面试与能力提升平台_进度记录.md`
 - AI 质量抽测记录（M6-6.2，40/40 分差 ≤15）：`开发计划/AI模拟面试与能力提升平台_验收与质量记录.md`
 - 答辩演示脚本（15 步 + 简历环节第 16 步）：`ai-interview/答辩演示脚本.md`
+
+阶段二最新验收（2026-12-01）：JDK 17 `mvn -B -o verify` **BUILD SUCCESS：440 项测试，426 项通过、14 项按显式 Qdrant 开关跳过，0 失败/0 错误**；JaCoCo 报告总体行覆盖 **90.49%**，原有 ≥60% 门禁通过，后端 jar 打包成功。 真实 Embedding 未验证；正式模式仍为 fulltext。

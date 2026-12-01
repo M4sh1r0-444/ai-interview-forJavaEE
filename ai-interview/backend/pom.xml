@@ -219,6 +219,9 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
+                    <!-- 存在第二个 main（knowledge.cli.RagIndexCli，经 PropertiesLauncher 的 loader.main 启动）：
+                         显式固定正常应用的打包 main class，避免 repackage 因多 main 候选失败 -->
+                    <mainClass>com.example.interview.InterviewApplication</mainClass>
                     <excludes>
                         <exclude>
                             <groupId>org.projectlombok</groupId>
