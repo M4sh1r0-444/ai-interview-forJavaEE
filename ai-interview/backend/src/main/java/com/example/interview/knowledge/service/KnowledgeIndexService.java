@@ -5,6 +5,7 @@ import com.example.interview.common.util.JsonUtils;
 import com.example.interview.knowledge.embedding.EmbeddingError;
 import com.example.interview.knowledge.embedding.EmbeddingException;
 import com.example.interview.knowledge.embedding.EmbeddingProvider;
+import com.example.interview.knowledge.embedding.ConfiguredEmbeddingProvider;
 import com.example.interview.knowledge.entity.KnowledgeChunk;
 import com.example.interview.knowledge.entity.KnowledgeIndexJob;
 import com.example.interview.knowledge.entity.KnowledgeIndexTask;
@@ -100,6 +101,14 @@ public class KnowledgeIndexService {
         return embedding.profile();
     }
 
+    /** Pin credentials and profile for a whole build/task, including its point payloads and reports. */
+    public KnowledgeIndexService snapshot() {
+        EmbeddingProvider current = ConfiguredEmbeddingProvider.snapshot(embedding);
+        if (current == embedding) return this;
+        return new KnowledgeIndexService(chunkMapper, jobMapper, taskMapper, segmenter,
+                current, vectorStore, props, tx, dataSource);
+    }
+
     // ==================== 命令入口 ====================
 
     public record BuildCommand(String collection, Long resumeJobId) {
@@ -118,6 +127,8 @@ public class KnowledgeIndexService {
      * 直接体现在报告的 errorCode；来源级失败体现在清单，job 进入 FAILED 并保留 jobId 以便恢复。
      */
     public IndexReport build(BuildCommand command) {
+        KnowledgeIndexService current = snapshot();
+        if (current != this) return current.build(command);
         long started = System.nanoTime();
         IndexReport report = IndexReport.now("BUILD");
         fillProfile(report);
@@ -161,6 +172,8 @@ public class KnowledgeIndexService {
 
     /** 逐来源对账：版本 / hash / fingerprint / 预期段数，输出缺失、过期与多余清单。只读，不写库不调用 Embedding。 */
     public IndexReport verify(String collection) {
+        KnowledgeIndexService current = snapshot();
+        if (current != this) return current.verify(collection);
         long started = System.nanoTime();
         IndexReport report = IndexReport.now("VERIFY");
         fillProfile(report);
@@ -192,6 +205,8 @@ public class KnowledgeIndexService {
      * 索引单个来源（幂等）。来源级失败返回 FAILED；全局性错误原样抛出，由调用方中止 job。
      */
     public SourceResult indexSource(long chunkId, String collection) {
+        KnowledgeIndexService currentOperation = snapshot();
+        if (currentOperation != this) return currentOperation.indexSource(chunkId, collection);
         Deadline deadline = Deadline.after(props.getIndex().getTaskTimeoutMs());
         KnowledgeChunk chunk = chunkMapper.selectSnapshot(chunkId);
         if (chunk == null || !ENABLED.equals(chunk.getStatus())) {
@@ -237,6 +252,112 @@ public class KnowledgeIndexService {
         }
         return new SourceResult(chunkId, chunk.getTitle(), version, hash, KnowledgeIndexTask.STATUS_SUCCEEDED,
                 segments.size(), null, null);
+    }
+
+    public void prepareJob(KnowledgeIndexJob job) {
+        KnowledgeIndexService current = snapshot();
+        if (current != this) {
+            current.prepareJob(job);
+            return;
+        }
+        requireJobProfile(job);
+        vectorStore.ensureCollection(job.getTargetCollection(),embedding.profile().dimensions(),
+                job.getIndexVersion(),job.getEmbeddingFingerprint(),Deadline.after(props.getIndex().getTaskTimeoutMs()));
+    }
+
+    /** Durable worker entry: task and job snapshots are authoritative; do not resolve aliases here. */
+    public SourceResult indexTask(KnowledgeIndexJob job, KnowledgeIndexTask task, Runnable checkpoint) {
+        KnowledgeIndexService current = snapshot();
+        if (current != this) return current.indexTask(job, task, checkpoint);
+        requireJobProfile(job);
+        Deadline deadline = Deadline.after(props.getIndex().getTaskTimeoutMs());
+        checkpoint.run();
+        KnowledgeChunk source = chunkMapper.selectSnapshot(task.getChunkId());
+        if ("DELETE".equals(task.getOperation())) {
+            vectorStore.ensureCollection(job.getTargetCollection(), embedding.profile().dimensions(),
+                    job.getIndexVersion(), job.getEmbeddingFingerprint(), deadline);
+            checkpoint.run();
+            vectorStore.deleteSourceThroughVersion(job.getTargetCollection(), task.getChunkId(),
+                    task.getSourceVersion(), task.getSourceHash(), deadline);
+            checkpoint.run();
+            return new SourceResult(task.getChunkId(), null, task.getSourceVersion(),task.getSourceHash(),"SUCCEEDED",0,null,null);
+        }
+        if (!matches(source,task)) return changed(task);
+        var segments = segmenter.segment(source.getContent());
+        if (segments.isEmpty()) throw new IndexCommandException("EMPTY_CONTENT", "知识正文为空，请修复原文");
+        vectorStore.ensureCollection(job.getTargetCollection(), embedding.profile().dimensions(),
+                job.getIndexVersion(), job.getEmbeddingFingerprint(), deadline);
+        int batchSize = embedding.profile().batchSize();
+        for (int from=0; from<segments.size(); from+=batchSize) {
+            checkpoint.run();
+            if (!matches(chunkMapper.selectSnapshot(task.getChunkId()),task)) return changed(task);
+            var batch = segments.subList(from,Math.min(from+batchSize,segments.size()));
+            List<String> inputs = batch.stream().map(s -> segmenter.buildDocumentInput(source.getTitle(),
+                    source.getSkillTags(),s.text())).toList();
+            var vectors = embedding.embedDocuments(inputs,deadline);
+            checkpoint.run();
+            if (!matches(chunkMapper.selectSnapshot(task.getChunkId()),task)) return changed(task);
+            vectorStore.upsertPoints(job.getTargetCollection(),buildPoints(source,task.getSourceVersion(),
+                    task.getSourceHash(),batch,vectors),deadline);
+        }
+        checkpoint.run();
+        if (!matches(chunkMapper.selectSnapshot(task.getChunkId()),task)) return changed(task);
+        vectorStore.deleteStaleVersions(job.getTargetCollection(),task.getChunkId(),task.getSourceVersion(),task.getSourceHash(),deadline);
+        checkpoint.run();
+        return new SourceResult(task.getChunkId(),source.getTitle(),task.getSourceVersion(),task.getSourceHash(),
+                "SUCCEEDED",segments.size(),null,null);
+    }
+
+    private boolean matches(KnowledgeChunk source, KnowledgeIndexTask task) {
+        return source != null && "ENABLED".equals(source.getStatus())
+            && Objects.equals(source.getContentVersion(),task.getSourceVersion())
+            && Objects.equals(source.getContentHash(),task.getSourceHash())
+            && Objects.equals(segmenter.sourceHash(source),task.getSourceHash());
+    }
+
+    private void requireJobProfile(KnowledgeIndexJob job) {
+        if (!Objects.equals(job.getEmbeddingFingerprint(), embedding.profile().fingerprint())) {
+            throw new IndexCommandException("PROFILE_MISMATCH", "Embedding 配置已变化，请恢复原配置或重新构建索引");
+        }
+    }
+    private static SourceResult changed(KnowledgeIndexTask task) {
+        return new SourceResult(task.getChunkId(),null,task.getSourceVersion(),task.getSourceHash(),
+                "SKIPPED",0,"SOURCE_CHANGED","来源版本已变化，已安排当前版本同步；切换前须对账补齐");
+    }
+
+    /** Read-only by default; apply deletes only explicitly observed stale point IDs in one physical collection. */
+    public IndexReport cleanup(String collection, boolean apply) {
+        KnowledgeIndexService current = snapshot();
+        if (current != this) return current.cleanup(collection, apply);
+        long started=System.nanoTime();
+        IndexReport report=IndexReport.now(apply ? "CLEANUP_APPLY" : "CLEANUP_DRY_RUN");
+        fillProfile(report);
+        report.setCollection(collection);
+        try {
+            collection=requirePhysicalCollection(collection);
+            List<UUID> stale=new ArrayList<>();
+            for (PointMeta point : vectorStore.scrollAll(collection,Deadline.unbounded())) {
+                KnowledgeChunk source=chunkMapper.selectSnapshot(point.chunkId());
+                if (source != null && !Objects.equals(segmenter.sourceHash(source),source.getContentHash()))
+                    throw new IndexCommandException("SOURCE_HASH_MISMATCH", "原文 hash 不一致，请先通过索引修复再清理");
+                // Preserve future versions; current source has a verified authoritative hash.
+                boolean removable=source == null || point.sourceVersion() < source.getContentVersion()
+                    || (point.sourceVersion() == source.getContentVersion()
+                        && (!Objects.equals(point.sourceHash(),source.getContentHash()) || !"ENABLED".equals(source.getStatus())));
+                if (removable) {
+                    stale.add(point.id());
+                    report.addStale(point.chunkId(),null,"过期 point " + point.id() + " v" + point.sourceVersion());
+                }
+            }
+            if (apply) vectorStore.deletePointIds(collection,stale,Deadline.unbounded());
+            report.setActualSegments(stale.size());
+            report.setPassed(true);
+        } catch (IndexCommandException | VectorStoreException e) {
+            report.setErrorCode(e instanceof IndexCommandException i ? i.getCode() : ((VectorStoreException)e).getError().name());
+            report.setErrorSummary("清理未完成，请检查指定 collection 与服务配置");
+        }
+        report.setDurationMs(elapsedMs(started));
+        return report;
     }
 
     /** 旧记录回填 hash；原文与已存 hash 不符则递增版本修复。返回生效的来源快照。 */
@@ -570,7 +691,8 @@ public class KnowledgeIndexService {
                     }
                     String hash = chunk.getContentHash() == null ? computed : chunk.getContentHash();
                     Set<UUID> expectedIds = new HashSet<>();
-                    for (KnowledgeSegment segment : segmenter.segment(chunk.getContent())) {
+                    List<KnowledgeSegment> expectedPieces = segmenter.segment(chunk.getContent());
+                    for (KnowledgeSegment segment : expectedPieces) {
                         expectedIds.add(segmenter.pointId(indexVersion, chunk.getId(), chunk.getContentVersion(), hash,
                                 segment.segmentNo()));
                     }
@@ -587,6 +709,11 @@ public class KnowledgeIndexService {
                         } else if (point.sourceVersion() != chunk.getContentVersion()
                                 || !hash.equals(point.sourceHash())) {
                             staleReasons.add("旧版本 v" + point.sourceVersion());
+                        } else if (!Objects.equals(point.positionId(), chunk.getPositionId()) || !"ENABLED".equals(point.status())
+                                || point.segmentNo() < 0 || point.segmentNo() >= expectedPieces.size()
+                                || !expectedPieces.get(point.segmentNo()).text().equals(point.segmentText())
+                                || !segmenter.pointId(indexVersion, chunk.getId(), chunk.getContentVersion(), hash, point.segmentNo()).equals(point.id())) {
+                            staleReasons.add("payload 岗位/状态/段正文或段号不一致");
                         } else if (expectedIds.contains(point.id())) {
                             valid.add(point);
                         } else {

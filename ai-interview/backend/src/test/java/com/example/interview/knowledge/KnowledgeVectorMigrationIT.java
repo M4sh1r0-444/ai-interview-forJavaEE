@@ -52,7 +52,7 @@ class KnowledgeVectorMigrationIT {
     void emptyDatabaseMigratesStraightToV10() throws Exception {
         String url = createDatabase();
 
-        migrate(url, null);
+        migrate(url, "10");
 
         assertSchemaAtV10(url);
         // 全新库：V5 种子 42 条照常写入，新列取默认值，等待批量程序回填 hash
@@ -81,7 +81,7 @@ class KnowledgeVectorMigrationIT {
                 .isInstanceOf(SQLException.class);
         assertThat(before).hasSize(44);   // 42 条种子 + 2 条探针
 
-        migrate(url, null);
+        migrate(url, "10");
 
         // 已执行的历史迁移 checksum 原样保留（只追加 V10）
         List<Map<String, Object>> historyAfter = query(url,
@@ -117,7 +117,7 @@ class KnowledgeVectorMigrationIT {
     @Test
     void activeRebuildKeyAllowsSingleGlobalRebuildOnly() throws Exception {
         String url = createDatabase();
-        migrate(url, null);
+        migrate(url, "10");
         String insert = "INSERT INTO knowledge_index_job (job_type, target_collection, index_version, "
                 + "embedding_fingerprint, status, scan_upper_id, active_rebuild_key) VALUES "
                 + "('BOOTSTRAP', 'knowledge_v1', 'rag-v1', 'fp', 'RUNNING', 0, ?)";
@@ -131,6 +131,19 @@ class KnowledgeVectorMigrationIT {
         execute(url, insert.replace("?", "NULL"));
         execute(url, insert.replace("?", "NULL"));
         assertThat(count(url, "knowledge_index_job")).isEqualTo(3);
+    }
+
+    @Test
+    void existingV10DatabaseUpgradesToV11KeepingChatConfiguration() throws Exception {
+        String url = createDatabase();
+        migrate(url, "10");
+        execute(url, "INSERT INTO user_ai_config (user_id,api_url,api_key_cipher,model) "
+                + "SELECT id,'https://example.com/v1','v1:preserved','chat-model' FROM sys_user LIMIT 1");
+        var before = query(url, "SELECT * FROM user_ai_config");
+        migrate(url, null);
+        assertThat(query(url, "SELECT * FROM user_ai_config")).isEqualTo(before);
+        assertThat(scalarLong(url, "SELECT COUNT(*) FROM platform_embedding_config WHERE id=1 AND api_url IS NULL AND api_key_cipher IS NULL")).isEqualTo(1);
+        assertThat(scalarLong(url, "SELECT MAX(CAST(version AS UNSIGNED)) FROM flyway_schema_history WHERE success=1")).isEqualTo(11);
     }
 
     // ==================== 断言：V10 结构 ====================

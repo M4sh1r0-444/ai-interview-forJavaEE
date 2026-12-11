@@ -2,7 +2,13 @@ package com.example.interview.admin.controller;
 
 import com.example.interview.common.result.Result;
 import com.example.interview.knowledge.dto.KnowledgeUpsertRequest;
-import com.example.interview.knowledge.entity.KnowledgeChunk;
+import com.example.interview.knowledge.dto.KnowledgeCreateVO;
+import com.example.interview.knowledge.dto.KnowledgeIndexJobAcceptedVO;
+import com.example.interview.knowledge.dto.KnowledgeIndexJobVO;
+import com.example.interview.knowledge.service.KnowledgeIndexJobService;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import com.example.interview.knowledge.service.KnowledgeAdminService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -24,10 +30,26 @@ import java.util.Map;
 public class AdminKnowledgeController {
 
     private final KnowledgeAdminService knowledgeAdminService;
+    private final KnowledgeIndexJobService indexJobs;
+
+    @PostMapping("/vector/rebuild")
+    public Result<KnowledgeIndexJobAcceptedVO> vectorRebuild() {
+        return Result.ok(indexJobs.rebuild(SecurityContextHolder.getContext().getAuthentication().getName()));
+    }
+
+    @GetMapping("/index-jobs/{jobId}")
+    public Result<KnowledgeIndexJobVO> indexJob(@PathVariable long jobId) {
+        return Result.ok(indexJobs.get(jobId));
+    }
+
+    @PostMapping("/index-jobs/{jobId}/retry")
+    public Result<KnowledgeIndexJobAcceptedVO> retry(@PathVariable long jobId) {
+        return Result.ok(indexJobs.retry(jobId));
+    }
 
     /** 用例 25：新增知识片段（立即可被检索，词典同步刷新）。 */
     @PostMapping
-    public Result<KnowledgeChunk> create(@Valid @RequestBody KnowledgeUpsertRequest req) {
+    public Result<KnowledgeCreateVO> create(@Valid @RequestBody KnowledgeUpsertRequest req) {
         return Result.ok(knowledgeAdminService.create(req));
     }
 

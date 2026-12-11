@@ -1,13 +1,16 @@
 package com.example.interview.knowledge.config;
 
 import com.example.interview.common.config.RagProperties;
-import com.example.interview.knowledge.embedding.EmbeddingProvider;
+import com.example.interview.aiconfig.service.EmbeddingConfigService;
+import com.example.interview.knowledge.embedding.ConfiguredEmbeddingProvider;
 import com.example.interview.knowledge.embedding.OpenAiCompatibleEmbeddingProvider;
+import com.example.interview.knowledge.embedding.EmbeddingProvider;
 import com.example.interview.knowledge.service.KnowledgeSegmenter;
 import com.example.interview.knowledge.vector.QdrantVectorStore;
 import com.example.interview.knowledge.vector.VectorStore;
 import io.netty.channel.ChannelOption;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.client.reactive.ReactorClientHttpConnector;
@@ -51,9 +54,12 @@ public class RagClientConfig {
 
     @Bean
     public EmbeddingProvider embeddingProvider(RagProperties properties,
-                                               @Qualifier("ragEmbeddingWebClient") WebClient webClient,
-                                               KnowledgeSegmenter segmenter) {
-        return new OpenAiCompatibleEmbeddingProvider(properties, webClient, segmenter);
+            @Qualifier("ragEmbeddingWebClient") WebClient webClient, KnowledgeSegmenter segmenter,
+            ObjectProvider<EmbeddingConfigService> configuration) {
+        EmbeddingConfigService savedConfiguration = configuration.getIfAvailable();
+        return savedConfiguration == null
+                ? new OpenAiCompatibleEmbeddingProvider(properties, webClient, segmenter)
+                : new ConfiguredEmbeddingProvider(savedConfiguration);
     }
 
     @Bean

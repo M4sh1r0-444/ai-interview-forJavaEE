@@ -1,0 +1,26 @@
+{
+  "recordedAt": "2026-12-01T19:02:32.358668",
+  "kind": "ISOLATED_ENVIRONMENT_CLEANUP",
+  "stoppedProcesses": [
+    "p4 test backend :18087",
+    "p4 E2E/CLI stub :19095"
+  ],
+  "droppedDatabase": "ai_interview_p4_eval_20261201",
+  "deletedCollections": [
+    "p4_e2e_write_20261201",
+    "knowledge_p4-e2e-20261201_j2",
+    "knowledge_p4-e2e-20261201_j6",
+    "p4_cli_protocol_20261201"
+  ],
+  "formalReadAlias": "knowledge_active",
+  "formalAliasTarget": null,
+  "businessKnowledgeCount": 44,
+  "businessKnowledgeNullHashCount": 44,
+  "devServicesKeptRunning": true,
+  "offlineProject": "rag-offline-20261201-184642-77354",
+  "offlineVolumesRetained": true,
+  "semanticQualityVerified": false,
+  "finalQdrantAliases": [],
+  "temporaryDatabaseAbsent": true,
+  "p4FaultSourcesRemaining": 0
+}

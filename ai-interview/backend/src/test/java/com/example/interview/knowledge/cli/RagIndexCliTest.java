@@ -76,6 +76,30 @@ class RagIndexCliTest {
     }
 
     @Test
+    void cleanupDefaultsToDryRunAndRequiresExplicitApply() {
+        var dry=RagIndexCli.Options.parse("cleanup","--collection","isolated","--dry-run");
+        assertThat(dry.command()).isEqualTo("cleanup"); assertThat(dry.value("apply")).isNull();
+        var apply=RagIndexCli.Options.parse("cleanup","--collection","isolated","--apply");
+        assertThat(apply.value("apply")).isEqualTo("true");
+        assertThatThrownBy(() -> RagIndexCli.Options.parse("cleanup","--collection","isolated","--apply","--dry-run"))
+            .isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> RagIndexCli.Options.parse("verify","--collection","isolated","--apply"))
+            .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void activationRequiresAnExplicitMaintenanceWindowAndExpectedTarget() {
+        assertThatThrownBy(() -> RagIndexCli.Options.parse("activate", "--job-id", "1", "--expected-old", "old"))
+                .hasMessageContaining("maintenance-confirmed");
+        assertThatThrownBy(() -> RagIndexCli.Options.parse("activate", "--job-id", "1", "--expected-old", "old", "--first-activation", "--maintenance-confirmed"))
+                .hasMessageContaining("互斥");
+        var first = RagIndexCli.Options.parse("activate", "--job-id", "1", "--first-activation", "--maintenance-confirmed");
+        assertThat(first.longValue("job-id")).isEqualTo(1L);
+        assertThatThrownBy(() -> RagIndexCli.Options.parse("verify", "--collection", "x", "--maintenance-confirmed"))
+                .hasMessageContaining("激活选项");
+    }
+
+    @Test
     void optionsRejectWrongUsage() {
         assertThatThrownBy(() -> RagIndexCli.Options.parse())
                 .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("缺少命令");

@@ -1,5 +1,11 @@
 import { request } from '@/api/http'
-import type { AiConfigPayload, AiConfigTestVO, AiConfigVO } from '@/types/aiConfig'
+import type {
+  AiConfigPayload,
+  AiConfigTestVO,
+  AiConfigVO,
+  EmbeddingConfigPayload,
+  EmbeddingConfigVO,
+} from '@/types/aiConfig'
 
 /** 查询我的 AI 服务配置（未配置返回 null）。 */
 export function getAiConfig(): Promise<AiConfigVO | null> {
@@ -33,4 +39,20 @@ export function testAiConfig(payload: AiConfigPayload): Promise<AiConfigTestVO> 
     method: 'POST',
     data: payload,
   })
+}
+
+export function getEmbeddingConfig(): Promise<EmbeddingConfigVO> {
+  return request({ url: '/api/admin/ai-config/embedding', method: 'GET' })
+}
+
+export function saveEmbeddingConfig(payload: EmbeddingConfigPayload): Promise<EmbeddingConfigVO> {
+  return request({ url: '/api/admin/ai-config/embedding', method: 'PUT', data: payload })
+}
+
+export function testEmbeddingConfig(payload: EmbeddingConfigPayload): Promise<AiConfigTestVO> {
+  return request({ url: '/api/admin/ai-config/embedding/test', method: 'POST', data: payload })
+}
+
+export function deleteEmbeddingConfig(): Promise<{ deleted: boolean }> {
+  return request({ url: '/api/admin/ai-config/embedding', method: 'DELETE' })
 }

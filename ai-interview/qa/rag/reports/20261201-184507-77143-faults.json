@@ -1,0 +1,1297 @@
+{
+  "runId": "20261201-184507-77143",
+  "recordedAt": "2026-12-01T18:46:11.859793",
+  "kind": "FAULTS",
+  "passed": true,
+  "status": "PASS",
+  "embedding": "LOCAL_STUB_PROTOCOL_ONLY",
+  "semanticQualityVerified": false,
+  "processExitCode": 0,
+  "missing": [],
+  "cases": [
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "sendsBearerKeyModelDimensionsAndNoUnverifiedExtensions",
+      "elapsedMs": 231.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "emptyBatchMakesNoRequestAndBlankInputIsRejected",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "unreachableEndpointIsConnectError",
+      "elapsedMs": 10.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "rejectsMalformedBodies",
+      "elapsedMs": 20.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "wrongDimensionAndInvalidVectorsAreRejected",
+      "elapsedMs": 12.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "respectsConfiguredBatchSizeLimit",
+      "elapsedMs": 12.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "classifiesHttpErrorsWithoutRetry",
+      "elapsedMs": 27.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "wrongBearerKeyIsAuthError",
+      "elapsedMs": 6.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "errorMessagesNeverContainApiKey",
+      "elapsedMs": 6.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "batchesRequestsAndRestoresIndexOrder",
+      "elapsedMs": 9.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "duplicateIndexIsRejectedEvenWhenCountMatches",
+      "elapsedMs": 5.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "remainingBudgetClampsTimeoutAndExpiredBudgetSendsNothing",
+      "elapsedMs": 2009.9999999999998,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "documentsUseLongerBackgroundTimeoutThanQuery",
+      "elapsedMs": 1426.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "providerIdFallsBackWhenUrlIsUnparseable",
+      "elapsedMs": 3.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "queryTimesOutQuicklyWithoutRetry",
+      "elapsedMs": 2012.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "EmbeddingProviderTest",
+      "name": "fingerprintExcludesApiKeyAndTracksModelDimensionsAndTemplates",
+      "elapsedMs": 11.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.embedding.EmbeddingProviderTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "ensureCollectionRejectsIncompatibleDimensionsWithoutDeleting",
+      "elapsedMs": 17.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "ensureCollectionRejectsOtherDistanceAndForeignFingerprint",
+      "elapsedMs": 8.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "queryWithoutPositionReturnsEmptyAndSendsNothing",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "missingQdrantUrlIsConnectErrorWithoutRequest",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "rejectsUnsafeNamesWithoutSendingRequests",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "apiKeyHeaderIsOnlySentWhenConfigured",
+      "elapsedMs": 4.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "ensureCollectionCreatesWithCosineDimensionsAndPayloadIndexes",
+      "elapsedMs": 10.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "deleteStaleVersionsKeepsCurrentAndNewerVersions",
+      "elapsedMs": 21.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "timeoutsAndUnreachableServerAreDistinguished",
+      "elapsedMs": 2013.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "scrollAllPagesThroughLargeCollections",
+      "elapsedMs": 42.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "querySendsMandatoryFiltersAndNeverRequestsVectors",
+      "elapsedMs": 13.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "deleteSourceRemovesEveryVersionOfTheSourceOnly",
+      "elapsedMs": 13.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "ensureCollectionOnCompatibleExistingOnlyAddsMissingIndexes",
+      "elapsedMs": 18.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "expiredDeadlineFailsFastWithoutRequest",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "upsertBatchesWithWaitAndRequiresCompleted",
+      "elapsedMs": 25.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "nonOkEnvelopeIsBadResponse",
+      "elapsedMs": 6.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "describeMissingCollectionIsNotFound",
+      "elapsedMs": 4.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "httpErrorsAreClassified",
+      "elapsedMs": 10.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "QdrantVectorStoreTest",
+      "name": "aliasResolutionAndAtomicSwitch",
+      "elapsedMs": 5.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.vector.QdrantVectorStoreTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "fulltextFailureIsObservableEmptyResult",
+      "elapsedMs": 5.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "exhaustedBudgetDoesNotStartMoreSql",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[1]",
+      "elapsedMs": 9.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[2]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[3]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[4]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[5]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[6]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[7]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[8]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[9]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyVectorFailureFallsBackWithoutRetry(VectorStoreError)[10]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "fulltextTermsPrioritizeQuestionOverLongOffTopicAnswer",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "invalidOrEmptyRequestsDoNoIo",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "fulltextModeAndCompatibilityMethodsNeverCallVectorServices",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[1]",
+      "elapsedMs": 3.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[2]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[3]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[4]",
+      "elapsedMs": 0.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[5]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[6]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[7]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[8]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[9]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[10]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[11]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "everyEmbeddingFailureFallsBackWithoutRetry(EmbeddingError)[12]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "missingConfigOrUncalibratedThresholdFallsBackWithoutRemoteCalls",
+      "elapsedMs": 0.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "KnowledgeRetrievalFallbackTest",
+      "name": "strictThenLooseUsesAtMostTwoQueriesAndReturnsEmptyNormally",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeRetrievalFallbackTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "incompatibleManifestFallsBackBeforeEmbedding(String)[1]",
+      "elapsedMs": 4.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "incompatibleManifestFallsBackBeforeEmbedding(String)[2]",
+      "elapsedMs": 3.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "incompatibleManifestFallsBackBeforeEmbedding(String)[3]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "incompatibleManifestFallsBackBeforeEmbedding(String)[4]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "incompatibleManifestFallsBackBeforeEmbedding(String)[5]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "incompatibleManifestFallsBackBeforeEmbedding(String)[6]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "thresholdAndNonFiniteScoresAreRejectedEvenIfStoreIgnoresThreshold",
+      "elapsedMs": 5.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "vectorRankingSurvivesUnorderedMysqlRowsAndPassesIsolationParameters",
+      "elapsedMs": 3.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "skillsOnlyBreakScoreTiesAndNeverExcludeOtherSources",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "invalidSourcesNeverEnterVectorContext(String)[1]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "invalidSourcesNeverEnterVectorContext(String)[2]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "invalidSourcesNeverEnterVectorContext(String)[3]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "invalidSourcesNeverEnterVectorContext(String)[4]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "invalidSourcesNeverEnterVectorContext(String)[5]",
+      "elapsedMs": 3.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "invalidSourcesNeverEnterVectorContext(String)[6]",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "invalidSourcesNeverEnterVectorContext(String)[7]",
+      "elapsedMs": 3.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "invalidSourcesNeverEnterVectorContext(String)[8]",
+      "elapsedMs": 2.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "VectorKnowledgeSearchTest",
+      "name": "multipleSegmentsDoNotConsumeDistinctSourceSlots",
+      "elapsedMs": 4.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.VectorKnowledgeSearchTest.xml"
+    },
+    {
+      "suite": "RetrievalCancellationTest",
+      "name": "hangingRequestIsCancelledAndFulltextStillCompletes(String)[1]",
+      "elapsedMs": 829.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.RetrievalCancellationTest.xml"
+    },
+    {
+      "suite": "RetrievalCancellationTest",
+      "name": "hangingRequestIsCancelledAndFulltextStillCompletes(String)[2]",
+      "elapsedMs": 785.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.RetrievalCancellationTest.xml"
+    },
+    {
+      "suite": "RagSqlDeadlineIT",
+      "name": "saturatedPoolIsBoundedAndRecovers",
+      "elapsedMs": 527.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.RagSqlDeadlineIT.xml"
+    },
+    {
+      "suite": "RagSqlDeadlineIT",
+      "name": "mysqlExecutionLimitReallyTerminatesSqlAndReturnsConnection",
+      "elapsedMs": 62.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.RagSqlDeadlineIT.xml"
+    },
+    {
+      "suite": "RagSqlDeadlineIT",
+      "name": "driverReadDeadlineClosesTimedOutConnection",
+      "elapsedMs": 831.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.RagSqlDeadlineIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexRetryTest",
+      "name": "retryAfterSecondsAndDatesAreClampedWithoutSleeping",
+      "elapsedMs": 4.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeIndexRetryTest.xml"
+    },
+    {
+      "suite": "KnowledgeIndexRetryTest",
+      "name": "permanentErrorsDoNotRetry",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeIndexRetryTest.xml"
+    },
+    {
+      "suite": "KnowledgeIndexRetryTest",
+      "name": "retryDelaysAreBoundedAndFifthAttemptIsFinal",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.KnowledgeIndexRetryTest.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "rebuildCompetitionAndWorkerOffAreBusinessConflicts",
+      "elapsedMs": 256.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "changesAtAcknowledgementAreAlsoFenced",
+      "elapsedMs": 182.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "leaseExpiresAndLateOwnerCannotRenewOrAcknowledge",
+      "elapsedMs": 163.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "scanningResumesFromCommittedPageAndCoversNonSeedSources",
+      "elapsedMs": 1402.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "externalFailureDoesNotLoseOriginalAndBackoffIsDurable",
+      "elapsedMs": 81.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "staleSourceIsSkippedAndCurrentVersionQueuedInSameJob",
+      "elapsedMs": 120.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "disableAndReenableUseBoundedDeleteAndNeverDeleteWholeSource",
+      "elapsedMs": 201.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "saveAndTaskCommitTogetherAndRollbackTogether",
+      "elapsedMs": 56.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "twoWorkersOnlyOneCanHoldATask",
+      "elapsedMs": 42.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "taskInsertFailureRollsBackAuthoritativeSource",
+      "elapsedMs": 16.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "apiCountsMaintenanceConflictsAndUnknownJob",
+      "elapsedMs": 244.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "manualRetryPreservesSuccessfulSourcesAndCompetesWithRebuild",
+      "elapsedMs": 233.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "leaseLossBetweenEmbeddingBatchesStopsFurtherWrites",
+      "elapsedMs": 74.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "retryLimitAndSuccessCountsSurviveManualRetry",
+      "elapsedMs": 181.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "profileCannotBeChangedWhileReplayingFailedTask",
+      "elapsedMs": 87.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "unconfiguredSavesWithoutJobAndDisabledWorkerKeepsPending",
+      "elapsedMs": 48.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "allNewEndpointsRequireAdmin",
+      "elapsedMs": 12.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "rebuildApiReturnsAcceptedAndConflictsWhileActive",
+      "elapsedMs": 40.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "scannerPageAndCursorRollbackTogether",
+      "elapsedMs": 69.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexLifecycleIT",
+      "name": "failedTaskCanBeRetriedWithoutRequeueingSucceededOnes",
+      "elapsedMs": 111.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexLifecycleIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexQdrantIT",
+      "name": "crashAfterUpsertBeforeAckResumesWithStablePointIdsAndFencedLease",
+      "elapsedMs": 270.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexQdrantIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexQdrantIT",
+      "name": "lateDeletePreservesReenabledSourceAndCleanupIsExplicit",
+      "elapsedMs": 316.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexQdrantIT.xml"
+    },
+    {
+      "suite": "KnowledgeIndexQdrantIT",
+      "name": "halfBatchFailureIsRetriedWithoutDuplicatePoints",
+      "elapsedMs": 270.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.KnowledgeIndexQdrantIT.xml"
+    },
+    {
+      "suite": "TurnKnowledgeInjectionIT",
+      "name": "oncePerTurnUsesDisplayedStemLatestFollowupAndTranscript(String)[1]",
+      "elapsedMs": 1099.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.interview.TurnKnowledgeInjectionIT.xml"
+    },
+    {
+      "suite": "TurnKnowledgeInjectionIT",
+      "name": "oncePerTurnUsesDisplayedStemLatestFollowupAndTranscript(String)[2]",
+      "elapsedMs": 815.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.interview.TurnKnowledgeInjectionIT.xml"
+    },
+    {
+      "suite": "P4FaultRecoveryIT",
+      "name": "isolatedFaultsRecoverToActualVectorAndActivationRollsBackWithGuards",
+      "elapsedMs": 6434.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.P4FaultRecoveryIT.xml"
+    },
+    {
+      "suite": "RagActivationTest",
+      "name": "profileAndIncompleteReconciliationCannotBeBypassed",
+      "elapsedMs": 104.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.RagActivationTest.xml"
+    },
+    {
+      "suite": "RagActivationTest",
+      "name": "queueAndAdvisoryLockPreventConcurrentMigration",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.RagActivationTest.xml"
+    },
+    {
+      "suite": "RagActivationTest",
+      "name": "firstActivationIsExplicitAndPostcheckMustMatch",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.RagActivationTest.xml"
+    },
+    {
+      "suite": "RagActivationTest",
+      "name": "unsafeMaintenanceAndWrongExpectedOldAreRejectedBeforeSwitch",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.RagActivationTest.xml"
+    },
+    {
+      "suite": "RagActivationTest",
+      "name": "checkOnlyNeverChangesAliasAndReturnsDeploymentConfig",
+      "elapsedMs": 1.0,
+      "status": "PASS",
+      "expected": "JUnit assertions: bounded fallback / fencing / state recovery / permissions",
+      "evidence": "TEST-com.example.interview.knowledge.service.RagActivationTest.xml"
+    }
+  ],
+  "recoveryAndMigration": {
+    "cases": [
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "EMBEDDING_ERROR",
+        "elapsedMs": 12,
+        "fault": "401",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 11,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "EMBEDDING_ERROR",
+        "elapsedMs": 9,
+        "fault": "429",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 13,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "EMBEDDING_ERROR",
+        "elapsedMs": 12,
+        "fault": "500",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 13,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "EMBEDDING_ERROR",
+        "elapsedMs": 11,
+        "fault": "bad-json",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 18,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "EMBEDDING_ERROR",
+        "elapsedMs": 12,
+        "fault": "dimension",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 15,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "EMBEDDING_TIMEOUT",
+        "elapsedMs": 116,
+        "fault": "timeout",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 358,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "PROFILE_MISMATCH",
+        "elapsedMs": 8,
+        "fault": "missing-alias",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 18,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "PROFILE_MISMATCH",
+        "elapsedMs": 10,
+        "fault": "fingerprint",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 14,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "SOURCE_VALIDATION_FAILED",
+        "elapsedMs": 22,
+        "fault": "disabled",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 16,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "SOURCE_VALIDATION_FAILED",
+        "elapsedMs": 18,
+        "fault": "deleted",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 15,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "SOURCE_VALIDATION_FAILED",
+        "elapsedMs": 12,
+        "fault": "version",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 11,
+          "retrievalType": "VECTOR"
+        }
+      },
+      {
+        "expected": "bounded fallback; invalid vector source rejected",
+        "passed": true,
+        "fallbackReason": "SOURCE_VALIDATION_FAILED",
+        "elapsedMs": 12,
+        "fault": "hash",
+        "actual": "FULLTEXT",
+        "recovery": {
+          "elapsedMs": 10,
+          "retrievalType": "VECTOR"
+        }
+      }
+    ],
+    "migration": [
+      {
+        "kind": "ACTIVATE",
+        "jobId": 390,
+        "alias": "rag_p4_fault_da01edca6231_alias",
+        "backendEnvironmentUpdated": false,
+        "passed": false,
+        "errorCode": "MAINTENANCE_CONFIG_REQUIRED"
+      },
+      {
+        "kind": "ACTIVATE",
+        "jobId": 390,
+        "alias": "rag_p4_fault_da01edca6231_alias",
+        "backendEnvironmentUpdated": false,
+        "database": "ai_interview_test",
+        "target": "rag_p4_fault_da01edca6231_new",
+        "previousTarget": "rag_p4_fault_da01edca6231",
+        "passed": false,
+        "errorCode": "EXPECTED_OLD_MISMATCH"
+      },
+      {
+        "kind": "ACTIVATE",
+        "jobId": 390,
+        "alias": "rag_p4_fault_da01edca6231_alias",
+        "backendEnvironmentUpdated": false,
+        "database": "ai_interview_test",
+        "target": "rag_p4_fault_da01edca6231_new",
+        "previousTarget": "rag_p4_fault_da01edca6231",
+        "verification": {
+          "generatedAt": "2026-12-01T18:45:55",
+          "kind": "VERIFY",
+          "database": "ai_interview_test",
+          "collection": "rag_p4_fault_da01edca6231_new",
+          "jobId": null,
+          "jobStatus": null,
+          "resumed": false,
+          "aliasTarget": null,
+          "embeddingProvider": "127.0.0.1",
+          "model": "p4-protocol-stub",
+          "dimensions": 8,
+          "embeddingFingerprint": "581f8856bf1c07e78da944adb2b3db0859270bceaa474ccafbe67c87568213e7",
+          "indexVersion": "p4-da01edca6231",
+          "scanUpperId": 0,
+          "scanCompleted": false,
+          "sourceTotal": 99,
+          "successSources": 99,
+          "failedSources": 0,
+          "skippedSources": 0,
+          "consistentSources": 99,
+          "expectedSegments": 99,
+          "actualSegments": 99,
+          "failed": [],
+          "skipped": [],
+          "missingSources": 0,
+          "missing": [],
+          "staleSources": 0,
+          "stale": [],
+          "extraSources": 0,
+          "extra": [],
+          "needsCatchUp": false,
+          "newSourcesSinceScan": 0,
+          "durationMs": 12,
+          "passed": true,
+          "errorCode": null,
+          "errorSummary": null
+        },
+        "aliasTargetAfter": "rag_p4_fault_da01edca6231_new",
+        "embeddingProfile": {
+          "batchSize": 10,
+          "chunkingVersion": "chunk-v1",
+          "dimensions": 8,
+          "documentTemplateVersion": "doc-v1",
+          "fingerprint": "581f8856bf1c07e78da944adb2b3db0859270bceaa474ccafbe67c87568213e7",
+          "model": "p4-protocol-stub",
+          "normalizationVersion": "norm-v1",
+          "providerId": "127.0.0.1",
+          "queryTemplateVersion": "query-v2"
+        },
+        "requiredDeploymentConfig": {
+          "RAG_EMBEDDING_DIMENSIONS": 8,
+          "RAG_ADMIN_WRITE_ENABLED": false,
+          "RAG_READ_ALIAS": "rag_p4_fault_da01edca6231_alias",
+          "RAG_INDEX_VERSION": "p4-da01edca6231",
+          "RAG_WRITE_COLLECTION": "rag_p4_fault_da01edca6231_new",
+          "RAG_INDEX_WORKER_ENABLED": false,
+          "RAG_EMBEDDING_MODEL": "p4-protocol-stub",
+          "RAG_MODE": "fulltext"
+        },
+        "passed": true
+      },
+      {
+        "kind": "ACTIVATE",
+        "jobId": 391,
+        "alias": "rag_p4_fault_da01edca6231_alias",
+        "backendEnvironmentUpdated": false,
+        "database": "ai_interview_test",
+        "target": "rag_p4_fault_da01edca6231",
+        "previousTarget": "rag_p4_fault_da01edca6231_new",
+        "verification": {
+          "generatedAt": "2026-12-01T18:45:56",
+          "kind": "VERIFY",
+          "database": "ai_interview_test",
+          "collection": "rag_p4_fault_da01edca6231",
+          "jobId": null,
+          "jobStatus": null,
+          "resumed": false,
+          "aliasTarget": null,
+          "embeddingProvider": "127.0.0.1",
+          "model": "p4-protocol-stub",
+          "dimensions": 8,
+          "embeddingFingerprint": "581f8856bf1c07e78da944adb2b3db0859270bceaa474ccafbe67c87568213e7",
+          "indexVersion": "p4-da01edca6231",
+          "scanUpperId": 0,
+          "scanCompleted": false,
+          "sourceTotal": 99,
+          "successSources": 99,
+          "failedSources": 0,
+          "skippedSources": 0,
+          "consistentSources": 99,
+          "expectedSegments": 99,
+          "actualSegments": 99,
+          "failed": [],
+          "skipped": [],
+          "missingSources": 0,
+          "missing": [],
+          "staleSources": 0,
+          "stale": [],
+          "extraSources": 0,
+          "extra": [],
+          "needsCatchUp": false,
+          "newSourcesSinceScan": 0,
+          "durationMs": 12,
+          "passed": true,
+          "errorCode": null,
+          "errorSummary": null
+        },
+        "aliasTargetAfter": "rag_p4_fault_da01edca6231",
+        "embeddingProfile": {
+          "batchSize": 10,
+          "chunkingVersion": "chunk-v1",
+          "dimensions": 8,
+          "documentTemplateVersion": "doc-v1",
+          "fingerprint": "581f8856bf1c07e78da944adb2b3db0859270bceaa474ccafbe67c87568213e7",
+          "model": "p4-protocol-stub",
+          "normalizationVersion": "norm-v1",
+          "providerId": "127.0.0.1",
+          "queryTemplateVersion": "query-v2"
+        },
+        "requiredDeploymentConfig": {
+          "RAG_EMBEDDING_DIMENSIONS": 8,
+          "RAG_ADMIN_WRITE_ENABLED": false,
+          "RAG_READ_ALIAS": "rag_p4_fault_da01edca6231_alias",
+          "RAG_INDEX_VERSION": "p4-da01edca6231",
+          "RAG_WRITE_COLLECTION": "rag_p4_fault_da01edca6231",
+          "RAG_INDEX_WORKER_ENABLED": false,
+          "RAG_EMBEDDING_MODEL": "p4-protocol-stub",
+          "RAG_MODE": "fulltext"
+        },
+        "passed": true
+      }
+    ],
+    "embedding": "LOCAL_STUB_PROTOCOL_ONLY",
+    "artifactsCleaned": true,
+    "semanticQualityVerified": false
+  },
+  "limitations": [
+    "Worker crash points use persisted unacknowledged tasks and controlled lease expiry, not a forced JVM kill.",
+    "The injected faults use synthetic traffic; production-provider latency and recovery remain unverified."
+  ]
+}

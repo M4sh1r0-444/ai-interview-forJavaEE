@@ -289,6 +289,25 @@ describe('成长 API', () => {
 })
 
 describe('AI 服务配置 API', () => {
+  it('查存测试与清除管理员 Embedding 配置', async () => {
+    await api.getEmbeddingConfig()
+    expect(lastRequestConfig()).toEqual({ url: '/api/admin/ai-config/embedding', method: 'GET' })
+    const payload = { apiUrl: 'https://a.com/v1/embeddings', model: 'embedding', dimensions: 1024 }
+    await api.saveEmbeddingConfig(payload)
+    expect(lastRequestConfig()).toEqual({
+      url: '/api/admin/ai-config/embedding',
+      method: 'PUT',
+      data: payload,
+    })
+    await api.testEmbeddingConfig(payload)
+    expect(lastRequestConfig()).toEqual({
+      url: '/api/admin/ai-config/embedding/test',
+      method: 'POST',
+      data: payload,
+    })
+    await api.deleteEmbeddingConfig()
+    expect(lastRequestConfig()).toEqual({ url: '/api/admin/ai-config/embedding', method: 'DELETE' })
+  })
   it('查/存/删/连通性测试四个接口', async () => {
     await api.getAiConfig()
     expect(lastRequestConfig()).toEqual({ url: '/api/users/me/ai-config', method: 'GET' })

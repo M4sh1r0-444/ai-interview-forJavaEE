@@ -67,10 +67,11 @@ class VectorKnowledgeSearchTest extends RetrievalTestSupport {
         hits(hit(source,0,0.9),hit(second,0,0.9));
         assertThat(service.retrieve(request).hits()).extracting(KnowledgeRetrievalHit::chunkId).containsExactly(2L,1L);
     }
-    @ParameterizedTest @ValueSource(strings={"missingAlias","dimensions","missingBuild","fingerprint","snapshot"})
+    @ParameterizedTest @ValueSource(strings={"missingAlias","writeTarget","dimensions","missingBuild","fingerprint","snapshot"})
     void incompatibleManifestFallsBackBeforeEmbedding(String kind) {
         switch(kind) {
             case "missingAlias" -> when(vectors.resolveAlias(anyString(),any())).thenReturn(null);
+            case "writeTarget" -> props.getQdrant().setWriteCollection("different-write-target");
             case "dimensions" -> when(vectors.describeCollection(anyString(),any())).thenReturn(new IndexManifest("x",4,"Cosine",1));
             case "missingBuild" -> when(jobs.selectReadManifest(anyString(),anyInt())).thenReturn(null);
             default -> {

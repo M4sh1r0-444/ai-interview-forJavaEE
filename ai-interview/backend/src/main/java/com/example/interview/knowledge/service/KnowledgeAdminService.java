@@ -3,6 +3,11 @@ package com.example.interview.knowledge.service;
 import com.example.interview.common.exception.BizException;
 import com.example.interview.common.result.ResultCode;
 import com.example.interview.knowledge.dto.KnowledgeUpsertRequest;
+import com.example.interview.knowledge.dto.KnowledgeCreateVO;
+import org.springframework.beans.BeanUtils;
+import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import com.example.interview.knowledge.entity.KnowledgeChunk;
 import com.example.interview.knowledge.mapper.KnowledgeChunkMapper;
 import com.example.interview.position.mapper.PositionMapper;
@@ -24,10 +29,12 @@ public class KnowledgeAdminService {
     private final PositionMapper positionMapper;
     private final KeywordExtractor keywordExtractor;
     private final KnowledgeSegmenter segmenter;
+    private final KnowledgeIndexJobService indexJobs;
 
     /** 新增知识片段（sourceType=MANUAL），刷新词典使其立即可被检索。 */
     @Transactional
-    public KnowledgeChunk create(KnowledgeUpsertRequest req) {
+    public KnowledgeCreateVO create(KnowledgeUpsertRequest req) {
+        indexJobs.requireWrites();
         if (positionMapper.selectById(req.getPositionId()) == null) {
             throw new BizException(ResultCode.PARAM_OUT_OF_RANGE, "岗位不存在：" + req.getPositionId());
         }
@@ -43,9 +50,47 @@ public class KnowledgeAdminService {
         chunk.setContentVersion(1L);
         chunk.setContentHash(segmenter.sourceHash(chunk));
         chunkMapper.insert(chunk);
-        keywordExtractor.refresh();
+        var authentication = SecurityContextHolder.getContext().getAuthentication();
+        Long jobId = indexJobs.enqueue(chunk, authentication == null ? null : authentication.getName());
+        refreshAfterCommit();
         log.info("新增知识片段 id={} position={} title={}", chunk.getId(), req.getPositionId(), req.getTitle());
-        return chunk;
+        var response = new KnowledgeCreateVO();
+        BeanUtils.copyProperties(chunkMapper.selectSnapshot(chunk.getId()), response);
+        response.setIndexJobId(jobId);
+        response.setIndexStatus(jobId == null ? "NOT_CONFIGURED" : "PENDING");
+        return response;
+    }
+
+    /** Internal source synchronization; no new public CRUD API. Source and task commit atomically. */
+    @Transactional
+    public Long synchronize(long id, KnowledgeUpsertRequest req, String status) {
+        indexJobs.requireWrites();
+        if (!java.util.List.of("ENABLED","DISABLED").contains(status))
+            throw new BizException(ResultCode.PARAM_OUT_OF_RANGE, "知识状态不合法");
+        KnowledgeChunk source = chunkMapper.lockSnapshot(id);
+        if (source == null) throw new BizException(ResultCode.NOT_FOUND_OR_FORBIDDEN);
+        if (req != null) {
+            if (positionMapper.selectById(req.getPositionId()) == null)
+                throw new BizException(ResultCode.PARAM_OUT_OF_RANGE, "岗位不存在");
+            source.setPositionId(req.getPositionId()); source.setTitle(req.getTitle()); source.setContent(req.getContent());
+            source.setKeywords(req.getKeywords()); source.setSkillTags(req.getSkillTags());
+        }
+        source.setStatus(status); source.setContentVersion(source.getContentVersion()+1);
+        source.setContentHash(segmenter.sourceHash(source));
+        chunkMapper.updateById(source);
+        Long job = indexJobs.enqueue(source, null);
+        refreshAfterCommit();
+        return job;
+    }
+
+    private void refreshAfterCommit() {
+        TransactionSynchronizationManager.registerSynchronization(
+            new TransactionSynchronization() {
+                @Override public void afterCommit() {
+                    try { keywordExtractor.refresh(); }
+                    catch (RuntimeException e) { log.warn("知识已保存，词典刷新失败 kind={}",e.getClass().getSimpleName()); }
+                }
+            });
     }
 
     /** 重建全文索引（OPTIMIZE TABLE）。 */

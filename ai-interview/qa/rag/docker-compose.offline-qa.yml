@@ -1,0 +1,26 @@
+# Test override. Main+offline configuration; an independent project owns every volume.
+services:
+  backend:
+    image: eclipse-temurin:17-jre
+    entrypoint: ["java", "-Xmx512m", "-jar", "/app/app.jar"]
+    volumes:
+      - ${RAG_QA_JAR:?set absolute jar path}:/app/app.jar:ro
+    environment:
+      RAG_EMBEDDING_API_URL: http://rag-counter:9090/embeddings
+      RAG_EMBEDDING_API_KEY: offline-sentinel
+      QDRANT_URL: http://rag-counter:9090
+      APP_SECURITY_LOGIN_RATE_LIMIT_PER_MINUTE: 1000
+      LOGGING_LEVEL_COM_EXAMPLE_INTERVIEW: INFO
+    depends_on:
+      rag-counter: { condition: service_started }
+  frontend:
+    image: node:20-alpine
+    entrypoint: ["sh", "-c", "cp -a /source/. /usr/share/nginx/html/"]
+    volumes:
+      - ${RAG_QA_DIST:?set absolute dist path}:/source:ro
+  rag-counter:
+    image: node:20-alpine
+    entrypoint: ["node", "/counter.cjs"]
+    volumes:
+      - ${RAG_QA_COUNTER:?set absolute counter path}:/counter.cjs:ro
+    networks: [svc]

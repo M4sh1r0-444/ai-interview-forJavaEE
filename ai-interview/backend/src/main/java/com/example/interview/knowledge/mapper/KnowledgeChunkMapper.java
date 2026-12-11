@@ -51,6 +51,9 @@ public interface KnowledgeChunkMapper extends BaseMapper<KnowledgeChunk> {
     // ==================== 向量索引（V10，向量 RAG 改造 阶段一）====================
     // 以下仅服务后台批量索引；上面的 searchByFulltext 及其调用路径保持不变。
 
+    @Select("SELECT * FROM knowledge_chunk WHERE id = #{id} FOR UPDATE")
+    KnowledgeChunk lockSnapshot(@Param("id") long id);
+
     /** 全量构建的扫描上界：当前 ENABLED 原文的最大 id（无数据为 0）。 */
     @Select("SELECT COALESCE(MAX(id), 0) FROM knowledge_chunk WHERE status = 'ENABLED'")
     long selectMaxEnabledId();

@@ -21,6 +21,7 @@ export interface PageResult<T> {
 /** 后端业务错误码（HTTP 200 + code != 0，或协议级 4xx/5xx）。 */
 export const BUSINESS_CODE = {
   OK: 0,
+  KNOWLEDGE_INDEX_BUSY: 10012,
   USERNAME_EXISTS: 10001,
   BAD_CREDENTIALS: 10002,
   ACCOUNT_DISABLED: 10003,

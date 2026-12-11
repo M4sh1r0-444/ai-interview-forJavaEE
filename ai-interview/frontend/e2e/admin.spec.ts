@@ -384,7 +384,9 @@ test.describe('F5 管理端', () => {
     await page.getByTestId('knowledge-form-skills').click()
     await page.getByRole('option').first().click()
     await page.getByTestId('knowledge-submit').click()
-    await expect(page.getByText('知识片段已新增，已进入检索词典；下一场面试即可命中')).toBeVisible()
+    await expect(
+      page.getByText('知识片段已保存，可通过全文检索召回；向量状态见下方任务'),
+    ).toBeVisible()
     await expect(page.getByTestId('knowledge-success')).toContainText(KNOWLEDGE_TITLE)
 
     await page.getByTestId('knowledge-rebuild').click()

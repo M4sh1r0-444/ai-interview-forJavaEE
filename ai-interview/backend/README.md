@@ -162,6 +162,13 @@ OpenAI 兼容端点（apiUrl/apiKey/model，apiKey AES-256-GCM 密文落库、�
 简历分析经 RoutingAiProvider **按用户路由到个人端点，即时生效**；无配置或端点不可用时回退平台默认
 （`AI_*` 全局配置），互不影响。
 
+**平台 Embedding 配置（V11）**：管理员在同一「AI 服务配置」页面维护知识库共用的完整
+`/embeddings` 地址、API Key、模型和向量维度。接口为 `/api/admin/ai-config/embedding`
+（GET/PUT/DELETE）及 `POST /test`，密钥使用同一 SecretCipher 加密、仅回掩码。
+页面保存的配置优先于 `RAG_EMBEDDING_*`，清除后恢复环境配置；应用、后台 worker 与独立索引 CLI
+均读取同一数据库配置。保存即时生效，每次检索/索引任务固定配置快照。更换模型或维度后应按迁移手册
+重建并切换匹配索引，现有 fingerprint 门禁会让不匹配的在线检索回退全文。
+
 ## 6. 工程结构与模块职责
 
 ```text
@@ -181,7 +188,7 @@ src/main/java/com/example/interview/
 ├── growth/       # 掌握度更新（0.7/0.3 折算 + 幂等）、历史、成长曲线、短板识别 + 推荐引擎
 ├── admin/        # 管理端：题库/知识库/岗位与权重/学习资源/用户/统计看板（ROLE_ADMIN + 审计日志）
 └── common/       # 统一响应 {code,message,data,traceId}、异常与错误码、JWT 工具、切面、配置
-src/main/resources/db/migration/   # Flyway V1 建表 + V2~V6 种子 + V7 报告证据/时长 + V8 简历两表 + V9 用户 AI 配置 + V10 知识向量索引
+src/main/resources/db/migration/   # Flyway V1~V10 原迁移 + V11 平台 Embedding 配置
 api.http                           # IDEA HTTP Client 用例 108 组（与开发计划附录 C / 简历协议同步）
 ```
 
@@ -237,7 +244,7 @@ bash ai-interview/qa/rag_index.sh alias-inspect --alias knowledge_active
 
 阶段二运行约定：显式设置 `RAG_MODE=vector`、平台 Embedding 配置、已绑定的读 alias 和 `RAG_MIN_SCORE` 才尝试向量链路；缺配置、未设阈值、不兼容 profile 或故障时回退全文。阈值 0.5 仅用于测试，真实阈值仍需阶段四标定。查询模板已升级为 **query-v2**，必须构建新的 collection/fingerprint，旧 query-v1 索引不能直接复用。知识上下文默认总 3000、每来源 900 code point；完整 Prompt 不再写日志。
 
-SQL 查询使用 MySQL 毫秒执行上限与 JDBC 网络限时，Hikari 获取连接上限为 500ms（validation 250ms）；`RagSqlDeadline` 同步预留取连接和 TLS 关闭预算，部署覆盖连接等待配置后须一并复测。`search` 和 `searchForAnswer` 保持全文兼容入口。worker 与新管理端索引接口属于阶段三，当前未启用。
+SQL 查询使用 MySQL 毫秒执行上限与 JDBC 网络限时，Hikari 获取连接上限为 500ms（validation 250ms）；`RagSqlDeadline` 同步预留取连接和 TLS 关闭预算，部署覆盖连接等待配置后须一并复测。`search` 和 `searchForAnswer` 保持全文兼容入口。阶段三已实现后台索引与管理接口，部署仍默认 worker=false，启用说明见下文。
 
 ```bash
 # 后端目录，JDK 17；需要本地 MySQL / Redis
@@ -273,3 +280,43 @@ RAG_QDRANT_IT=true RAG_P2_WRITE_REPORT=true mvn -B -o -Dtest=RagSqlDeadlineIT,P2
 - 答辩演示脚本（15 步 + 简历环节第 16 步）：`ai-interview/答辩演示脚本.md`
 
 阶段二最新验收（2026-12-01）：JDK 17 `mvn -B -o verify` **BUILD SUCCESS：440 项测试，426 项通过、14 项按显式 Qdrant 开关跳过，0 失败/0 错误**；JaCoCo 报告总体行覆盖 **90.49%**，原有 ≥60% 门禁通过，后端 jar 打包成功。 真实 Embedding 未验证；正式模式仍为 fulltext。
+
+### 向量 RAG 阶段三：持久化任务与管理端
+
+默认仍为 `RAG_MODE=fulltext`、`RAG_INDEX_WORKER_ENABLED=false`。显式开启 worker 前配置平台 Embedding 与 `QDRANT_URL`、`RAG_WRITE_COLLECTION`（物理 collection）；在线写目标应与已激活读别名指向一致。首次未激活时先在隔离环境验证，迁移/切换流程见阶段四。
+
+创建知识与 INCREMENTAL job/task 同事务提交，响应新增 `indexStatus`、`indexJobId`。配置不完整返回 `NOT_CONFIGURED` 且不创建任务；配置完整但 worker 关闭时为 `PENDING`。原文保存成功即可参与全文检索，索引故障通过任务重试修复，勿重复提交原文。关键词词典提交后刷新，刷新失败不会把已保存结果误报成保存失败。
+
+仅 ADMIN 可用（沿用审计日志）：
+
+| 接口 | 行为 |
+|---|---|
+| `POST /api/admin/knowledge/rebuild` | 原 FULLTEXT 维护，仍返回 `{rebuilt:true}` |
+| `POST /api/admin/knowledge/vector/rebuild` | 异步 REBUILD，创建 `knowledge_<indexVersion>_j<jobId>`，不自动激活 |
+| `GET /api/admin/knowledge/index-jobs/{jobId}` | 来源计数、扫描状态、失败摘要及过期跳过来源 |
+| `POST /api/admin/knowledge/index-jobs/{jobId}/retry` | 仅 FAILED job 的 FAILED tasks 重排队，原目标/profile 固定 |
+
+缺配置返回 `40002`；worker 关闭、重复重建、非法重试或维护窗口返回 HTTP 200/code `10012`；未知 job 为 `40401`。`RAG_ADMIN_WRITE_ENABLED=false` 冻结知识创建/内部变更和新重建，查询任务与面试检索继续运行。已有失败任务的重试仍需原 profile 可重放；配置发生变化时请恢复原 profile 或新建构建，不能混写。
+
+worker 使用独立 `knowledgeIndexExecutor`（并发 1、队列 1），数据库 SKIP LOCKED 领取、递增 lease token、版本/hash 确认；每批检查所有权并续租。自动重试最多 5 次，等待 5/30/120/600 秒，Retry-After 最多 600 秒，等待保存在数据库而不占线程。鉴权、维度/profile 等永久错误立即失败。重启后从扫描游标与过期租约继续；成功来源不重复累计。内部 `KnowledgeAdminService.synchronize` 同事务递增来源版本并排 UPSERT/DELETE，未新增完整知识 CRUD API。
+
+阶段四可使用：
+
+```bash
+bash ai-interview/qa/rag_index.sh verify --collection <构建返回的物理目标> --report /tmp/rag-verify.json
+bash ai-interview/qa/rag_index.sh cleanup --collection <物理目标> --dry-run --report /tmp/rag-cleanup-dry.json
+bash ai-interview/qa/rag_index.sh cleanup --collection <物理目标> --apply --report /tmp/rag-cleanup-applied.json
+```
+
+cleanup 默认 dry-run，显式 apply 仅删除该 collection 中对账发现的具体过期 point ID；保留更高源版本，源 hash 异常先拒绝清理并要求修复。清理不会切别名，构建快照完成也不等于可切换。所有 CLI 命令先核对实际目标数据库。
+
+
+阶段三最终验收（2026-12-01）：`RAG_QDRANT_IT=true RAG_P3_WRITE_REPORT=true mvn -B -o verify` **BUILD SUCCESS：469 项，468 通过、1 项容器重启测试因未配置专用开关跳过、0 失败/错误**，报告总体行覆盖 **90.53%**，≥60% 门禁通过。默认不开启 Qdrant 时 452 通过/17 跳过。后台 46 来源构建期间 Mock 文字面试实测 13.8ms 受理、50.1ms 完成；仅证明隔离协议与线程池工作正常，不代表真实模型负载。真实服务/剩余环境项见[阶段三交接](../../开发计划/向量RAG改造/阶段三_索引任务与管理端.md)。
+
+## 第四阶段评测与迁移
+
+新增独立 `RagEvaluateCli`（`qa/rag_evaluate.sh`），不启动 Web、Redis 或业务调度，复用 `KnowledgeSearchService`/全文 retriever。输出 Recall@5、Hit@5、MRR、负样本错误率、raw/validated/final 三层向量来源和阶段耗时；数据 hash/唯一来源不符先失败。真实 Key 或阈值缺失时输出 NOT_VERIFIED；本地 Stub 须显式 protocol-only，不能通过语义门禁。正式留出要求精确冻结配置和一次曝光标记。
+
+`qa/rag_index.sh` 新增 `activation-check`/`activate`。需要成功且扫描完成的全量 job、相同 profile、数据库无在途任务、fulltext/冻结/worker 关闭配置与维护确认，以及 expected-old（首次用 first-activation）。MySQL 命名锁串行化迁移，实时对账通过后才原子切 alias；不自动更新 backend 环境。回滚使用当前 MySQL 补齐旧目标和同一套门禁。
+
+在线向量检索拒绝 alias 与 write-collection 不一致；verify 同时对账 payload 岗位/状态/段号/正文。详见 [QA 与实际限制](../qa/rag/README.md) 和 [迁移与回滚手册](../qa/rag/迁移与回滚手册.md)。默认 fulltext、worker=false；真实语义验收待平台 Embedding 配置。

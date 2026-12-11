@@ -70,7 +70,8 @@ class MasteryIdempotencyIT {
                                 "realName", "幂等用例", "major", "软件工程"))))
                 .andExpect(status().isOk()).andReturn();
         Map<?, ?> data = JsonUtils.parse(r.getResponse().getContentAsString(), Map.class);
-        Map<?, ?> user = (Map<?, ?>) ((Map<?, ?>) data).get("data");
+        assertThat(((Number)data.get("code")).intValue()).as("registration response: %s", data).isZero();
+        Map<?, ?> user = (Map<?, ?>) data.get("data");
         return ((Number) user.get("id")).longValue();
     }
 
@@ -83,7 +84,7 @@ class MasteryIdempotencyIT {
 
     @Test
     void concurrentApplyForSessionWritesExactlyOneRecordPerSkill() throws Exception {
-        long userId = registerUser(String.valueOf(System.nanoTime() % 100000));
+        long userId = registerUser(java.util.UUID.randomUUID().toString().replace("-", "").substring(0,20));
         long sessionId = 900_000_000L + System.nanoTime() % 10_000_000; // 无 FK 的负例会话号即可
         try {
             ExecutorService pool = Executors.newFixedThreadPool(2);
@@ -120,7 +121,7 @@ class MasteryIdempotencyIT {
 
     @Test
     void concurrentReportGenerationKeepsSingleReportAndMasterySet() throws Exception {
-        long userId = registerUser(String.valueOf(System.nanoTime() % 100000));
+        long userId = registerUser(java.util.UUID.randomUUID().toString().replace("-", "").substring(0,20));
         // 直接造一个 FINISHED 会话 + 一轮问答（questionId=1 种子题带技能标签），避免走异步时序
         InterviewSession s = new InterviewSession();
         s.setUserId(userId);

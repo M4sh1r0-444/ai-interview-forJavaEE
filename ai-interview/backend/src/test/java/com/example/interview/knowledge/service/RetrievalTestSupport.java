@@ -30,6 +30,7 @@ abstract class RetrievalTestSupport {
     void setupRetrieval() {
         props.setMode("vector");
         props.setMinScore(0.5);
+        props.getQdrant().setWriteCollection("p2_test");
         props.getEmbedding().setApiUrl("http://127.0.0.1/embeddings");
         props.getEmbedding().setApiKey("stub-key");
         props.getQdrant().setUrl("http://127.0.0.1:6333");

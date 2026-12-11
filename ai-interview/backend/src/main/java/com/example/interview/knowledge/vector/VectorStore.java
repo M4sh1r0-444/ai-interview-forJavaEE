@@ -40,6 +40,16 @@ public interface VectorStore {
     /** 删除某来源的全部 point（仅用于来源下线 / 删除的 DELETE 任务）。 */
     void deleteSource(String collection, long chunkId, Deadline deadline);
 
+    /** Version-bounded deletion: never removes a newer re-enabled source. */
+    default void deleteSourceThroughVersion(String collection, long chunkId, long version, String hash, Deadline deadline) {
+        throw new UnsupportedOperationException("Version-bounded deletion unsupported");
+    }
+
+    /** Deletes explicitly reconciled UUIDs only; never a whole source filter. */
+    default void deletePointIds(String collection, List<java.util.UUID> ids, Deadline deadline) {
+        throw new UnsupportedOperationException("Point deletion unsupported");
+    }
+
     /** 精确 point 数。 */
     long count(String collection, Deadline deadline);
 

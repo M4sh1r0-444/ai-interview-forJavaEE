@@ -21,3 +21,15 @@ export interface AiConfigTestVO {
   message: string
   latencyMs?: number | null
 }
+
+/** Shared knowledge-index Embedding settings, maintained by administrators. */
+export interface EmbeddingConfigVO extends Omit<AiConfigVO, 'apiUrl'> {
+  apiUrl?: string | null
+  dimensions: number
+  source: 'DATABASE' | 'ENVIRONMENT'
+  fingerprint: string
+}
+
+export interface EmbeddingConfigPayload extends AiConfigPayload {
+  dimensions: number
+}

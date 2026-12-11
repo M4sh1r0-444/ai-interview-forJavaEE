@@ -123,6 +123,34 @@ abstract class KnowledgeBatchIndexSupport {
     // ==================== 主流程 ====================
 
     @Test
+    void payloadPositionStatusAndSegmentTamperingFailReconciliation() {
+        long id = insertLegacyKnowledge("payload integrity", "原文知识，必须与向量 payload 的对应段一致。");
+        var build = service.build(new BuildCommand(collection, null));
+        assertThat(build.isPassed()).isTrue();
+        var source = chunk(id);
+        var meta = pointsOf(id).get(0);
+        java.util.Map<String,Object> good = new java.util.HashMap<>();
+        good.put("chunk_id", id); good.put("source_version", meta.sourceVersion());
+        good.put("source_hash", meta.sourceHash()); good.put("segment_no", 0);
+        good.put("segment_text", segmenter.segment(source.getContent()).get(0).text());
+        good.put("position_id", source.getPositionId()); good.put("status", "ENABLED");
+        good.put("index_version", indexVersion); good.put("embedding_fingerprint", service.profile().fingerprint());
+        good.put("title", source.getTitle()); good.put("skill_tags", java.util.List.of());
+        float[] vector = new float[DIMS]; vector[0] = 1;
+        for (String field : java.util.List.of("position_id", "status", "segment_text", "segment_no")) {
+            var tampered = new java.util.HashMap<>(good);
+            tampered.put(field, switch (field) {
+                case "position_id" -> 2L; case "status" -> "DISABLED";
+                case "segment_no" -> 99; default -> "被替换的正文";
+            });
+            vectorStore.upsertPoints(collection, java.util.List.of(new com.example.interview.knowledge.model.VectorPoint(meta.id(), vector, tampered)), Deadline.unbounded());
+            assertThat(service.verify(collection).isPassed()).as(field).isFalse();
+        }
+        vectorStore.upsertPoints(collection, java.util.List.of(new com.example.interview.knowledge.model.VectorPoint(meta.id(), vector, good)), Deadline.unbounded());
+        assertThat(service.verify(collection).isPassed()).isTrue();
+    }
+
+    @Test
     void bootstrapScansLegacySourcesResumesFailuresAndReconcilesPerSource() {
         // 以 V9 时代的列写入（content_hash 为空）：一条正常、一条会被 stub 拒绝
         long okId = insertLegacyKnowledge("批量正常来源", content(900));         // 900 字 → 2 段

@@ -1,0 +1,6768 @@
+{
+  "runId" : "2026-12-01T10:59:58.266356Z",
+  "datasetSha256" : "771af5600bfcc9d79facfad70a408385202bdb3946c88163699e380a86587922",
+  "legacyBaseline" : "pre-vector answer-only full-answer extraction; strict-2 AND then loose-4 OR; top5 source IDs (old formatter retained all five 200-char excerpts)",
+  "mode" : "fulltext-context",
+  "split" : "dev",
+  "scenario" : "stable",
+  "concurrency" : 1,
+  "warmup" : 10,
+  "semanticQualityVerified" : false,
+  "config" : {
+    "profile" : {
+      "batchSize" : 10,
+      "chunkingVersion" : "chunk-v1",
+      "dimensions" : 1024,
+      "documentTemplateVersion" : "doc-v1",
+      "fingerprint" : "0137da3f1970e5fe089cbca543f70a6d92245a63b39a890077fccbc472040f67",
+      "model" : "text-embedding-v4",
+      "normalizationVersion" : "norm-v1",
+      "providerId" : "unconfigured",
+      "queryTemplateVersion" : "query-v2"
+    },
+    "minScore" : null,
+    "candidateLimit" : 20,
+    "topK" : 5,
+    "contextMaxChars" : 3000,
+    "perSourceMaxChars" : 900,
+    "readAlias" : "knowledge_active",
+    "writeCollection" : "knowledge_v1",
+    "indexVersion" : "rag-v1",
+    "datasetSha256" : "771af5600bfcc9d79facfad70a408385202bdb3946c88163699e380a86587922"
+  },
+  "sourceCount" : 44,
+  "queryConfigSha256" : "9838718753d33ae97e5cd3b80ea66291234ae25d3fb718ebd3a908571f0a1702",
+  "database" : "ai_interview_p4_eval_20261201",
+  "protocolOnly" : false,
+  "samples" : [ {
+    "id" : "p1-source-1-keyword",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.230417,
+    "timingsMs" : {
+      "query" : 0.01325,
+      "format" : 0.081584,
+      "fulltext" : 3.114584
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-synonym",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.337292,
+    "timingsMs" : {
+      "query" : 0.022208,
+      "format" : 0.006125,
+      "fulltext" : 0.288791
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-spoken",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.274792,
+    "timingsMs" : {
+      "query" : 0.005958,
+      "format" : 0.002459,
+      "fulltext" : 0.259833
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-dontknow",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.379625,
+    "timingsMs" : {
+      "query" : 0.009208,
+      "format" : 0.002709,
+      "fulltext" : 0.361667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-long",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.363125,
+    "timingsMs" : {
+      "query" : 0.072875,
+      "format" : 0.004208,
+      "fulltext" : 1.278958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-keyword",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.929791,
+    "timingsMs" : {
+      "query" : 0.12325,
+      "format" : 0.10275,
+      "fulltext" : 3.679041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-synonym",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 7, 8, 17 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.091791,
+    "timingsMs" : {
+      "query" : 0.046916,
+      "format" : 0.199541,
+      "fulltext" : 3.802875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-spoken",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.3535,
+    "timingsMs" : {
+      "query" : 0.027667,
+      "format" : 0.007875,
+      "fulltext" : 0.292833
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-dontknow",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.566083,
+    "timingsMs" : {
+      "query" : 0.005625,
+      "format" : 0.063958,
+      "fulltext" : 4.426542
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-long",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 5.415542,
+    "timingsMs" : {
+      "query" : 0.081875,
+      "format" : 0.057583,
+      "fulltext" : 5.228042
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-keyword",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.566167,
+    "timingsMs" : {
+      "query" : 0.02425,
+      "format" : 0.054,
+      "fulltext" : 4.4615
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-synonym",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.358583,
+    "timingsMs" : {
+      "query" : 0.021667,
+      "format" : 0.007083,
+      "fulltext" : 0.3095
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-spoken",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.258375,
+    "timingsMs" : {
+      "query" : 0.005,
+      "format" : 0.002834,
+      "fulltext" : 0.244583
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-dontknow",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.524541,
+    "timingsMs" : {
+      "query" : 0.003958,
+      "format" : 0.053083,
+      "fulltext" : 4.454959
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-long",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 6.80325,
+    "timingsMs" : {
+      "query" : 0.064125,
+      "format" : 0.059959,
+      "fulltext" : 6.649208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-keyword",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.962875,
+    "timingsMs" : {
+      "query" : 0.019417,
+      "format" : 0.07175,
+      "fulltext" : 4.846333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-synonym",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 20, 7, 8, 17 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 6.073542,
+    "timingsMs" : {
+      "query" : 0.019125,
+      "format" : 0.095917,
+      "fulltext" : 5.9345
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-spoken",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.278333,
+    "timingsMs" : {
+      "query" : 0.026083,
+      "format" : 0.007,
+      "fulltext" : 0.221458
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-dontknow",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.747334,
+    "timingsMs" : {
+      "query" : 0.005208,
+      "format" : 0.062708,
+      "fulltext" : 3.666084
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-long",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.215375,
+    "timingsMs" : {
+      "query" : 0.053917,
+      "format" : 0.0765,
+      "fulltext" : 3.061791
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-keyword",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 6.548083,
+    "timingsMs" : {
+      "query" : 0.024292,
+      "format" : 0.058167,
+      "fulltext" : 6.44
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-synonym",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.245,
+    "timingsMs" : {
+      "query" : 0.018917,
+      "format" : 0.005875,
+      "fulltext" : 0.202458
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-spoken",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.18375,
+    "timingsMs" : {
+      "query" : 0.010208,
+      "format" : 0.001916,
+      "fulltext" : 0.165792
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-dontknow",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 7.6075,
+    "timingsMs" : {
+      "query" : 0.004,
+      "format" : 0.061958,
+      "fulltext" : 7.526584
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-long",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 10.424458,
+    "timingsMs" : {
+      "query" : 0.053125,
+      "format" : 0.087292,
+      "fulltext" : 10.251125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-keyword",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 10.5795,
+    "timingsMs" : {
+      "query" : 0.021625,
+      "format" : 0.136834,
+      "fulltext" : 10.390292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-synonym",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 9, 12, 43, 18 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.38925,
+    "timingsMs" : {
+      "query" : 0.024666,
+      "format" : 0.106834,
+      "fulltext" : 4.232958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-spoken",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.178375,
+    "timingsMs" : {
+      "query" : 0.022709,
+      "format" : 0.006334,
+      "fulltext" : 0.127667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-dontknow",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 9.982417,
+    "timingsMs" : {
+      "query" : 0.0045,
+      "format" : 0.158458,
+      "fulltext" : 9.798458
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-long",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 8.776416,
+    "timingsMs" : {
+      "query" : 0.130583,
+      "format" : 0.151916,
+      "fulltext" : 8.448292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-keyword",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.965375,
+    "timingsMs" : {
+      "query" : 0.019792,
+      "format" : 0.060333,
+      "fulltext" : 3.861041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-synonym",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.095958,
+    "timingsMs" : {
+      "query" : 0.018084,
+      "format" : 0.131708,
+      "fulltext" : 3.913416
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-spoken",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.173,
+    "timingsMs" : {
+      "query" : 0.023167,
+      "format" : 0.005375,
+      "fulltext" : 0.111375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-dontknow",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.742125,
+    "timingsMs" : {
+      "query" : 0.004833,
+      "format" : 0.055083,
+      "fulltext" : 2.657292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-long",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.184416,
+    "timingsMs" : {
+      "query" : 0.055709,
+      "format" : 0.046791,
+      "fulltext" : 3.057625
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-keyword",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.100666,
+    "timingsMs" : {
+      "query" : 0.013917,
+      "format" : 0.076958,
+      "fulltext" : 3.989334
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-synonym",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.140375,
+    "timingsMs" : {
+      "query" : 0.017167,
+      "format" : 0.004542,
+      "fulltext" : 0.103125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-spoken",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.084041,
+    "timingsMs" : {
+      "query" : 0.00525,
+      "format" : 0.001542,
+      "fulltext" : 0.072709
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-dontknow",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.758625,
+    "timingsMs" : {
+      "query" : 0.003125,
+      "format" : 0.06525,
+      "fulltext" : 2.679791
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-long",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.176375,
+    "timingsMs" : {
+      "query" : 0.056417,
+      "format" : 0.055125,
+      "fulltext" : 3.043292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-keyword",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.582667,
+    "timingsMs" : {
+      "query" : 0.023583,
+      "format" : 0.048875,
+      "fulltext" : 2.488667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-synonym",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.139625,
+    "timingsMs" : {
+      "query" : 0.016916,
+      "format" : 0.005291,
+      "fulltext" : 0.100041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-spoken",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.080875,
+    "timingsMs" : {
+      "query" : 0.003583,
+      "format" : 0.001667,
+      "fulltext" : 0.071125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-dontknow",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.997083,
+    "timingsMs" : {
+      "query" : 0.002959,
+      "format" : 0.042292,
+      "fulltext" : 1.94425
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-long",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.165958,
+    "timingsMs" : {
+      "query" : 0.050125,
+      "format" : 0.043708,
+      "fulltext" : 3.047208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-keyword",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.81025,
+    "timingsMs" : {
+      "query" : 0.018083,
+      "format" : 0.035375,
+      "fulltext" : 1.736917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-synonym",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.135042,
+    "timingsMs" : {
+      "query" : 0.010292,
+      "format" : 0.0035,
+      "fulltext" : 0.110667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-spoken",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.081791,
+    "timingsMs" : {
+      "query" : 0.003417,
+      "format" : 0.001792,
+      "fulltext" : 0.072
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-dontknow",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.234583,
+    "timingsMs" : {
+      "query" : 0.003875,
+      "format" : 0.055625,
+      "fulltext" : 2.165208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-long",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.63325,
+    "timingsMs" : {
+      "query" : 0.053167,
+      "format" : 0.05175,
+      "fulltext" : 2.502917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-keyword",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.950125,
+    "timingsMs" : {
+      "query" : 0.015125,
+      "format" : 0.046334,
+      "fulltext" : 2.871416
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-synonym",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 27, 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.674833,
+    "timingsMs" : {
+      "query" : 0.013875,
+      "format" : 0.051916,
+      "fulltext" : 3.594333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-spoken",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.152041,
+    "timingsMs" : {
+      "query" : 0.017459,
+      "format" : 0.005083,
+      "fulltext" : 0.114166
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-dontknow",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.392375,
+    "timingsMs" : {
+      "query" : 0.00375,
+      "format" : 0.055917,
+      "fulltext" : 2.323917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-long",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.277041,
+    "timingsMs" : {
+      "query" : 0.052,
+      "format" : 0.053375,
+      "fulltext" : 3.155083
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-keyword",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.075709,
+    "timingsMs" : {
+      "query" : 0.016458,
+      "format" : 0.034667,
+      "fulltext" : 2.007958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-synonym",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.138625,
+    "timingsMs" : {
+      "query" : 0.0115,
+      "format" : 0.003791,
+      "fulltext" : 0.111959
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-spoken",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.091042,
+    "timingsMs" : {
+      "query" : 0.003042,
+      "format" : 0.001667,
+      "fulltext" : 0.082208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-dontknow",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.752208,
+    "timingsMs" : {
+      "query" : 0.002708,
+      "format" : 0.064542,
+      "fulltext" : 2.669916
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-long",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.303667,
+    "timingsMs" : {
+      "query" : 0.049834,
+      "format" : 0.042625,
+      "fulltext" : 2.196
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-keyword",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.837667,
+    "timingsMs" : {
+      "query" : 0.014709,
+      "format" : 0.051083,
+      "fulltext" : 2.752625
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-synonym",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.744125,
+    "timingsMs" : {
+      "query" : 0.017042,
+      "format" : 0.030834,
+      "fulltext" : 1.680041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-spoken",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.119166,
+    "timingsMs" : {
+      "query" : 0.0095,
+      "format" : 0.003,
+      "fulltext" : 0.098125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-dontknow",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.59975,
+    "timingsMs" : {
+      "query" : 0.003416,
+      "format" : 0.030958,
+      "fulltext" : 1.558917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-long",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.10125,
+    "timingsMs" : {
+      "query" : 0.055333,
+      "format" : 0.044167,
+      "fulltext" : 2.983167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-keyword",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.729083,
+    "timingsMs" : {
+      "query" : 0.017042,
+      "format" : 0.108666,
+      "fulltext" : 2.580167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-synonym",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.046375,
+    "timingsMs" : {
+      "query" : 0.017875,
+      "format" : 0.005125,
+      "fulltext" : 3.010084
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-spoken",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.112542,
+    "timingsMs" : {
+      "query" : 0.014834,
+      "format" : 0.001959,
+      "fulltext" : 0.088958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-dontknow",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.827375,
+    "timingsMs" : {
+      "query" : 0.003167,
+      "format" : 0.042292,
+      "fulltext" : 1.77425
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-long",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.283083,
+    "timingsMs" : {
+      "query" : 0.058625,
+      "format" : 0.049125,
+      "fulltext" : 3.156416
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-keyword",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.289916,
+    "timingsMs" : {
+      "query" : 0.018458,
+      "format" : 0.049708,
+      "fulltext" : 2.203333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-synonym",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.458917,
+    "timingsMs" : {
+      "query" : 0.018209,
+      "format" : 0.0765,
+      "fulltext" : 2.345167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-spoken",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.151625,
+    "timingsMs" : {
+      "query" : 0.02325,
+      "format" : 0.005042,
+      "fulltext" : 0.108333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-dontknow",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.097334,
+    "timingsMs" : {
+      "query" : 0.003375,
+      "format" : 0.04875,
+      "fulltext" : 2.034583
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-long",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.607958,
+    "timingsMs" : {
+      "query" : 0.0965,
+      "format" : 0.043542,
+      "fulltext" : 2.440584
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-keyword",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.148375,
+    "timingsMs" : {
+      "query" : 0.020375,
+      "format" : 0.005541,
+      "fulltext" : 0.103959
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-synonym",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ 23, 33 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.328208,
+    "timingsMs" : {
+      "query" : 0.003584,
+      "format" : 0.059916,
+      "fulltext" : 3.246958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-spoken",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.165,
+    "timingsMs" : {
+      "query" : 0.028334,
+      "format" : 0.005292,
+      "fulltext" : 0.11475
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-dontknow",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.123875,
+    "timingsMs" : {
+      "query" : 0.005166,
+      "format" : 0.00225,
+      "fulltext" : 0.111833
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-long",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.389375,
+    "timingsMs" : {
+      "query" : 0.034208,
+      "format" : 0.002834,
+      "fulltext" : 0.347833
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-keyword",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.252459,
+    "timingsMs" : {
+      "query" : 0.004292,
+      "format" : 0.0555,
+      "fulltext" : 2.182625
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-synonym",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.159958,
+    "timingsMs" : {
+      "query" : 0.020417,
+      "format" : 0.005375,
+      "fulltext" : 0.115666
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-spoken",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.094417,
+    "timingsMs" : {
+      "query" : 0.00375,
+      "format" : 0.0015,
+      "fulltext" : 0.0855
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-dontknow",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.26625,
+    "timingsMs" : {
+      "query" : 0.002916,
+      "format" : 0.066667,
+      "fulltext" : 2.187334
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-long",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.569417,
+    "timingsMs" : {
+      "query" : 0.051,
+      "format" : 0.050625,
+      "fulltext" : 2.450666
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-keyword",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.766542,
+    "timingsMs" : {
+      "query" : 0.018875,
+      "format" : 0.072667,
+      "fulltext" : 2.654208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-synonym",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.164792,
+    "timingsMs" : {
+      "query" : 0.017458,
+      "format" : 0.005417,
+      "fulltext" : 0.12475
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-spoken",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.092125,
+    "timingsMs" : {
+      "query" : 0.005417,
+      "format" : 0.001625,
+      "fulltext" : 0.08
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-dontknow",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.351541,
+    "timingsMs" : {
+      "query" : 0.003125,
+      "format" : 0.063542,
+      "fulltext" : 2.275916
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-long",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.857416,
+    "timingsMs" : {
+      "query" : 0.05175,
+      "format" : 0.05475,
+      "fulltext" : 3.730291
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-keyword",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.717417,
+    "timingsMs" : {
+      "query" : 0.016667,
+      "format" : 0.039125,
+      "fulltext" : 1.645334
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-synonym",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.462875,
+    "timingsMs" : {
+      "query" : 0.015833,
+      "format" : 0.045125,
+      "fulltext" : 3.385
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-spoken",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.14775,
+    "timingsMs" : {
+      "query" : 0.016625,
+      "format" : 0.006208,
+      "fulltext" : 0.109291
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-dontknow",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.928459,
+    "timingsMs" : {
+      "query" : 0.003458,
+      "format" : 0.047167,
+      "fulltext" : 2.868375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-long",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.515959,
+    "timingsMs" : {
+      "query" : 0.057708,
+      "format" : 0.038042,
+      "fulltext" : 2.3995
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-java_basics-negative",
+    "groupId" : "negative-p1-unrelated-java_basics",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.082959,
+    "timingsMs" : {
+      "query" : 0.012334,
+      "format" : 0.003458,
+      "fulltext" : 0.05525
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-concurrency_jvm-negative",
+    "groupId" : "negative-p1-empty-concurrency_jvm",
+    "positionId" : 1,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.072208,
+    "timingsMs" : {
+      "query" : 8.33E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-mysql-negative",
+    "groupId" : "negative-p1-unrelated-mysql",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.052,
+    "timingsMs" : {
+      "query" : 0.003041,
+      "format" : 0.001166,
+      "fulltext" : 0.044041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-redis_mq-negative",
+    "groupId" : "negative-p1-empty-redis_mq",
+    "positionId" : 1,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002834,
+    "timingsMs" : {
+      "query" : 7.08E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-communication-negative",
+    "groupId" : "negative-p1-unrelated-communication",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.036625,
+    "timingsMs" : {
+      "query" : 0.002083,
+      "format" : 8.75E-4,
+      "fulltext" : 0.031208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-html_css_js-negative",
+    "groupId" : "negative-p2-empty-html_css_js",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002375,
+    "timingsMs" : {
+      "query" : 5.83E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-vue3-negative",
+    "groupId" : "negative-p2-unrelated-vue3",
+    "positionId" : 2,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.041917,
+    "timingsMs" : {
+      "query" : 0.001667,
+      "format" : 8.34E-4,
+      "fulltext" : 0.03725
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-engineering-negative",
+    "groupId" : "negative-p2-empty-engineering",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002375,
+    "timingsMs" : {
+      "query" : 5.84E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-security-negative",
+    "groupId" : "negative-p2-unrelated-security",
+    "positionId" : 2,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.039416,
+    "timingsMs" : {
+      "query" : 0.0015,
+      "format" : 9.17E-4,
+      "fulltext" : 0.034917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-project_ux-negative",
+    "groupId" : "negative-p2-empty-project_ux",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.00275,
+    "timingsMs" : {
+      "query" : 6.67E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-keyword",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.230542,
+    "timingsMs" : {
+      "query" : 0.002167,
+      "format" : 0.12575,
+      "fulltext" : 3.087792
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-synonym",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.298042,
+    "timingsMs" : {
+      "query" : 0.017542,
+      "format" : 0.067834,
+      "fulltext" : 0.18875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-spoken",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.181709,
+    "timingsMs" : {
+      "query" : 0.019416,
+      "format" : 0.004083,
+      "fulltext" : 0.143084
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-dontknow",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.176792,
+    "timingsMs" : {
+      "query" : 0.003417,
+      "format" : 0.001833,
+      "fulltext" : 0.167209
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-long",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 5.573458,
+    "timingsMs" : {
+      "query" : 5.011208,
+      "format" : 0.012833,
+      "fulltext" : 0.518166
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-keyword",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.273959,
+    "timingsMs" : {
+      "query" : 0.019458,
+      "format" : 0.036209,
+      "fulltext" : 2.202208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-synonym",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 7, 8, 17 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.764458,
+    "timingsMs" : {
+      "query" : 0.012917,
+      "format" : 0.047083,
+      "fulltext" : 1.693
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-spoken",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.134583,
+    "timingsMs" : {
+      "query" : 0.017917,
+      "format" : 0.005125,
+      "fulltext" : 0.096708
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-dontknow",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.084084,
+    "timingsMs" : {
+      "query" : 0.007875,
+      "format" : 0.03275,
+      "fulltext" : 2.036041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-long",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.99175,
+    "timingsMs" : {
+      "query" : 0.084666,
+      "format" : 0.039333,
+      "fulltext" : 2.853333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-keyword",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.958041,
+    "timingsMs" : {
+      "query" : 0.017208,
+      "format" : 0.028792,
+      "fulltext" : 1.888417
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-synonym",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.117917,
+    "timingsMs" : {
+      "query" : 0.011166,
+      "format" : 0.005333,
+      "fulltext" : 0.090958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-spoken",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.087125,
+    "timingsMs" : {
+      "query" : 0.003083,
+      "format" : 0.002542,
+      "fulltext" : 0.076084
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-dontknow",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.0975,
+    "timingsMs" : {
+      "query" : 0.002583,
+      "format" : 0.049458,
+      "fulltext" : 2.036333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-long",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.0925,
+    "timingsMs" : {
+      "query" : 0.048333,
+      "format" : 0.036292,
+      "fulltext" : 1.990875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-keyword",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.618584,
+    "timingsMs" : {
+      "query" : 0.011959,
+      "format" : 0.06075,
+      "fulltext" : 2.530583
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-synonym",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 20, 7, 8, 17 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.909416,
+    "timingsMs" : {
+      "query" : 0.015209,
+      "format" : 0.053792,
+      "fulltext" : 2.826334
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-spoken",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.132875,
+    "timingsMs" : {
+      "query" : 0.01725,
+      "format" : 0.005541,
+      "fulltext" : 0.091834
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-dontknow",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.039792,
+    "timingsMs" : {
+      "query" : 0.003333,
+      "format" : 0.043833,
+      "fulltext" : 1.982834
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-long",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.003375,
+    "timingsMs" : {
+      "query" : 0.05125,
+      "format" : 0.051583,
+      "fulltext" : 2.88025
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-keyword",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.147334,
+    "timingsMs" : {
+      "query" : 0.01775,
+      "format" : 0.052958,
+      "fulltext" : 4.061167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-synonym",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.119667,
+    "timingsMs" : {
+      "query" : 0.020708,
+      "format" : 0.004875,
+      "fulltext" : 0.080584
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-spoken",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.064833,
+    "timingsMs" : {
+      "query" : 0.002542,
+      "format" : 0.001416,
+      "fulltext" : 0.057709
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-dontknow",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.013625,
+    "timingsMs" : {
+      "query" : 0.002458,
+      "format" : 0.067208,
+      "fulltext" : 3.935208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-long",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.355875,
+    "timingsMs" : {
+      "query" : 0.051041,
+      "format" : 0.06375,
+      "fulltext" : 4.220666
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-keyword",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.261291,
+    "timingsMs" : {
+      "query" : 0.026084,
+      "format" : 0.049834,
+      "fulltext" : 3.16525
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-synonym",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 9, 12, 43, 18 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.168333,
+    "timingsMs" : {
+      "query" : 0.026083,
+      "format" : 0.048,
+      "fulltext" : 2.072375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-spoken",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.15925,
+    "timingsMs" : {
+      "query" : 0.019125,
+      "format" : 0.006458,
+      "fulltext" : 0.115333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-dontknow",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.770084,
+    "timingsMs" : {
+      "query" : 0.004916,
+      "format" : 0.121333,
+      "fulltext" : 4.628958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-long",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.254167,
+    "timingsMs" : {
+      "query" : 0.05375,
+      "format" : 0.057791,
+      "fulltext" : 4.128042
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-keyword",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.0725,
+    "timingsMs" : {
+      "query" : 0.016459,
+      "format" : 0.0395,
+      "fulltext" : 4.001583
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-synonym",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.072375,
+    "timingsMs" : {
+      "query" : 0.010209,
+      "format" : 0.016625,
+      "fulltext" : 2.035458
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-spoken",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.095041,
+    "timingsMs" : {
+      "query" : 0.009333,
+      "format" : 0.003083,
+      "fulltext" : 0.073666
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-dontknow",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.901125,
+    "timingsMs" : {
+      "query" : 0.0025,
+      "format" : 0.035042,
+      "fulltext" : 2.858
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-long",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.618459,
+    "timingsMs" : {
+      "query" : 0.041667,
+      "format" : 0.015583,
+      "fulltext" : 2.551375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-keyword",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.914417,
+    "timingsMs" : {
+      "query" : 0.014041,
+      "format" : 0.027458,
+      "fulltext" : 2.859083
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-synonym",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.081709,
+    "timingsMs" : {
+      "query" : 0.005416,
+      "format" : 0.002208,
+      "fulltext" : 0.068958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-spoken",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.066708,
+    "timingsMs" : {
+      "query" : 0.0055,
+      "format" : 0.001125,
+      "fulltext" : 0.056875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-dontknow",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.21025,
+    "timingsMs" : {
+      "query" : 0.00225,
+      "format" : 0.032459,
+      "fulltext" : 2.170958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-long",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.897958,
+    "timingsMs" : {
+      "query" : 0.052959,
+      "format" : 0.030959,
+      "fulltext" : 2.79925
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-keyword",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.18975,
+    "timingsMs" : {
+      "query" : 0.007875,
+      "format" : 0.046417,
+      "fulltext" : 3.126208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-synonym",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.193708,
+    "timingsMs" : {
+      "query" : 0.010125,
+      "format" : 0.003041,
+      "fulltext" : 0.171042
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-spoken",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.139875,
+    "timingsMs" : {
+      "query" : 0.00275,
+      "format" : 0.001375,
+      "fulltext" : 0.132334
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-dontknow",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.845792,
+    "timingsMs" : {
+      "query" : 0.002208,
+      "format" : 0.035833,
+      "fulltext" : 2.801958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-long",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.780542,
+    "timingsMs" : {
+      "query" : 0.054833,
+      "format" : 0.042583,
+      "fulltext" : 3.664333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-keyword",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.370458,
+    "timingsMs" : {
+      "query" : 0.014959,
+      "format" : 0.048708,
+      "fulltext" : 3.289667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-synonym",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.125291,
+    "timingsMs" : {
+      "query" : 0.014542,
+      "format" : 0.004791,
+      "fulltext" : 0.094416
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-spoken",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.108792,
+    "timingsMs" : {
+      "query" : 0.002125,
+      "format" : 0.001375,
+      "fulltext" : 0.102375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-dontknow",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.023791,
+    "timingsMs" : {
+      "query" : 0.002625,
+      "format" : 0.04075,
+      "fulltext" : 1.973875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-long",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.103958,
+    "timingsMs" : {
+      "query" : 0.099041,
+      "format" : 0.045833,
+      "fulltext" : 2.929916
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-keyword",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.505667,
+    "timingsMs" : {
+      "query" : 0.016875,
+      "format" : 0.122375,
+      "fulltext" : 2.344458
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-synonym",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 27, 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.953916,
+    "timingsMs" : {
+      "query" : 0.016709,
+      "format" : 0.049834,
+      "fulltext" : 3.869667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-spoken",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.161708,
+    "timingsMs" : {
+      "query" : 0.030625,
+      "format" : 0.00625,
+      "fulltext" : 0.104208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-dontknow",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.943708,
+    "timingsMs" : {
+      "query" : 0.002875,
+      "format" : 0.049875,
+      "fulltext" : 2.881708
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-long",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.24575,
+    "timingsMs" : {
+      "query" : 0.052875,
+      "format" : 0.044208,
+      "fulltext" : 2.131709
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-keyword",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.874167,
+    "timingsMs" : {
+      "query" : 0.01825,
+      "format" : 0.046292,
+      "fulltext" : 1.791292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-synonym",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.12625,
+    "timingsMs" : {
+      "query" : 0.014291,
+      "format" : 0.004375,
+      "fulltext" : 0.094208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-spoken",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.085125,
+    "timingsMs" : {
+      "query" : 0.0025,
+      "format" : 0.001542,
+      "fulltext" : 0.07775
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-dontknow",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.918042,
+    "timingsMs" : {
+      "query" : 0.001958,
+      "format" : 0.04625,
+      "fulltext" : 1.862208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-long",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.171875,
+    "timingsMs" : {
+      "query" : 0.083041,
+      "format" : 0.053708,
+      "fulltext" : 3.015083
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-keyword",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.146041,
+    "timingsMs" : {
+      "query" : 0.018708,
+      "format" : 0.046667,
+      "fulltext" : 2.062542
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-synonym",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.015583,
+    "timingsMs" : {
+      "query" : 0.02225,
+      "format" : 0.0435,
+      "fulltext" : 1.928167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-spoken",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.137709,
+    "timingsMs" : {
+      "query" : 0.014292,
+      "format" : 0.004833,
+      "fulltext" : 0.104833
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-dontknow",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.965791,
+    "timingsMs" : {
+      "query" : 0.002917,
+      "format" : 0.043708,
+      "fulltext" : 1.910542
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-long",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.674417,
+    "timingsMs" : {
+      "query" : 0.042791,
+      "format" : 0.048875,
+      "fulltext" : 3.565041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-keyword",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.538,
+    "timingsMs" : {
+      "query" : 0.015708,
+      "format" : 0.052375,
+      "fulltext" : 2.453667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-synonym",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.940834,
+    "timingsMs" : {
+      "query" : 0.019291,
+      "format" : 0.007917,
+      "fulltext" : 3.89325
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-spoken",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.139084,
+    "timingsMs" : {
+      "query" : 0.020833,
+      "format" : 0.001667,
+      "fulltext" : 0.106417
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-dontknow",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.006417,
+    "timingsMs" : {
+      "query" : 0.002791,
+      "format" : 0.032,
+      "fulltext" : 1.966041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-long",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.828542,
+    "timingsMs" : {
+      "query" : 0.029959,
+      "format" : 0.06125,
+      "fulltext" : 2.724959
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-keyword",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.220667,
+    "timingsMs" : {
+      "query" : 0.013708,
+      "format" : 0.061958,
+      "fulltext" : 2.129541
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-synonym",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.252875,
+    "timingsMs" : {
+      "query" : 0.015292,
+      "format" : 0.042458,
+      "fulltext" : 3.178667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-spoken",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.278708,
+    "timingsMs" : {
+      "query" : 0.021458,
+      "format" : 0.006042,
+      "fulltext" : 0.228417
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-dontknow",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.032292,
+    "timingsMs" : {
+      "query" : 0.008292,
+      "format" : 0.035875,
+      "fulltext" : 1.9775
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-long",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.45325,
+    "timingsMs" : {
+      "query" : 0.088834,
+      "format" : 0.044333,
+      "fulltext" : 3.288125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-keyword",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.133167,
+    "timingsMs" : {
+      "query" : 0.015916,
+      "format" : 0.004,
+      "fulltext" : 0.092834
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-synonym",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ 23, 33 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.436708,
+    "timingsMs" : {
+      "query" : 0.00225,
+      "format" : 0.063958,
+      "fulltext" : 2.364208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-spoken",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.1385,
+    "timingsMs" : {
+      "query" : 0.019,
+      "format" : 0.005,
+      "fulltext" : 0.097708
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-dontknow",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.111125,
+    "timingsMs" : {
+      "query" : 0.002083,
+      "format" : 0.001291,
+      "fulltext" : 0.104541
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-long",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.305708,
+    "timingsMs" : {
+      "query" : 0.003625,
+      "format" : 0.001041,
+      "fulltext" : 0.298667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-keyword",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.170083,
+    "timingsMs" : {
+      "query" : 0.002,
+      "format" : 0.045625,
+      "fulltext" : 2.116666
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-synonym",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.171,
+    "timingsMs" : {
+      "query" : 0.015708,
+      "format" : 0.005792,
+      "fulltext" : 0.135041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-spoken",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.083583,
+    "timingsMs" : {
+      "query" : 0.002458,
+      "format" : 9.58E-4,
+      "fulltext" : 0.077084
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-dontknow",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.435542,
+    "timingsMs" : {
+      "query" : 0.001833,
+      "format" : 0.061958,
+      "fulltext" : 2.365333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-long",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.343125,
+    "timingsMs" : {
+      "query" : 0.0185,
+      "format" : 0.046791,
+      "fulltext" : 2.261209
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-keyword",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.336,
+    "timingsMs" : {
+      "query" : 0.016833,
+      "format" : 0.051334,
+      "fulltext" : 2.249917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-synonym",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.151041,
+    "timingsMs" : {
+      "query" : 0.017917,
+      "format" : 0.005375,
+      "fulltext" : 0.11375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-spoken",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.063541,
+    "timingsMs" : {
+      "query" : 0.002333,
+      "format" : 0.001166,
+      "fulltext" : 0.056917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-dontknow",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.050834,
+    "timingsMs" : {
+      "query" : 0.001959,
+      "format" : 0.050125,
+      "fulltext" : 1.99375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-long",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.082542,
+    "timingsMs" : {
+      "query" : 0.015916,
+      "format" : 0.057583,
+      "fulltext" : 1.994583
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-keyword",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.217083,
+    "timingsMs" : {
+      "query" : 0.018375,
+      "format" : 0.054625,
+      "fulltext" : 2.123542
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-synonym",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.662833,
+    "timingsMs" : {
+      "query" : 0.011541,
+      "format" : 0.028625,
+      "fulltext" : 1.609375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-spoken",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.11425,
+    "timingsMs" : {
+      "query" : 0.015375,
+      "format" : 0.005583,
+      "fulltext" : 0.078292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-dontknow",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.157083,
+    "timingsMs" : {
+      "query" : 0.002125,
+      "format" : 0.055917,
+      "fulltext" : 2.089833
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-long",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.706708,
+    "timingsMs" : {
+      "query" : 0.013708,
+      "format" : 0.035584,
+      "fulltext" : 1.642333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-java_basics-negative",
+    "groupId" : "negative-p1-unrelated-java_basics",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.071042,
+    "timingsMs" : {
+      "query" : 0.0115,
+      "format" : 0.003458,
+      "fulltext" : 0.042833
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-concurrency_jvm-negative",
+    "groupId" : "negative-p1-empty-concurrency_jvm",
+    "positionId" : 1,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.003833,
+    "timingsMs" : {
+      "query" : 8.33E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-mysql-negative",
+    "groupId" : "negative-p1-unrelated-mysql",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.030167,
+    "timingsMs" : {
+      "query" : 0.002167,
+      "format" : 9.58E-4,
+      "fulltext" : 0.024375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-redis_mq-negative",
+    "groupId" : "negative-p1-empty-redis_mq",
+    "positionId" : 1,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002458,
+    "timingsMs" : {
+      "query" : 6.67E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-communication-negative",
+    "groupId" : "negative-p1-unrelated-communication",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.024584,
+    "timingsMs" : {
+      "query" : 0.001375,
+      "format" : 6.67E-4,
+      "fulltext" : 0.020667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-html_css_js-negative",
+    "groupId" : "negative-p2-empty-html_css_js",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.003584,
+    "timingsMs" : {
+      "query" : 0.001583
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-vue3-negative",
+    "groupId" : "negative-p2-unrelated-vue3",
+    "positionId" : 2,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.032625,
+    "timingsMs" : {
+      "query" : 0.00175,
+      "format" : 7.08E-4,
+      "fulltext" : 0.028208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-engineering-negative",
+    "groupId" : "negative-p2-empty-engineering",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002333,
+    "timingsMs" : {
+      "query" : 5.84E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-security-negative",
+    "groupId" : "negative-p2-unrelated-security",
+    "positionId" : 2,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.027292,
+    "timingsMs" : {
+      "query" : 0.001333,
+      "format" : 5.83E-4,
+      "fulltext" : 0.023541
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-project_ux-negative",
+    "groupId" : "negative-p2-empty-project_ux",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002167,
+    "timingsMs" : {
+      "query" : 5.83E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-keyword",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.678792,
+    "timingsMs" : {
+      "query" : 0.001542,
+      "format" : 0.148958,
+      "fulltext" : 2.522041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-synonym",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.102583,
+    "timingsMs" : {
+      "query" : 0.01,
+      "format" : 0.002458,
+      "fulltext" : 0.079042
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-spoken",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.064833,
+    "timingsMs" : {
+      "query" : 0.002125,
+      "format" : 0.001125,
+      "fulltext" : 0.058667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-dontknow",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.087708,
+    "timingsMs" : {
+      "query" : 0.001625,
+      "format" : 8.75E-4,
+      "fulltext" : 0.082917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-1-long",
+    "groupId" : "p1-source-1",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 1 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.267708,
+    "timingsMs" : {
+      "query" : 0.003708,
+      "format" : 7.08E-4,
+      "fulltext" : 0.261209
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-keyword",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.155167,
+    "timingsMs" : {
+      "query" : 0.001667,
+      "format" : 0.014791,
+      "fulltext" : 2.135917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-synonym",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 7, 8, 17 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.953917,
+    "timingsMs" : {
+      "query" : 0.003708,
+      "format" : 0.029583,
+      "fulltext" : 1.91475
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-spoken",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.095334,
+    "timingsMs" : {
+      "query" : 0.012584,
+      "format" : 0.003708,
+      "fulltext" : 0.068667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-dontknow",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.203417,
+    "timingsMs" : {
+      "query" : 0.002042,
+      "format" : 0.019833,
+      "fulltext" : 2.178166
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-2-long",
+    "groupId" : "p1-source-2",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 2 ],
+    "actualSources" : [ 2 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.904708,
+    "timingsMs" : {
+      "query" : 0.007542,
+      "format" : 0.030875,
+      "fulltext" : 2.857584
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-keyword",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.1005,
+    "timingsMs" : {
+      "query" : 0.013666,
+      "format" : 0.017792,
+      "fulltext" : 2.059291
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-synonym",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.108708,
+    "timingsMs" : {
+      "query" : 0.021667,
+      "format" : 0.003084,
+      "fulltext" : 0.073875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-spoken",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.06575,
+    "timingsMs" : {
+      "query" : 0.002,
+      "format" : 9.59E-4,
+      "fulltext" : 0.059667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-dontknow",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.854,
+    "timingsMs" : {
+      "query" : 0.001625,
+      "format" : 0.031375,
+      "fulltext" : 2.816875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-6-long",
+    "groupId" : "p1-source-6",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 6 ],
+    "actualSources" : [ 6 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.754625,
+    "timingsMs" : {
+      "query" : 0.009166,
+      "format" : 0.0155,
+      "fulltext" : 2.720916
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-keyword",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.033958,
+    "timingsMs" : {
+      "query" : 0.009875,
+      "format" : 0.038875,
+      "fulltext" : 2.972708
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-synonym",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 20, 7, 8, 17 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.699125,
+    "timingsMs" : {
+      "query" : 0.0055,
+      "format" : 0.042208,
+      "fulltext" : 4.64175
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-spoken",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.121916,
+    "timingsMs" : {
+      "query" : 0.017542,
+      "format" : 0.004834,
+      "fulltext" : 0.082375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-dontknow",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.913166,
+    "timingsMs" : {
+      "query" : 0.001708,
+      "format" : 0.029041,
+      "fulltext" : 2.878625
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-7-long",
+    "groupId" : "p1-source-7",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 7 ],
+    "actualSources" : [ 7, 1 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.112291,
+    "timingsMs" : {
+      "query" : 0.005291,
+      "format" : 0.056667,
+      "fulltext" : 3.042042
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-keyword",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 5.336,
+    "timingsMs" : {
+      "query" : 0.010417,
+      "format" : 0.046541,
+      "fulltext" : 5.265917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-synonym",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.099625,
+    "timingsMs" : {
+      "query" : 0.010875,
+      "format" : 0.0035,
+      "fulltext" : 0.073958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-spoken",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.058209,
+    "timingsMs" : {
+      "query" : 0.001625,
+      "format" : 8.75E-4,
+      "fulltext" : 0.052875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-dontknow",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 5.582584,
+    "timingsMs" : {
+      "query" : 0.001416,
+      "format" : 0.056375,
+      "fulltext" : 5.51775
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-10-long",
+    "groupId" : "p1-source-10",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 10 ],
+    "actualSources" : [ 57, 10 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 5.968834,
+    "timingsMs" : {
+      "query" : 0.021875,
+      "format" : 0.05525,
+      "fulltext" : 5.875541
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-keyword",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 7.062417,
+    "timingsMs" : {
+      "query" : 0.016375,
+      "format" : 0.056875,
+      "fulltext" : 6.972459
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-synonym",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 9, 12, 43, 18 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.453209,
+    "timingsMs" : {
+      "query" : 0.015584,
+      "format" : 0.047583,
+      "fulltext" : 2.374584
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-spoken",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.117292,
+    "timingsMs" : {
+      "query" : 0.016166,
+      "format" : 0.005458,
+      "fulltext" : 0.079709
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-dontknow",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 5.717167,
+    "timingsMs" : {
+      "query" : 0.004125,
+      "format" : 0.049125,
+      "fulltext" : 5.65625
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-12-long",
+    "groupId" : "p1-source-12",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 12, 43 ],
+    "actualSources" : [ 43, 12, 57 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 7.321334,
+    "timingsMs" : {
+      "query" : 0.019125,
+      "format" : 0.068083,
+      "fulltext" : 7.21725
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-keyword",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.307083,
+    "timingsMs" : {
+      "query" : 0.027291,
+      "format" : 0.113334,
+      "fulltext" : 2.147584
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-synonym",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.907208,
+    "timingsMs" : {
+      "query" : 0.020458,
+      "format" : 0.044333,
+      "fulltext" : 2.821666
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-spoken",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.110292,
+    "timingsMs" : {
+      "query" : 0.012583,
+      "format" : 0.004417,
+      "fulltext" : 0.072167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-dontknow",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.808792,
+    "timingsMs" : {
+      "query" : 0.001709,
+      "format" : 0.077583,
+      "fulltext" : 2.718875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-15-long",
+    "groupId" : "p1-source-15",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 15 ],
+    "actualSources" : [ 15 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.654833,
+    "timingsMs" : {
+      "query" : 0.015834,
+      "format" : 0.03875,
+      "fulltext" : 2.576083
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-keyword",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.377334,
+    "timingsMs" : {
+      "query" : 0.015583,
+      "format" : 0.06275,
+      "fulltext" : 3.278792
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-synonym",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.136459,
+    "timingsMs" : {
+      "query" : 0.015166,
+      "format" : 0.005375,
+      "fulltext" : 0.084208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-spoken",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.065917,
+    "timingsMs" : {
+      "query" : 0.001791,
+      "format" : 0.001375,
+      "fulltext" : 0.059875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-dontknow",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.032667,
+    "timingsMs" : {
+      "query" : 0.001666,
+      "format" : 0.286791,
+      "fulltext" : 2.737291
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-16-long",
+    "groupId" : "p1-source-16",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 16 ],
+    "actualSources" : [ 16 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.464791,
+    "timingsMs" : {
+      "query" : 0.0165,
+      "format" : 0.028125,
+      "fulltext" : 2.394125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-keyword",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.950583,
+    "timingsMs" : {
+      "query" : 0.0155,
+      "format" : 0.029125,
+      "fulltext" : 2.888792
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-synonym",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.122958,
+    "timingsMs" : {
+      "query" : 0.016625,
+      "format" : 0.012167,
+      "fulltext" : 0.078792
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-spoken",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.0615,
+    "timingsMs" : {
+      "query" : 0.002208,
+      "format" : 8.33E-4,
+      "fulltext" : 0.055666
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-dontknow",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.060541,
+    "timingsMs" : {
+      "query" : 0.001584,
+      "format" : 0.026875,
+      "fulltext" : 3.025167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-19-long",
+    "groupId" : "p1-source-19",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 19 ],
+    "actualSources" : [ 19 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.366708,
+    "timingsMs" : {
+      "query" : 0.017208,
+      "format" : 0.030166,
+      "fulltext" : 3.301709
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-keyword",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.37075,
+    "timingsMs" : {
+      "query" : 0.01375,
+      "format" : 0.026208,
+      "fulltext" : 2.30575
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-synonym",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.283584,
+    "timingsMs" : {
+      "query" : 0.025208,
+      "format" : 0.012083,
+      "fulltext" : 0.169667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-spoken",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.139,
+    "timingsMs" : {
+      "query" : 0.005,
+      "format" : 0.00175,
+      "fulltext" : 0.126875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-dontknow",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.16675,
+    "timingsMs" : {
+      "query" : 0.004166,
+      "format" : 0.022792,
+      "fulltext" : 3.129709
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-source-20-long",
+    "groupId" : "p1-source-20",
+    "positionId" : 1,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 20 ],
+    "actualSources" : [ 20 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.499833,
+    "timingsMs" : {
+      "query" : 0.01525,
+      "format" : 0.015208,
+      "fulltext" : 2.459125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-keyword",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.977083,
+    "timingsMs" : {
+      "query" : 0.007792,
+      "format" : 0.011584,
+      "fulltext" : 1.951625
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-synonym",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 27, 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.854875,
+    "timingsMs" : {
+      "query" : 0.006,
+      "format" : 0.026583,
+      "fulltext" : 3.815292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-spoken",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.094417,
+    "timingsMs" : {
+      "query" : 0.010666,
+      "format" : 0.001583,
+      "fulltext" : 0.075542
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-dontknow",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.543958,
+    "timingsMs" : {
+      "query" : 0.001667,
+      "format" : 0.0205,
+      "fulltext" : 2.517208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-23-long",
+    "groupId" : "p2-source-23",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 23 ],
+    "actualSources" : [ 23 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.724875,
+    "timingsMs" : {
+      "query" : 0.011292,
+      "format" : 0.035125,
+      "fulltext" : 2.667334
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-keyword",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.306625,
+    "timingsMs" : {
+      "query" : 0.010958,
+      "format" : 0.026375,
+      "fulltext" : 2.260833
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-synonym",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.080791,
+    "timingsMs" : {
+      "query" : 0.006834,
+      "format" : 0.001584,
+      "fulltext" : 0.06675
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-spoken",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.059666,
+    "timingsMs" : {
+      "query" : 0.0015,
+      "format" : 5.41E-4,
+      "fulltext" : 0.055917
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-dontknow",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.655125,
+    "timingsMs" : {
+      "query" : 0.001292,
+      "format" : 0.028917,
+      "fulltext" : 2.618375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-26-long",
+    "groupId" : "p2-source-26",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 26 ],
+    "actualSources" : [ 26 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.902125,
+    "timingsMs" : {
+      "query" : 0.016667,
+      "format" : 0.043917,
+      "fulltext" : 3.827
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-keyword",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.457292,
+    "timingsMs" : {
+      "query" : 0.013583,
+      "format" : 0.017583,
+      "fulltext" : 2.41475
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-synonym",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.888458,
+    "timingsMs" : {
+      "query" : 0.008375,
+      "format" : 0.014416,
+      "fulltext" : 1.858167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-spoken",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.106292,
+    "timingsMs" : {
+      "query" : 0.013917,
+      "format" : 0.002917,
+      "fulltext" : 0.079542
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-dontknow",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.488208,
+    "timingsMs" : {
+      "query" : 0.001833,
+      "format" : 0.019625,
+      "fulltext" : 2.462208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-28-long",
+    "groupId" : "p2-source-28",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 28 ],
+    "actualSources" : [ 28 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.631167,
+    "timingsMs" : {
+      "query" : 0.014833,
+      "format" : 0.01725,
+      "fulltext" : 2.58775
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-keyword",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.425916,
+    "timingsMs" : {
+      "query" : 0.014,
+      "format" : 0.019291,
+      "fulltext" : 2.380083
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-synonym",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.846333,
+    "timingsMs" : {
+      "query" : 0.010709,
+      "format" : 0.011,
+      "fulltext" : 3.807458
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-spoken",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.201209,
+    "timingsMs" : {
+      "query" : 0.0265,
+      "format" : 0.001959,
+      "fulltext" : 0.156792
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-dontknow",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 4.082541,
+    "timingsMs" : {
+      "query" : 0.004416,
+      "format" : 0.040708,
+      "fulltext" : 4.027458
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-30-long",
+    "groupId" : "p2-source-30",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 30 ],
+    "actualSources" : [ 30 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.784916,
+    "timingsMs" : {
+      "query" : 0.024334,
+      "format" : 0.021958,
+      "fulltext" : 2.72525
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-keyword",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.34625,
+    "timingsMs" : {
+      "query" : 0.0115,
+      "format" : 0.024125,
+      "fulltext" : 3.297167
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-synonym",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.768583,
+    "timingsMs" : {
+      "query" : 0.062417,
+      "format" : 0.023833,
+      "fulltext" : 2.663667
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-spoken",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.100583,
+    "timingsMs" : {
+      "query" : 0.013708,
+      "format" : 0.00275,
+      "fulltext" : 0.073375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-dontknow",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.389375,
+    "timingsMs" : {
+      "query" : 0.001708,
+      "format" : 0.015834,
+      "fulltext" : 2.368792
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-32-long",
+    "groupId" : "p2-source-32",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 32 ],
+    "actualSources" : [ 32 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.16125,
+    "timingsMs" : {
+      "query" : 0.012,
+      "format" : 0.013666,
+      "fulltext" : 2.12725
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-keyword",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.06225,
+    "timingsMs" : {
+      "query" : 0.003417,
+      "format" : 0.001,
+      "fulltext" : 0.053875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-synonym",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ 23, 33 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 1.788041,
+    "timingsMs" : {
+      "query" : 0.001625,
+      "format" : 0.017625,
+      "fulltext" : 1.766375
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-spoken",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.091541,
+    "timingsMs" : {
+      "query" : 0.008916,
+      "format" : 0.001792,
+      "fulltext" : 0.073292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-dontknow",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.086083,
+    "timingsMs" : {
+      "query" : 0.00175,
+      "format" : 7.5E-4,
+      "fulltext" : 0.08125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-33-long",
+    "groupId" : "p2-source-33",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 33 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.270125,
+    "timingsMs" : {
+      "query" : 0.002958,
+      "format" : 5.41E-4,
+      "fulltext" : 0.264875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-keyword",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.243291,
+    "timingsMs" : {
+      "query" : 0.001459,
+      "format" : 0.032792,
+      "fulltext" : 3.204208
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-synonym",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.129417,
+    "timingsMs" : {
+      "query" : 0.022417,
+      "format" : 0.003291,
+      "fulltext" : 0.093125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-spoken",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.06625,
+    "timingsMs" : {
+      "query" : 0.002209,
+      "format" : 6.25E-4,
+      "fulltext" : 0.061292
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-dontknow",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.161583,
+    "timingsMs" : {
+      "query" : 0.001417,
+      "format" : 0.049625,
+      "fulltext" : 2.108333
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-36-long",
+    "groupId" : "p2-source-36",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 36 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.516709,
+    "timingsMs" : {
+      "query" : 0.027,
+      "format" : 0.049541,
+      "fulltext" : 3.426041
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-keyword",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.045041,
+    "timingsMs" : {
+      "query" : 0.015458,
+      "format" : 0.036792,
+      "fulltext" : 2.974
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-synonym",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.105792,
+    "timingsMs" : {
+      "query" : 0.013292,
+      "format" : 0.0025,
+      "fulltext" : 0.080416
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-spoken",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.063416,
+    "timingsMs" : {
+      "query" : 0.001791,
+      "format" : 6.25E-4,
+      "fulltext" : 0.058958
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-dontknow",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 3.11425,
+    "timingsMs" : {
+      "query" : 0.001666,
+      "format" : 0.0425,
+      "fulltext" : 3.052625
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-37-long",
+    "groupId" : "p2-source-37",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 37 ],
+    "actualSources" : [ 37, 38, 36 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.567,
+    "timingsMs" : {
+      "query" : 0.019041,
+      "format" : 0.02575,
+      "fulltext" : 2.50925
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-keyword",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "keyword",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.026417,
+    "timingsMs" : {
+      "query" : 0.011584,
+      "format" : 0.013,
+      "fulltext" : 1.993875
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-synonym",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "synonym",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.654209,
+    "timingsMs" : {
+      "query" : 0.014833,
+      "format" : 0.01775,
+      "fulltext" : 2.610583
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-spoken",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "spoken",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.089791,
+    "timingsMs" : {
+      "query" : 0.012291,
+      "format" : 0.001459,
+      "fulltext" : 0.069125
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-dontknow",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "dontknow",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.303375,
+    "timingsMs" : {
+      "query" : 0.001583,
+      "format" : 0.008583,
+      "fulltext" : 2.290666
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-source-41-long",
+    "groupId" : "p2-source-41",
+    "positionId" : 2,
+    "category" : "long",
+    "expectedEmpty" : false,
+    "expectedSources" : [ 41 ],
+    "actualSources" : [ 41 ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "FULLTEXT",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 2.469791,
+    "timingsMs" : {
+      "query" : 0.01175,
+      "format" : 0.017125,
+      "fulltext" : 2.430584
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-java_basics-negative",
+    "groupId" : "negative-p1-unrelated-java_basics",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.050458,
+    "timingsMs" : {
+      "query" : 0.007583,
+      "format" : 0.001416,
+      "fulltext" : 0.034834
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-concurrency_jvm-negative",
+    "groupId" : "negative-p1-empty-concurrency_jvm",
+    "positionId" : 1,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002916,
+    "timingsMs" : {
+      "query" : 8.75E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-mysql-negative",
+    "groupId" : "negative-p1-unrelated-mysql",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.027417,
+    "timingsMs" : {
+      "query" : 0.001708,
+      "format" : 5.84E-4,
+      "fulltext" : 0.0235
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-redis_mq-negative",
+    "groupId" : "negative-p1-empty-redis_mq",
+    "positionId" : 1,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002083,
+    "timingsMs" : {
+      "query" : 6.67E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p1-communication-negative",
+    "groupId" : "negative-p1-unrelated-communication",
+    "positionId" : 1,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.022208,
+    "timingsMs" : {
+      "query" : 0.001167,
+      "format" : 4.58E-4,
+      "fulltext" : 0.019166
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-html_css_js-negative",
+    "groupId" : "negative-p2-empty-html_css_js",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002083,
+    "timingsMs" : {
+      "query" : 6.25E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-vue3-negative",
+    "groupId" : "negative-p2-unrelated-vue3",
+    "positionId" : 2,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.030333,
+    "timingsMs" : {
+      "query" : 0.00125,
+      "format" : 4.58E-4,
+      "fulltext" : 0.027084
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-engineering-negative",
+    "groupId" : "negative-p2-empty-engineering",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.001875,
+    "timingsMs" : {
+      "query" : 5.84E-4
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-security-negative",
+    "groupId" : "negative-p2-unrelated-security",
+    "positionId" : 2,
+    "category" : "unrelated",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "NONE",
+    "elapsedMs" : 0.027583,
+    "timingsMs" : {
+      "query" : 0.001,
+      "format" : 4.58E-4,
+      "fulltext" : 0.02475
+    },
+    "violations" : 0
+  }, {
+    "id" : "p2-project_ux-negative",
+    "groupId" : "negative-p2-empty-project_ux",
+    "positionId" : 2,
+    "category" : "empty",
+    "expectedEmpty" : true,
+    "expectedSources" : [ ],
+    "actualSources" : [ ],
+    "rawVectorSources" : [ ],
+    "validatedVectorSources" : [ ],
+    "candidates" : [ ],
+    "retrievalType" : "EMPTY",
+    "fallbackReason" : "EMPTY_QUERY",
+    "elapsedMs" : 0.002,
+    "timingsMs" : {
+      "query" : 6.25E-4
+    },
+    "violations" : 0
+  } ],
+  "metrics" : {
+    "overall" : {
+      "requests" : 315,
+      "positive" : 285,
+      "final" : {
+        "recallAt5" : 0.631578947368421,
+        "hitAt5" : 0.631578947368421,
+        "mrr" : 0.5736842105263159,
+        "negativeErrors" : 0,
+        "negativeCount" : 30,
+        "negativeErrorRate" : 0.0
+      },
+      "rawVector" : {
+        "recallAt5" : 0.0,
+        "hitAt5" : 0.0,
+        "mrr" : 0.0,
+        "negativeErrors" : 0,
+        "negativeCount" : 30,
+        "negativeErrorRate" : 0.0
+      },
+      "validatedVector" : {
+        "recallAt5" : 0.0,
+        "hitAt5" : 0.0,
+        "mrr" : 0.0,
+        "negativeErrors" : 0,
+        "negativeCount" : 30,
+        "negativeErrorRate" : 0.0
+      },
+      "violations" : 0,
+      "retrievalTypes" : {
+        "EMPTY" : 132,
+        "FULLTEXT" : 183
+      },
+      "fallbackReasons" : {
+        "EMPTY_QUERY" : 15,
+        "NONE" : 300
+      },
+      "fallbackRate" : 0.047619047619047616
+    },
+    "position" : {
+      "1" : {
+        "requests" : 165,
+        "positive" : 150,
+        "final" : {
+          "recallAt5" : 0.62,
+          "hitAt5" : 0.62,
+          "mrr" : 0.57,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "rawVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "validatedVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 69,
+          "FULLTEXT" : 96
+        },
+        "fallbackReasons" : {
+          "EMPTY_QUERY" : 6,
+          "NONE" : 159
+        },
+        "fallbackRate" : 0.03636363636363636
+      },
+      "2" : {
+        "requests" : 150,
+        "positive" : 135,
+        "final" : {
+          "recallAt5" : 0.6444444444444445,
+          "hitAt5" : 0.6444444444444445,
+          "mrr" : 0.5777777777777777,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "rawVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "validatedVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 63,
+          "FULLTEXT" : 87
+        },
+        "fallbackReasons" : {
+          "EMPTY_QUERY" : 9,
+          "NONE" : 141
+        },
+        "fallbackRate" : 0.06
+      }
+    },
+    "category" : {
+      "dontknow" : {
+        "requests" : 57,
+        "positive" : 57,
+        "final" : {
+          "recallAt5" : 0.8947368421052632,
+          "hitAt5" : 0.8947368421052632,
+          "mrr" : 0.8333333333333335,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "rawVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "validatedVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 6,
+          "FULLTEXT" : 51
+        },
+        "fallbackReasons" : {
+          "NONE" : 57
+        },
+        "fallbackRate" : 0.0
+      },
+      "empty" : {
+        "requests" : 15,
+        "positive" : 0,
+        "final" : {
+          "recallAt5" : null,
+          "hitAt5" : null,
+          "mrr" : null,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "rawVector" : {
+          "recallAt5" : null,
+          "hitAt5" : null,
+          "mrr" : null,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "validatedVector" : {
+          "recallAt5" : null,
+          "hitAt5" : null,
+          "mrr" : null,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 15
+        },
+        "fallbackReasons" : {
+          "EMPTY_QUERY" : 15
+        },
+        "fallbackRate" : 1.0
+      },
+      "keyword" : {
+        "requests" : 57,
+        "positive" : 57,
+        "final" : {
+          "recallAt5" : 0.9473684210526315,
+          "hitAt5" : 0.9473684210526315,
+          "mrr" : 0.8859649122807018,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "rawVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "validatedVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 3,
+          "FULLTEXT" : 54
+        },
+        "fallbackReasons" : {
+          "NONE" : 57
+        },
+        "fallbackRate" : 0.0
+      },
+      "long" : {
+        "requests" : 57,
+        "positive" : 57,
+        "final" : {
+          "recallAt5" : 0.8947368421052632,
+          "hitAt5" : 0.8947368421052632,
+          "mrr" : 0.8333333333333335,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "rawVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "validatedVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 6,
+          "FULLTEXT" : 51
+        },
+        "fallbackReasons" : {
+          "NONE" : 57
+        },
+        "fallbackRate" : 0.0
+      },
+      "spoken" : {
+        "requests" : 57,
+        "positive" : 57,
+        "final" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "rawVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "validatedVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 57
+        },
+        "fallbackReasons" : {
+          "NONE" : 57
+        },
+        "fallbackRate" : 0.0
+      },
+      "synonym" : {
+        "requests" : 57,
+        "positive" : 57,
+        "final" : {
+          "recallAt5" : 0.42105263157894735,
+          "hitAt5" : 0.42105263157894735,
+          "mrr" : 0.3157894736842105,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "rawVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "validatedVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 0,
+          "negativeErrorRate" : null
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 30,
+          "FULLTEXT" : 27
+        },
+        "fallbackReasons" : {
+          "NONE" : 57
+        },
+        "fallbackRate" : 0.0
+      },
+      "unrelated" : {
+        "requests" : 15,
+        "positive" : 0,
+        "final" : {
+          "recallAt5" : null,
+          "hitAt5" : null,
+          "mrr" : null,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "rawVector" : {
+          "recallAt5" : null,
+          "hitAt5" : null,
+          "mrr" : null,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "validatedVector" : {
+          "recallAt5" : null,
+          "hitAt5" : null,
+          "mrr" : null,
+          "negativeErrors" : 0,
+          "negativeCount" : 15,
+          "negativeErrorRate" : 0.0
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 15
+        },
+        "fallbackReasons" : {
+          "NONE" : 15
+        },
+        "fallbackRate" : 0.0
+      }
+    },
+    "split" : {
+      "dev" : {
+        "requests" : 315,
+        "positive" : 285,
+        "final" : {
+          "recallAt5" : 0.631578947368421,
+          "hitAt5" : 0.631578947368421,
+          "mrr" : 0.5736842105263159,
+          "negativeErrors" : 0,
+          "negativeCount" : 30,
+          "negativeErrorRate" : 0.0
+        },
+        "rawVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 30,
+          "negativeErrorRate" : 0.0
+        },
+        "validatedVector" : {
+          "recallAt5" : 0.0,
+          "hitAt5" : 0.0,
+          "mrr" : 0.0,
+          "negativeErrors" : 0,
+          "negativeCount" : 30,
+          "negativeErrorRate" : 0.0
+        },
+        "violations" : 0,
+        "retrievalTypes" : {
+          "EMPTY" : 132,
+          "FULLTEXT" : 183
+        },
+        "fallbackReasons" : {
+          "EMPTY_QUERY" : 15,
+          "NONE" : 300
+        },
+        "fallbackRate" : 0.047619047619047616
+      }
+    }
+  },
+  "latencyMs" : {
+    "count" : 315,
+    "p50" : 2.097334,
+    "p99" : 8.776416,
+    "max" : 10.5795,
+    "p95" : 5.336
+  },
+  "phaseLatencyMs" : {
+    "format" : {
+      "count" : 300,
+      "p50" : 0.028792,
+      "p99" : 0.151916,
+      "max" : 0.286791,
+      "p95" : 0.087292
+    },
+    "fulltext" : {
+      "count" : 300,
+      "p50" : 2.108333,
+      "p99" : 8.448292,
+      "max" : 10.390292,
+      "p95" : 4.846333
+    },
+    "query" : {
+      "count" : 315,
+      "p50" : 0.012,
+      "p99" : 0.099041,
+      "max" : 5.011208,
+      "p95" : 0.055709
+    }
+  },
+  "hardware" : {
+    "os" : "Mac OS X",
+    "arch" : "aarch64",
+    "jvmMaxMemoryBytes" : 2147483648,
+    "processors" : 8
+  },
+  "externalOrConfigFaults" : 0,
+  "failureCount" : 0,
+  "measuredEmbeddingAttempts" : 0,
+  "noQualifiedFallbackRate" : 0.0,
+  "externalFaultFallbackRate" : 0.0,
+  "executionPassed" : true,
+  "status" : "COMPLETED",
+  "qualityAcceptance" : "NOT_EVALUATED_REQUIRES_COMPARISON_GATE"
+}

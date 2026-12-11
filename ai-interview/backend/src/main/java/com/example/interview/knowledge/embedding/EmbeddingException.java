@@ -17,6 +17,10 @@ public class EmbeddingException extends RuntimeException {
         this.error = error;
     }
 
+    private Long retryAfterMs;
+    public Long getRetryAfterMs() { return retryAfterMs; }
+    public EmbeddingException withRetryAfter(Long value) { retryAfterMs=value; return this; }
+
     public EmbeddingError getError() {
         return error;
     }

@@ -145,7 +145,7 @@ public class OpenAiCompatibleEmbeddingProvider implements EmbeddingProvider {
                     .onStatus(HttpStatusCode::isError, response -> response.bodyToMono(String.class)
                             .defaultIfEmpty("")
                             .map(b -> new WebClientResponseException(response.statusCode().value(),
-                                    "Embedding 服务 HTTP " + response.statusCode().value(), null,
+                                    "Embedding 服务 HTTP " + response.statusCode().value(), response.headers().asHttpHeaders(),
                                     b.getBytes(java.nio.charset.StandardCharsets.UTF_8), null)))
                     .bodyToMono(String.class)
                     .timeout(timeout)
@@ -256,7 +256,9 @@ public class OpenAiCompatibleEmbeddingProvider implements EmbeddingProvider {
             return new EmbeddingException(EmbeddingError.AUTH, "Embedding 鉴权失败 " + detail);
         }
         if (status == 429) {
-            return new EmbeddingException(EmbeddingError.RATE_LIMITED, "Embedding 限流 " + detail);
+            return new EmbeddingException(EmbeddingError.RATE_LIMITED, "Embedding 限流 " + detail)
+                    .withRetryAfter(com.example.interview.knowledge.service.KnowledgeIndexRetryPolicy.retryAfter(
+                        e.getHeaders() == null ? null : e.getHeaders().getFirst("Retry-After"), java.time.Instant.now()));
         }
         if (status == 400) {
             // 输入过长 / 含非法内容：明确失败并记录来源，不静默截断
@@ -266,7 +268,9 @@ public class OpenAiCompatibleEmbeddingProvider implements EmbeddingProvider {
             return new EmbeddingException(EmbeddingError.NOT_FOUND, "Embedding 端点或模型不存在 " + detail);
         }
         if (status >= 500) {
-            return new EmbeddingException(EmbeddingError.SERVER_ERROR, "Embedding 服务错误 " + detail);
+            return new EmbeddingException(EmbeddingError.SERVER_ERROR, "Embedding 服务错误 " + detail)
+                    .withRetryAfter(com.example.interview.knowledge.service.KnowledgeIndexRetryPolicy.retryAfter(
+                        e.getHeaders() == null ? null : e.getHeaders().getFirst("Retry-After"), java.time.Instant.now()));
         }
         return new EmbeddingException(EmbeddingError.BAD_REQUEST, "Embedding 请求被拒绝 " + detail);
     }

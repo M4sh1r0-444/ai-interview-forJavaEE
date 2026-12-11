@@ -18,6 +18,8 @@ import type {
   WeightsUpdatePayload,
 } from '@/types/admin'
 
+import type { IndexJob, IndexJobAccepted } from '@/types/knowledgeIndex'
+
 // ===== 看板 =====
 
 export function adminDashboard(): Promise<DashboardVO> {
@@ -152,6 +154,25 @@ export function adminCreateKnowledge(payload: KnowledgeUpsertPayload): Promise<K
 
 export function adminRebuildKnowledge(): Promise<{ rebuilt: boolean }> {
   return request<{ rebuilt: boolean }>({ url: '/api/admin/knowledge/rebuild', method: 'POST' })
+}
+
+export function adminRebuildVectorKnowledge(): Promise<IndexJobAccepted> {
+  return request<IndexJobAccepted>({ url: '/api/admin/knowledge/vector/rebuild', method: 'POST' })
+}
+
+export function adminGetKnowledgeIndexJob(jobId: number, signal?: AbortSignal): Promise<IndexJob> {
+  return request<IndexJob>({
+    url: `/api/admin/knowledge/index-jobs/${jobId}`,
+    method: 'GET',
+    signal,
+  })
+}
+
+export function adminRetryKnowledgeIndexJob(jobId: number): Promise<IndexJobAccepted> {
+  return request<IndexJobAccepted>({
+    url: `/api/admin/knowledge/index-jobs/${jobId}/retry`,
+    method: 'POST',
+  })
 }
 
 // ===== 用户管理 =====

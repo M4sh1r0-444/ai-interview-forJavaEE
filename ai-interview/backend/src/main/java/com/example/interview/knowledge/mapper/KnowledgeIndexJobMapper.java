@@ -13,6 +13,32 @@ import org.apache.ibatis.annotations.Update;
  */
 public interface KnowledgeIndexJobMapper extends BaseMapper<KnowledgeIndexJob> {
 
+    @Select("SELECT * FROM knowledge_index_job WHERE active_rebuild_key='ALL' FOR UPDATE")
+    KnowledgeIndexJob lockActiveRebuild();
+
+    @Select("SELECT * FROM knowledge_index_job WHERE id = #{id} FOR UPDATE")
+    KnowledgeIndexJob lockById(@Param("id") long id);
+
+    @Select("""
+            SELECT * FROM knowledge_index_job
+            WHERE status IN ('QUEUED','RUNNING') AND job_type IN ('REBUILD','INCREMENTAL','DELETE')
+            ORDER BY id LIMIT 100
+            """)
+    java.util.List<KnowledgeIndexJob> selectActiveWorkerJobs();
+
+    @Update("""
+            UPDATE knowledge_index_job SET status='RUNNING', started_at=COALESCE(started_at,NOW(3))
+            WHERE id=#{id} AND status='QUEUED'
+            """)
+    int startWorkerJob(@Param("id") long id);
+
+    @Update("""
+            UPDATE knowledge_index_job SET status='QUEUED', active_rebuild_key=#{key},
+              manual_retry_count=manual_retry_count+1, finished_at=NULL, error_code=NULL, error_summary=NULL
+            WHERE id=#{id} AND status='FAILED'
+            """)
+    int retryWorkerJob(@Param("id") long id, @Param("key") String key);
+
     @SelectProvider(type = OnlineKnowledgeSql.class, method = "manifest")
     KnowledgeIndexJob selectReadManifest(@Param("collection") String collection, @Param("timeoutMs") int timeoutMs);
 

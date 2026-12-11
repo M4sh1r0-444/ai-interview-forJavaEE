@@ -1,0 +1,516 @@
+{
+  "createdAt": "2026-12-01",
+  "datasetSha256": "771af5600bfcc9d79facfad70a408385202bdb3946c88163699e380a86587922",
+  "samples": 154,
+  "split": {
+    "dev": 105,
+    "test": 49
+  },
+  "categories": {
+    "keyword": 28,
+    "synonym": 28,
+    "spoken": 28,
+    "dontknow": 28,
+    "long": 28,
+    "unrelated": 5,
+    "empty": 5,
+    "cross_position": 4
+  },
+  "goldMethod": "读取实际 MySQL 44 条来源，按正文含义逐主题标注；未调用任何检索输出。MVCC 同时标注完整来源与速记来源。",
+  "sourceScope": {
+    "database": "ai_interview",
+    "enabledSources": 44,
+    "positions": [
+      {
+        "id": 1,
+        "name": "Java 后端开发工程师",
+        "model": {
+          "skills": [
+            {
+              "weight": 0.15,
+              "skillCode": "java_basics",
+              "skillName": "Java基础与面向对象",
+              "description": "集合、异常、面向对象设计",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "concurrency_jvm",
+              "skillName": "并发编程与JVM",
+              "description": "线程池、锁、JVM内存模型与调优",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "spring",
+              "skillName": "Spring生态",
+              "description": "IOC/AOP、事务、Spring Boot自动装配",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "mysql",
+              "skillName": "MySQL数据库",
+              "description": "索引、事务、SQL优化",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "redis_mq",
+              "skillName": "Redis与消息队列",
+              "description": "缓存三兄弟、持久化、MQ可靠投递",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "project_design",
+              "skillName": "项目与系统设计",
+              "description": "复杂度应对、架构权衡、排查思路",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.1,
+              "skillCode": "communication",
+              "skillName": "沟通表达",
+              "description": "结构化表达、协作与学习方法",
+              "requiredLevel": 65
+            }
+          ],
+          "scoreWeights": {
+            "total": {
+              "match": 0.1,
+              "content": 0.5,
+              "expression": 0.3,
+              "adaptability": 0.1
+            },
+            "content": {
+              "pace": null,
+              "depth": 0.25,
+              "logic": 0.2,
+              "match": 0.1,
+              "clarity": null,
+              "fluency": null,
+              "evidence": 0.15,
+              "technical": 0.3,
+              "confidence": null,
+              "completeness": null
+            },
+            "expression": {
+              "pace": 0.2,
+              "depth": null,
+              "logic": null,
+              "match": null,
+              "clarity": 0.3,
+              "fluency": 0.2,
+              "evidence": null,
+              "technical": null,
+              "confidence": 0.15,
+              "completeness": 0.15
+            }
+          }
+        }
+      },
+      {
+        "id": 2,
+        "name": "Web 前端开发工程师",
+        "model": {
+          "skills": [
+            {
+              "weight": 0.15,
+              "skillCode": "html_css_js",
+              "skillName": "HTML/CSS/JS基础",
+              "description": "盒模型、事件循环、闭包、ES6+",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "browser_network",
+              "skillName": "浏览器与网络",
+              "description": "渲染流程、同源策略、HTTP缓存",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "vue3",
+              "skillName": "Vue3框架",
+              "description": "响应式原理、组件通信、Pinia状态管理",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "engineering",
+              "skillName": "前端工程化",
+              "description": "Vite/Webpack、环境管理、构建发布",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "performance",
+              "skillName": "性能优化",
+              "description": "首屏、长列表、包体积优化",
+              "requiredLevel": 70
+            },
+            {
+              "weight": 0.1,
+              "skillCode": "security",
+              "skillName": "前端安全",
+              "description": "XSS/CSRF 原理与防御",
+              "requiredLevel": 65
+            },
+            {
+              "weight": 0.15,
+              "skillCode": "project_ux",
+              "skillName": "项目与交互实现",
+              "description": "组件设计、联调协作、适配方案",
+              "requiredLevel": 70
+            }
+          ],
+          "scoreWeights": {
+            "total": {
+              "match": 0.1,
+              "content": 0.5,
+              "expression": 0.3,
+              "adaptability": 0.1
+            },
+            "content": {
+              "depth": 0.25,
+              "logic": 0.2,
+              "match": 0.1,
+              "evidence": 0.15,
+              "technical": 0.3
+            },
+            "expression": {
+              "pace": 0.2,
+              "clarity": 0.3,
+              "fluency": 0.2,
+              "confidence": 0.15,
+              "completeness": 0.15
+            }
+          }
+        }
+      }
+    ]
+  },
+  "sources": [
+    {
+      "idAtAudit": 1,
+      "positionId": 1,
+      "skillTags": "java_basics",
+      "title": "面向对象三大特性的回答要点",
+      "contentHash": "101fe7a11deeee7012f159b992b4e4dd78fb895554d624994b2ee14bd1bf6d09"
+    },
+    {
+      "idAtAudit": 2,
+      "positionId": 1,
+      "skillTags": "java_basics",
+      "title": "HashMap 底层实现的高分回答框架",
+      "contentHash": "aad4e9e7c7236d673dcfbc653f72b446de0d47ecc91c6d7751526b55ca5c35b2"
+    },
+    {
+      "idAtAudit": 3,
+      "positionId": 1,
+      "skillTags": "java_basics",
+      "title": "ArrayList 与 LinkedList 的选型逻辑",
+      "contentHash": "34dfab58e1db9caf02827ce7b2e21993d281a792c59c82f42185d905470e42dd"
+    },
+    {
+      "idAtAudit": 4,
+      "positionId": 1,
+      "skillTags": "concurrency_jvm",
+      "title": "线程池核心参数与任务执行流程",
+      "contentHash": "6c1322478f8bee49047a832c8f6359be3b03b3f8d910816c74a8c96347226285"
+    },
+    {
+      "idAtAudit": 5,
+      "positionId": 1,
+      "skillTags": "concurrency_jvm",
+      "title": "synchronized 与 ReentrantLock 的对比",
+      "contentHash": "a07f413870f36de7edb85cc5ef1e86fa6f16709c8902a51857867e039accafe5"
+    },
+    {
+      "idAtAudit": 6,
+      "positionId": 1,
+      "skillTags": "concurrency_jvm",
+      "title": "JVM 内存区域划分与 OOM 定位",
+      "contentHash": "27063366e5c59061e1bda2352b09898b72445728bb8415bfe4ae4fd0da863a36"
+    },
+    {
+      "idAtAudit": 7,
+      "positionId": 1,
+      "skillTags": "spring",
+      "title": "Spring IOC 与依赖注入的回答要点",
+      "contentHash": "bc92f8ce7260280dc2b5ace0dce341a3a0266b6e082aa39f31100198ba925815"
+    },
+    {
+      "idAtAudit": 8,
+      "positionId": 1,
+      "skillTags": "spring",
+      "title": "Spring Bean 生命周期与作用域",
+      "contentHash": "eecf0e6dff7f50061c13bbfa9a9c50001fc9478590f15642f139408e16aa7f98"
+    },
+    {
+      "idAtAudit": 9,
+      "positionId": 1,
+      "skillTags": "spring",
+      "title": "Spring 事务传播行为与失效场景",
+      "contentHash": "2033912113e5d4e1756483b3529cddf85a07d3d0dbbda9e71349c7bd03bb26b2"
+    },
+    {
+      "idAtAudit": 10,
+      "positionId": 1,
+      "skillTags": "mysql",
+      "title": "MySQL 为什么用 B+ 树做索引",
+      "contentHash": "42613329c2dd79e2671829e10b9655643f944a5b22bd4d137fe09b9e53622502"
+    },
+    {
+      "idAtAudit": 11,
+      "positionId": 1,
+      "skillTags": "mysql",
+      "title": "索引失效场景与慢 SQL 排查方法",
+      "contentHash": "aafa432720f7a068d1bedb6db330129d1291b9ab0577c47cd94df8deec208998"
+    },
+    {
+      "idAtAudit": 12,
+      "positionId": 1,
+      "skillTags": "mysql",
+      "title": "MySQL 事务隔离级别与 MVCC",
+      "contentHash": "e4b8cf38f6efbc3ac9d5bc9a088108eb40dafc744acfc3353e7ba991ce52011d"
+    },
+    {
+      "idAtAudit": 13,
+      "positionId": 1,
+      "skillTags": "redis_mq",
+      "title": "缓存穿透、击穿、雪崩的区别与对策",
+      "contentHash": "00311f8ba6e341fbade345a1e585ebfba4440700398aab7416c5b8c890fbbc8f"
+    },
+    {
+      "idAtAudit": 14,
+      "positionId": 1,
+      "skillTags": "redis_mq",
+      "title": "Redis 持久化 RDB 与 AOF 的取舍",
+      "contentHash": "8ce23991dcc0d3d47e3fa01967558f8ed7e4053e9904c2005578d593fa58c760"
+    },
+    {
+      "idAtAudit": 15,
+      "positionId": 1,
+      "skillTags": "redis_mq",
+      "title": "消息积压百万条的处理思路",
+      "contentHash": "3ba9fff90f9d77a9763cff40429909cb0c23d0926abbfc336897e8bab385bb5a"
+    },
+    {
+      "idAtAudit": 16,
+      "positionId": 1,
+      "skillTags": "project_design",
+      "title": "秒杀场景防超卖的完整方案",
+      "contentHash": "5a45916436b2ab59657d267d30a61cd2b0b9449b59935a2656c28f9ea3e336f2"
+    },
+    {
+      "idAtAudit": 17,
+      "positionId": 1,
+      "skillTags": "project_design",
+      "title": "线上接口变慢的系统化排查思路",
+      "contentHash": "c4532e93f4ce42b9f7cdca2a7679577df7c67fc3fd54187f0cb9a0c793b77c6c"
+    },
+    {
+      "idAtAudit": 18,
+      "positionId": 1,
+      "skillTags": "project_design",
+      "title": "用户量增长一百倍后的瓶颈推演",
+      "contentHash": "e46fcaf3d086126b53e1beca2056d3b97dc1e5043d9249d280c1be457f0812db"
+    },
+    {
+      "idAtAudit": 19,
+      "positionId": 1,
+      "skillTags": "communication",
+      "title": "结构化表达：总分总与 STAR 法",
+      "contentHash": "03273f7c9b81d3f34a195b12954c74aa70486aec261ce7bc9c148da4c68a75d4"
+    },
+    {
+      "idAtAudit": 20,
+      "positionId": 1,
+      "skillTags": "communication",
+      "title": "技术分歧的沟通方法",
+      "contentHash": "856c62e179c19bf810d0cdeb28edc390222b18aa9ef49233138bc8e4e61ffd12"
+    },
+    {
+      "idAtAudit": 21,
+      "positionId": 1,
+      "skillTags": "communication",
+      "title": "压力应对与学习方法的高分回答",
+      "contentHash": "69f91df83acb50b91ba2c7a6d83b5d704036d596bfa37da9ec08a4d9d4353e90"
+    },
+    {
+      "idAtAudit": 22,
+      "positionId": 2,
+      "skillTags": "html_css_js",
+      "title": "盒模型与 box-sizing 的回答要点",
+      "contentHash": "3478e8d5b4beccf5e5c5814e3e45b27c3b80585db3ed0d4757912c5e955aa356"
+    },
+    {
+      "idAtAudit": 23,
+      "positionId": 2,
+      "skillTags": "html_css_js",
+      "title": "事件循环：宏任务与微任务的执行顺序",
+      "contentHash": "de515bfefb9354cbbe55c16547dc6ed1dc8504208b2c8386e2d55d461e162d2a"
+    },
+    {
+      "idAtAudit": 24,
+      "positionId": 2,
+      "skillTags": "html_css_js",
+      "title": "闭包的概念、应用与内存注意事项",
+      "contentHash": "1e936ae009acda1d58717a08681c3e1a2ff7835388b3bad8ba483999ab09ba0a"
+    },
+    {
+      "idAtAudit": 25,
+      "positionId": 2,
+      "skillTags": "browser_network",
+      "title": "从输入 URL 到页面渲染的完整链路",
+      "contentHash": "e4af4cecbcf901c7ddafa2bdfe2fd0a22f889b7967cc81450aed243e7357d807"
+    },
+    {
+      "idAtAudit": 26,
+      "positionId": 2,
+      "skillTags": "browser_network",
+      "title": "同源策略与 CORS 的工作机制",
+      "contentHash": "109e52004aaecf516b77faeadf56555e9405b04fe9c201b922d72d003c167bac"
+    },
+    {
+      "idAtAudit": 27,
+      "positionId": 2,
+      "skillTags": "browser_network",
+      "title": "HTTP 强缓存与协商缓存",
+      "contentHash": "1a39f6fdcf6864615d842659f18e83075e3398c18ad88161083ceb695c1cfdc2"
+    },
+    {
+      "idAtAudit": 28,
+      "positionId": 2,
+      "skillTags": "vue3",
+      "title": "Vue3 响应式原理：从 defineProperty 到 Proxy",
+      "contentHash": "698347d47f7c8af01165c58767f19fa52290e305e17dda03632e6bd1b924e01b"
+    },
+    {
+      "idAtAudit": 29,
+      "positionId": 2,
+      "skillTags": "vue3",
+      "title": "ref 与 reactive 的选择",
+      "contentHash": "2f4191b43d6a7ee64089016ff720da2d5a146cefe2b20356a5bf7a70ae7b7345"
+    },
+    {
+      "idAtAudit": 30,
+      "positionId": 2,
+      "skillTags": "vue3",
+      "title": "组件通信方式与状态管理的选型",
+      "contentHash": "2a8b66c79ff954ea7bb00a555bdc788efc8d9f3a26eda81d717436888bd0dcb6"
+    },
+    {
+      "idAtAudit": 31,
+      "positionId": 2,
+      "skillTags": "engineering",
+      "title": "Vite 为什么比 Webpack 快",
+      "contentHash": "515f3cfb0bd264434ebdd5406099cd276fabd8b2bb7d5bbc80c23803ebd004b4"
+    },
+    {
+      "idAtAudit": 32,
+      "positionId": 2,
+      "skillTags": "engineering",
+      "title": "环境变量管理与构建发布流程",
+      "contentHash": "0b1706975c54e5f8abf84a11d30b84ae7fa8a5f61a8c668462779a96da14916e"
+    },
+    {
+      "idAtAudit": 33,
+      "positionId": 2,
+      "skillTags": "performance",
+      "title": "首屏加载慢的测量与优化",
+      "contentHash": "e8893570088c17804e661de9787f4f91df47ad077687c04c37f6a13aa1ad4297"
+    },
+    {
+      "idAtAudit": 34,
+      "positionId": 2,
+      "skillTags": "performance",
+      "title": "长列表渲染卡顿的优化方案",
+      "contentHash": "daa3ba506ff50fbaf5168a2f05f7c3b2e150444e26f558748e3122cda595f487"
+    },
+    {
+      "idAtAudit": 35,
+      "positionId": 2,
+      "skillTags": "performance",
+      "title": "打包体积分析与瘦身",
+      "contentHash": "db9132f567572e6b6efd17149e9a8f583b1182fc3ee22ba50ac95b7e41b36abc"
+    },
+    {
+      "idAtAudit": 36,
+      "positionId": 2,
+      "skillTags": "security",
+      "title": "XSS 原理、类型与防御体系",
+      "contentHash": "b48c981dc493ea5aa970d4e0ed3d4c6c80575d8f8dc815fa93b00f071e922aea"
+    },
+    {
+      "idAtAudit": 37,
+      "positionId": 2,
+      "skillTags": "security",
+      "title": "CSRF 原理与防御",
+      "contentHash": "8881f9350943f4992331962fbc1df838a5c913ea660515c7548abb644c5e5711"
+    },
+    {
+      "idAtAudit": 38,
+      "positionId": 2,
+      "skillTags": "security",
+      "title": "前端登录态存储的权衡",
+      "contentHash": "6fb4efaccadc5d0c2676ee35a655423ce4f0913b4511076405d5449356522c15"
+    },
+    {
+      "idAtAudit": 39,
+      "positionId": 2,
+      "skillTags": "project_ux",
+      "title": "可复用组件的设计方法",
+      "contentHash": "f073fc7be72f9d72359756462e5fd4eeb96f6fa46e03a9faa1ad72e995de456b"
+    },
+    {
+      "idAtAudit": 40,
+      "positionId": 2,
+      "skillTags": "project_ux",
+      "title": "前后端联调的问题与规范治理",
+      "contentHash": "af6cfb663da17c6e5d8ea048137694f26c002a6c10b33750a2e67eb4225449e8"
+    },
+    {
+      "idAtAudit": 41,
+      "positionId": 2,
+      "skillTags": "project_ux",
+      "title": "多机型适配方案",
+      "contentHash": "289485d056af9803b7ee3bf085f216c90b4dc6ad11325609544de1847a33f30c"
+    },
+    {
+      "idAtAudit": 42,
+      "positionId": 2,
+      "skillTags": "project_ux",
+      "title": "复杂表单联动与输入性能优化",
+      "contentHash": "61a4d415ea20d46688b31f046ce59d0c2210fe9c4cb5df55e909281f10bbb9e8"
+    },
+    {
+      "idAtAudit": 43,
+      "positionId": 1,
+      "skillTags": "mysql",
+      "title": "事务隔离级别速记",
+      "contentHash": "181bd073fc3acaa746fcdb1887439374bb16d5dd818ca8e3bc74b6eaed56aebb"
+    },
+    {
+      "idAtAudit": 57,
+      "positionId": 1,
+      "skillTags": "mysql",
+      "title": "离线演练-知识片段-18155",
+      "contentHash": "3c48797dcbb8f6793fc57b7dc9f15d7ba531f6f293e348b67a786a6f716168ea"
+    }
+  ],
+  "gates": {
+    "heldoutFinalRecallAt5": 0.85,
+    "synonymSpokenRawVectorHitAt5": 0.9,
+    "improvementOverLegacyPercentagePoints": 10,
+    "legacyHighBaseline": 0.9,
+    "negativeFinalErrorRate": 0.05,
+    "violations": 0,
+    "stableP95Ms": 2500,
+    "normalIndexP95Ms": 30000
+  },
+  "holdoutViewed": false,
+  "thresholdSelected": false
+}

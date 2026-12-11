@@ -23,6 +23,7 @@ public enum ResultCode {
     RESUME_QUOTA_EXCEEDED(10010, "简历数量/频次超出限额", 200),
     // ---- 用户级 AI 服务配置（V9 个人中心）：业务失败 HTTP 200 ----
     AI_CONFIG_INVALID(10011, "AI 服务配置不合法", 200),
+    KNOWLEDGE_INDEX_BUSY(10012, "知识索引任务冲突或维护中", 200),
     PARAM_INVALID(40001, "参数校验失败", 400),
     PARAM_OUT_OF_RANGE(40002, "参数超出允许范围", 400),
     VERSION_CONFLICT(40003, "数据已被修改，请刷新后重试", 200),

@@ -6,6 +6,9 @@ import com.example.interview.knowledge.model.IndexManifest;
 import com.example.interview.knowledge.model.IndexReport;
 import com.example.interview.knowledge.service.IndexCommandException;
 import com.example.interview.knowledge.service.KnowledgeIndexService;
+import com.example.interview.knowledge.service.KnowledgeActivationService;
+import com.example.interview.knowledge.mapper.KnowledgeIndexJobMapper;
+import com.example.interview.knowledge.vector.VectorStore;
 import com.example.interview.knowledge.vector.VectorStoreException;
 import org.springframework.boot.SpringApplication;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -61,6 +64,7 @@ public final class RagIndexCli {
                 "mybatis-plus.global-config.banner", "false",   // 命令输出不混入 MyBatis-Plus 的 ASCII banner
                 // dev profile 默认对本包开 DEBUG，会把 SQL 参数（含知识内容）打到控制台；命令输出保持 INFO
                 "logging.level.com.example.interview", "INFO",
+                "logging.level.com.example.interview.knowledge.mapper", "INFO",
                 "rag.cli.enabled", "true"));
         return app;
     }
@@ -96,10 +100,22 @@ public final class RagIndexCli {
         // 写操作前显眼地给出实际生效的目标数据库，避免连错库而不自知（连接串不含密码）
         System.out.println("目标数据库：" + effectiveJdbcUrl(context)
                 + "（profile：" + String.join(",", context.getEnvironment().getActiveProfiles()) + "）");
+        if ("activate".equals(options.command) || "activation-check".equals(options.command)) {
+            var activation = new KnowledgeActivationService(service, context.getBean(KnowledgeIndexJobMapper.class),
+                    context.getBean(VectorStore.class), context.getBean(RagProperties.class), context.getBean(DataSource.class));
+            var result = activation.activate(options.longValue("job-id"), options.value("expected-old"),
+                    "true".equals(options.value("first-activation")),
+                    "true".equals(options.value("maintenance-confirmed")), "activation-check".equals(options.command));
+            writeReport(options.value("report"), result);
+            System.out.println(JsonUtils.toJson(result));
+            return Boolean.TRUE.equals(result.get("passed")) ? EXIT_OK : EXIT_FAILED;
+        }
         IndexReport report;
         if ("build".equals(options.command)) {
             report = service.build(new KnowledgeIndexService.BuildCommand(
                     options.value("collection"), options.longValue("resume-job-id")));
+        } else if ("cleanup".equals(options.command)) {
+            report = service.cleanup(options.value("collection"), "true".equals(options.value("apply")));
         } else if ("verify".equals(options.command)) {
             report = service.verify(options.value("collection"));
         } else {
@@ -218,7 +234,7 @@ public final class RagIndexCli {
         }
     }
 
-    private static void writeReport(String path, IndexReport report) {
+    static void writeReport(String path, Object report) {
         if (path == null || path.isBlank()) {
             return;
         }
@@ -242,7 +258,10 @@ public final class RagIndexCli {
                 用法：
                   rag_index.sh build --collection <物理collection> [--report <json>] [--resume-job-id <id>]
                   rag_index.sh verify --collection <collection> [--report <json>]
+                  rag_index.sh cleanup --collection <物理collection> [--dry-run | --apply] [--report <json>]
                   rag_index.sh alias-inspect --alias <alias> [--report <json>]
+                  rag_index.sh activate|activation-check --job-id <id> (--expected-old <collection>|--first-activation)
+                    --maintenance-confirmed [--report <json>]
                 其它 --key=value 参数（如 --spring.profiles.active=prod）原样透传给 Spring。""";
 
         private final String command;
@@ -258,11 +277,15 @@ public final class RagIndexCli {
                 throw new IllegalArgumentException("缺少命令");
             }
             Options options = new Options(args[0]);
-            Set<String> keyArgs = Set.of("collection", "report", "resume-job-id", "alias");
+            Set<String> keyArgs = Set.of("collection", "report", "resume-job-id", "alias", "job-id", "expected-old");
             for (int i = 1; i < args.length; i++) {
                 String arg = args[i];
                 if (!arg.startsWith("--")) {
                     throw new IllegalArgumentException("无法识别的参数：" + arg);
+                }
+                if (Set.of("--dry-run", "--apply", "--first-activation", "--maintenance-confirmed").contains(arg)) {
+                    options.values.put(arg.substring(2),"true");
+                    continue;
                 }
                 int eq = arg.indexOf('=');
                 String key = eq > 0 ? arg.substring(2, eq) : arg.substring(2);
@@ -278,8 +301,9 @@ public final class RagIndexCli {
                 }
             }
             String required = switch (options.command) {
-                case "build", "verify" -> "collection";
+                case "build", "verify", "cleanup" -> "collection";
                 case "alias-inspect" -> "alias";
+                case "activate", "activation-check" -> "job-id";
                 default -> throw new IllegalArgumentException("未知命令：" + options.command);
             };
             if (!options.values.containsKey(required)) {
@@ -288,6 +312,21 @@ public final class RagIndexCli {
             if (options.values.containsKey("resume-job-id")) {
                 options.longValue("resume-job-id");   // 用法错误在启动上下文、连接数据库之前就拒绝
             }
+            if (options.values.containsKey("job-id")) {
+                if (options.longValue("job-id") <= 0) throw new IllegalArgumentException("job-id 必须为正数");
+            }
+            boolean activation = Set.of("activate", "activation-check").contains(options.command);
+            if (activation && (options.values.containsKey("expected-old") == options.values.containsKey("first-activation")))
+                throw new IllegalArgumentException("必须指定 expected-old 或 first-activation，且互斥");
+            if (activation && !options.values.containsKey("maintenance-confirmed"))
+                throw new IllegalArgumentException("必须确认所有实例维护窗口 --maintenance-confirmed");
+            if (!activation && (options.values.containsKey("job-id") || options.values.containsKey("expected-old")
+                    || options.values.containsKey("first-activation") || options.values.containsKey("maintenance-confirmed")))
+                throw new IllegalArgumentException("激活选项只适用于 activate/activation-check");
+            if (options.values.containsKey("apply") && options.values.containsKey("dry-run"))
+                throw new IllegalArgumentException("--apply 与 --dry-run 互斥");
+            if (!"cleanup".equals(options.command) && (options.values.containsKey("apply") || options.values.containsKey("dry-run")))
+                throw new IllegalArgumentException("清理选项只适用于 cleanup");
             return options;
         }
 

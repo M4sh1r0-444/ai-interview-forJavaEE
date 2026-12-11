@@ -22,7 +22,7 @@ set -euo pipefail
 
 AI_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BACKEND_DIR="$AI_DIR/backend"
-MAIN_CLASS="com.example.interview.knowledge.cli.RagIndexCli"
+MAIN_CLASS="${RAG_CLI_MAIN_CLASS:-com.example.interview.knowledge.cli.RagIndexCli}"
 LAUNCHER="org.springframework.boot.loader.launch.PropertiesLauncher"
 FORCE_BUILD=0
 ENV_FILE=""
@@ -33,7 +33,10 @@ usage() {
 用法：bash ai-interview/qa/rag_index.sh [--build] [--env-file <file>] <命令> [选项]
   build --collection <物理collection> [--report <json>] [--resume-job-id <id>]
   verify --collection <collection> [--report <json>]
+  cleanup --collection <物理collection> [--dry-run | --apply] [--report <json>]
   alias-inspect --alias <alias> [--report <json>]
+  activate|activation-check --job-id <id> (--expected-old <collection>|--first-activation)
+    --maintenance-confirmed [--report <json>]
 USAGE
 }
 

@@ -53,7 +53,7 @@ public class QdrantVectorStore implements VectorStore {
     private static final String STATUS_ENABLED = "ENABLED";
     private static final List<String> META_FIELDS = List.of(
             "chunk_id", "source_version", "source_hash", "segment_no",
-            "index_version", "embedding_fingerprint");
+            "index_version", "embedding_fingerprint", "position_id", "status", "segment_text");
 
     /** collection 创建后、导入前必须建立的 payload 索引（字段 → 类型，顺序即创建顺序） */
     private static final Map<String, String> PAYLOAD_INDEXES = new LinkedHashMap<>();
@@ -211,6 +211,23 @@ public class QdrantVectorStore implements VectorStore {
         requireCompleted(result, "delete source");
     }
 
+    @Override
+    public void deleteSourceThroughVersion(String collection, long chunkId, long version, String hash, Deadline deadline) {
+        List<java.util.UUID> ids = scrollByChunk(collection, chunkId, background(deadline)).stream()
+            .filter(p -> p.sourceVersion() < version || (p.sourceVersion() == version && hash.equals(p.sourceHash())))
+            .map(PointMeta::id).toList();
+        deletePointIds(collection, ids, deadline);
+    }
+
+    @Override
+    public void deletePointIds(String collection, List<java.util.UUID> ids, Deadline deadline) {
+        validateName(collection);
+        for (int from=0; from<ids.size(); from+=BATCH_SIZE) {
+            deletePoints(collection, ids.subList(from,Math.min(from+BATCH_SIZE,ids.size())).stream()
+                .map(java.util.UUID::toString).toList(), background(deadline));
+        }
+    }
+
     private void deletePoints(String collection, List<String> ids, Duration timeout) {
         JsonNode result = exchange(HttpMethod.POST, "/collections/" + collection + "/points/delete?wait=true",
                 Map.of("points", ids), timeout, "delete points");
@@ -349,7 +366,10 @@ public class QdrantVectorStore implements VectorStore {
                 payload.path("source_hash").isTextual() ? payload.path("source_hash").asText() : null,
                 payload.path("segment_no").asInt(),
                 payload.path("index_version").isTextual() ? payload.path("index_version").asText() : null,
-                payload.path("embedding_fingerprint").isTextual() ? payload.path("embedding_fingerprint").asText() : null);
+                payload.path("embedding_fingerprint").isTextual() ? payload.path("embedding_fingerprint").asText() : null,
+                payload.path("position_id").isIntegralNumber() ? payload.path("position_id").asLong() : null,
+                payload.path("status").isTextual() ? payload.path("status").asText() : null,
+                payload.path("segment_text").isTextual() ? payload.path("segment_text").asText() : null);
     }
 
     // ==================== 别名 ====================
@@ -406,7 +426,7 @@ public class QdrantVectorStore implements VectorStore {
                     .onStatus(HttpStatusCode::isError, response -> response.bodyToMono(String.class)
                             .defaultIfEmpty("")
                             .map(b -> new WebClientResponseException(response.statusCode().value(),
-                                    "Qdrant HTTP " + response.statusCode().value(), null,
+                                    "Qdrant HTTP " + response.statusCode().value(), response.headers().asHttpHeaders(),
                                     b.getBytes(java.nio.charset.StandardCharsets.UTF_8), null)))
                     .bodyToMono(String.class)
                     .timeout(timeout)
@@ -447,7 +467,11 @@ public class QdrantVectorStore implements VectorStore {
                 if (status == 401 || status == 403) {
                     return new VectorStoreException(VectorStoreError.AUTH, "Qdrant 鉴权失败 " + detail);
                 }
-                return new VectorStoreException(VectorStoreError.SERVER_ERROR, "Qdrant " + what + " 被拒绝 " + detail);
+                return new VectorStoreException(status == 429 ? VectorStoreError.RATE_LIMITED :
+                        status >= 500 ? VectorStoreError.SERVER_ERROR : VectorStoreError.BAD_REQUEST,
+                        "Qdrant " + what + " 被拒绝 " + detail)
+                        .withRetryAfter(com.example.interview.knowledge.service.KnowledgeIndexRetryPolicy.retryAfter(
+                            w.getHeaders() == null ? null : w.getHeaders().getFirst("Retry-After"), java.time.Instant.now()));
             }
             if (t instanceof TimeoutException || t instanceof ReadTimeoutException) {
                 return new VectorStoreException(VectorStoreError.TIMEOUT,
@@ -464,7 +488,7 @@ public class QdrantVectorStore implements VectorStore {
     }
 
     private static boolean isAlreadyExists(VectorStoreException e) {
-        return e.getError() == VectorStoreError.SERVER_ERROR
+        return (e.getError() == VectorStoreError.SERVER_ERROR || e.getError() == VectorStoreError.BAD_REQUEST)
                 && e.getMessage() != null && e.getMessage().contains("already exists");
     }
 

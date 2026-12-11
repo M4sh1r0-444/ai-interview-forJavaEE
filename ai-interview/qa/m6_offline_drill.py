@@ -31,7 +31,7 @@ import m6_ai_quality_sampling as core  # noqa: E402  复用 api()/三档答案�
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1"
 core.BASE = BASE
-RESULT_PATH = os.path.join(HERE, "offline_drill_result.json")
+RESULT_PATH = os.environ.get("OFFLINE_DRILL_RESULT", os.path.join(HERE, "offline_drill_result.json"))
 
 CHECKS = []  # (名称, 是否通过, 说明)
 
@@ -260,14 +260,14 @@ def main():
     print("[6/7] WebSocket 推送", flush=True)
     ws_ok, ws_out, ws_note = ws_probe(token)
     if ws_ok is None:
-        check("WebSocket 首题推送", True, ws_note + "（跳过项不计失败）")
+        check("WebSocket 首题推送", not bool(os.environ.get("OFFLINE_DRILL_STRICT")), ws_note)
     else:
         check("WebSocket 首题推送", ws_ok, (ws_out.splitlines() or [""])[0])
 
     # ---- 汇总 ----
     print("[7/7] 汇总", flush=True)
     env = {}
-    env_path = os.path.join(HERE, "offline_drill_env.json")
+    env_path = os.environ.get("OFFLINE_DRILL_ENV", os.path.join(HERE, "offline_drill_env.json"))
     if os.path.exists(env_path):
         with open(env_path) as f:
             env = json.load(f)

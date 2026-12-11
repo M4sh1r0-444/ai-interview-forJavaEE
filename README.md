@@ -40,7 +40,7 @@
 | 安全 | Spring Security 6 + JWT (jjwt 0.12) | 无状态认证 + Redis 黑名单/限流 |
 | ORM | MyBatis-Plus 3.5.7 | boot3 starter；JSON 列 JacksonTypeHandler |
 | 数据库 | MySQL 8.0（utf8mb4 + FULLTEXT ngram） | 14 张业务表（基线 9 + 简历 2 + 用户 AI 配置 1 + 知识向量索引 2，另有 `interview_session` 可空加列） |
-| 向量库 | Qdrant v1.20.2（可选） | 知识向量索引副本，权威原文仍在 MySQL；默认 `rag.mode=fulltext` 不访问它（阶段一、二代码完成但环境待验证） |
+| 向量库 | Qdrant v1.20.2（可选） | 知识向量索引副本，权威原文仍在 MySQL；默认 `rag.mode=fulltext` 不访问它（阶段一、二、三代码完成但环境待验证） |
 | 缓存 | Redis 7 | token 黑名单、限流、推荐缓存 |
 | 实时 | Spring WebSocket | 面试过程推送 |
 | AI | OpenAI 兼容 Chat API / Mock | 默认 `ai.provider=mock` 离线可演示；qwen 模式含三级容错；用户级端点路由（V9） |
@@ -90,7 +90,7 @@
             └── main/resources/db/migration/  # Flyway V1~V10
 ```
 
-## 4. 当前进度（后端 M1~M6 + 增量 R1~R4 全部完成；前端 6/6；简历前端 RF1~RF5 完成；增量「向量 RAG 改造」阶段一、二代码完成但环境待验证）
+## 4. 当前进度（后端 M1~M6 + 增量 R1~R4 全部完成；前端 6/6；简历前端 RF1~RF5 完成；增量「向量 RAG 改造」阶段一、二、三代码完成但环境待验证）
 
 > 实时进度以 [`开发计划/AI模拟面试与能力提升平台_进度记录.md`](开发计划/AI模拟面试与能力提升平台_进度记录.md) 为准。
 > 系统设计（需求基线 + 简历分析与个性化面试 + 接口协议）见 [`开发计划/AI模拟面试与能力提升平台_开发方案.md`](开发计划/AI模拟面试与能力提升平台_开发方案.md)；
@@ -119,6 +119,7 @@
 | RF5 | 简历前端完整 E2E/契约/最终视觉收口（27/27 E2E、15/15 简历契约、18 张收口截图） | ✅ 2026-11-05 |
 | 向量 RAG 阶段一 | 基础设施与存量索引：V10、`RagProperties`、Embedding 客户端、切分、Qdrant 适配、批量索引命令（`mvn verify` 377/377、覆盖率 89.95%；真实 Qdrant 13/13） | 🔧 2026-11-30（代码完成但环境待验证：真实 Embedding 与实际库真实构建待 Key） |
 | 向量 RAG 阶段二 | 题目主导查询、向量召回与 MySQL 校验、有界全文降级、上下文/评分证据边界；真实 Qdrant + Stub 协议联调通过；verify 426 通过/14 跳过、行覆盖 90.49% | 🔧 2026-12-01（代码完成但环境待验证：真实 Embedding/语义质量待验证，默认仍 fulltext） |
+| 向量 RAG 阶段三 | 原文与索引任务原子提交、扫描/租约恢复、持久化重试、管理端进度/失败重试、CLI 过期 point 清理 | 🔧 2026-12-01（代码与隔离协议/UI/契约完成；真实 Embedding/正式部署待验证，默认 fulltext/worker=false） |
 
 **当前已交付（M1~M6 全部）：**
 
@@ -239,7 +240,7 @@ curl -s "$BASE/api/users/me/recommendations?positionId=1" -H "$AUTH"
 # node -e 'const ws=new WebSocket(`ws://127.0.0.1:8080/ws/interviews/'$SID'?token='$TOKEN'`);ws.onmessage=e=>console.log(e.data)'
 ```
 
-运行测试：`cd ai-interview/backend && mvn test`（使用独立测试库 `ai_interview_test`，不影响开发库；当前 377 用例全绿，其中 13 个真实 Qdrant 用例需 `RAG_QDRANT_IT=true` 才运行、否则跳过）。全量质量门禁：`mvn verify`（enforcer 限定 JDK [17,25) + JaCoCo 行覆盖率检查，核心代码 ≥60% 门禁固化，当前 89.95%，报告见 `backend/target/site/jacoco/`）。
+运行测试：`cd ai-interview/backend && mvn test`（使用独立测试库 `ai_interview_test`，不影响开发库；阶段三默认 469 项：452 通过、17 项按真实 Qdrant 开关跳过。显式 `RAG_QDRANT_IT=true` 后本轮 468 通过、1 项容器重启测试因未配置专用开关跳过）。全量质量门禁：`mvn verify`（enforcer 限定 JDK [17,25) + JaCoCo 行覆盖率检查，核心代码 ≥60% 门禁固化，当前 90.53%，报告见 `backend/target/site/jacoco/`）。
 
 **切换真实大模型**（可选，默认 mock 离线可演示）：
 
@@ -275,3 +276,12 @@ docker compose down           # 收栈（卷保留；正式栈与 dev 栈共用 
 > 课程：JavaEE 课程设计 · 项目：AI 模拟面试与能力提升平台 · 后端交付（Spring Boot 3.3 单体）
 
 阶段二最新后端验收（2026-12-01）：JDK 17 `mvn -B -o verify` **BUILD SUCCESS：440 项测试，426 项通过、14 项按显式 Qdrant 开关跳过，0 失败/0 错误**；JaCoCo 报告总体行覆盖 **90.49%**，原有 ≥60% 门禁通过，后端 jar 打包成功。 真实 Qdrant + Stub 验证报告见 [p2-integration.json](ai-interview/qa/rag/p2-integration.json)；真实 Embedding 与语义质量仍待验证，默认保持 fulltext。
+
+
+阶段三最新验收（2026-12-01）：可靠后台索引与管理端已交付，继续使用 V10，未切正式别名。含真实 Qdrant 的最终 `mvn -B -o verify` **468 通过/1 容器重启测试跳过，0 失败**，行覆盖 **90.53%**；前端 **343 单测**、构建与格式检查通过，新管理流程 E2E 与 **5/5 向量契约**通过。真实 Embedding 与语义质量待阶段四验证。实现范围、命令和隔离环境证据见[第三阶段交接](开发计划/向量RAG改造/阶段三_索引任务与管理端.md#7-阶段交接记录)。
+
+### 向量 RAG 第四阶段
+
+已交付 154 条冻结评测样本、复用 Java 实际检索组件的三模式评测 CLI、开发集标定/留出质量门禁、独立离线演练，以及带维护检查和逐来源对账的 alias 激活/回滚命令。入口：[评测说明](ai-interview/qa/rag/README.md)、[迁移与回滚手册](ai-interview/qa/rag/迁移与回滚手册.md)、[阶段四交接](开发计划/向量RAG改造/阶段四_评测迁移与最终验收.md)。
+
+默认继续 `RAG_MODE=fulltext`、`RAG_INDEX_WORKER_ENABLED=false`。当前缺真实平台 Embedding 配置，真实阈值、留出质量、真实向量延迟/资源和正式环境切换尚未验收；本地 Stub 只用于协议与故障恢复证据。

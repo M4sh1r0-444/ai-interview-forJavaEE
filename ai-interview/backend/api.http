@@ -511,3 +511,57 @@ Content-Type: application/json
 ### AC-04 清除配置：data {deleted:true}；幂等；清除后回平台默认
 DELETE {{BASE}}/api/users/me/ai-config
 Authorization: Bearer {{TOKEN}}
+
+### EMB-01 管理员查询平台 Embedding 配置：环境配置或页面保存配置，密钥只回掩码
+GET {{BASE}}/api/admin/ai-config/embedding
+Authorization: Bearer {{ADMIN_TOKEN}}
+
+### EMB-02 保存共享 Embedding 配置：完整端点、模型、维度；Key 留空保留当前有效值
+PUT {{BASE}}/api/admin/ai-config/embedding
+Authorization: Bearer {{ADMIN_TOKEN}}
+Content-Type: application/json
+
+{"apiUrl":"https://embedding.example.com/v1/embeddings","apiKey":"replace-with-your-key","model":"text-embedding-v4","dimensions":1024}
+
+### EMB-03 测试连通性和向量维度，不保存表单内容
+POST {{BASE}}/api/admin/ai-config/embedding/test
+Authorization: Bearer {{ADMIN_TOKEN}}
+Content-Type: application/json
+
+{"apiUrl":"https://embedding.example.com/v1/embeddings","model":"text-embedding-v4","dimensions":1024}
+
+### EMB-04 清除页面配置并恢复环境值
+DELETE {{BASE}}/api/admin/ai-config/embedding
+Authorization: Bearer {{ADMIN_TOKEN}}
+
+### RAG-P3 创建知识：code=0 表示原文已保存；indexStatus=PENDING/NOT_CONFIGURED，indexJobId 为后台任务 ID
+POST {{BASE}}/api/admin/knowledge
+Authorization: Bearer {{ADMIN_TOKEN}}
+Content-Type: application/json
+
+{"positionId":1,"title":"缓存击穿处理","content":"热点缓存失效时可采用互斥锁重建或逻辑过期，减少数据库并发压力。","keywords":"缓存击穿,互斥锁,逻辑过期","skillTags":"redis_mq"}
+
+### RAG-P3 全量向量构建：返回 QUEUED 与服务端生成的 targetCollection，不切 alias
+POST {{BASE}}/api/admin/knowledge/vector/rebuild
+Authorization: Bearer {{ADMIN_TOKEN}}
+
+### RAG-P3 将 jobId 替换为上一步 data.jobId 或新增知识的 data.indexJobId
+@jobId = 1
+GET {{BASE}}/api/admin/knowledge/index-jobs/{{jobId}}
+Authorization: Bearer {{ADMIN_TOKEN}}
+
+### RAG-P3 仅 FAILED job 可重试；成功 task 不重新执行，profile 与目标保持原快照
+POST {{BASE}}/api/admin/knowledge/index-jobs/{{jobId}}/retry
+Authorization: Bearer {{ADMIN_TOKEN}}
+
+### RAG-P3 已有重建存活/worker=false/维护窗口时：HTTP 200 + code=10012（缺完整配置为 HTTP 400/code=40002）
+POST {{BASE}}/api/admin/knowledge/vector/rebuild
+Authorization: Bearer {{ADMIN_TOKEN}}
+
+### RAG-P3 学生调用新增接口：HTTP 403/code=40301
+GET {{BASE}}/api/admin/knowledge/index-jobs/{{jobId}}
+Authorization: Bearer {{TOKEN}}
+
+### RAG-P3 未知 job：HTTP 200/code=40401
+GET {{BASE}}/api/admin/knowledge/index-jobs/9223372036854775807
+Authorization: Bearer {{ADMIN_TOKEN}}

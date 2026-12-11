@@ -33,7 +33,7 @@ public class AiConfigVO {
     }
 
     /** 掩码规则：长度 >8 取前 4 + **** + 后 4，否则全掩码。 */
-    static String mask(String key) {
+    public static String mask(String key) {
         if (key == null || key.isEmpty()) {
             return null;
         }

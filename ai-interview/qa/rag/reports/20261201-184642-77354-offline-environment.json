@@ -1,0 +1,27 @@
+{
+  "project": "rag-offline-20261201-184642-77354",
+  "port": 18086,
+  "internalNetwork": true,
+  "coreServices": [
+    "mysql",
+    "redis",
+    "qdrant",
+    "backend",
+    "frontend",
+    "rag-counter"
+  ],
+  "volumes": {
+    "frontend-dist": "rag-offline-20261201-184642-77354_frontend-dist",
+    "mysql-data": "rag-offline-20261201-184642-77354_mysql-data",
+    "qdrant-data": "rag-offline-20261201-184642-77354_qdrant-data",
+    "redis-data": "rag-offline-20261201-184642-77354_redis-data",
+    "uploads": "rag-offline-20261201-184642-77354_uploads"
+  },
+  "startupVectorClientCalls": 0,
+  "mode": "fulltext",
+  "worker": false,
+  "aiProvider": "mock",
+  "vectorClientCalls": 0,
+  "qdrantStoppedDuringBusiness": true,
+  "healthWhileQdrantDown": true
+}

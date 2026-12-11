@@ -3,7 +3,14 @@ import { computed, nextTick, onMounted, reactive, ref } from 'vue'
 import { CircleCheck, InfoFilled, MagicStick, RefreshRight } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox, type FormInstance, type FormRules } from 'element-plus'
 
-import { adminCreateKnowledge, adminListPositions, adminRebuildKnowledge } from '@/api/admin'
+import {
+  adminCreateKnowledge,
+  adminListPositions,
+  adminRebuildKnowledge,
+  adminRebuildVectorKnowledge,
+} from '@/api/admin'
+import KnowledgeIndexJobPanel from '@/components/admin/KnowledgeIndexJobPanel.vue'
+import type { IndexJobStatus } from '@/types/knowledgeIndex'
 import { errorMessage, isBizError } from '@/api/http'
 import AppPageHeader from '@/components/common/AppPageHeader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
@@ -19,6 +26,33 @@ import { formatDateTime } from '@/utils/format'
  * 现状后端只有「新增片段 + 重建 FULLTEXT 索引」两个接口，没有列表/编辑/删除；
  * 本页不伪造列表，明确说明能力边界，新增成功回显关键字/技能/岗位。
  */
+const vectorJobId = ref<number | null>(null)
+const lookupJobId = ref<number | undefined>()
+const vectorSubmitting = ref(false)
+const vectorActive = ref(false)
+const vectorError = ref('')
+function vectorStatus(status: IndexJobStatus) {
+  vectorActive.value = ['QUEUED', 'RUNNING'].includes(status)
+}
+function lookupJob() {
+  if (!lookupJobId.value || !Number.isInteger(lookupJobId.value)) return
+  vectorJobId.value = lookupJobId.value
+}
+async function rebuildVector() {
+  if (vectorSubmitting.value || vectorActive.value) return
+  vectorSubmitting.value = true
+  vectorError.value = ''
+  try {
+    const accepted = await adminRebuildVectorKnowledge()
+    vectorJobId.value = accepted.jobId
+    vectorActive.value = true
+  } catch (cause) {
+    vectorError.value = errorMessage(cause, '向量构建请求失败')
+  } finally {
+    vectorSubmitting.value = false
+  }
+}
+
 const positions = ref<PositionAdminVO[]>([])
 const positionsLoading = ref(true)
 const positionsError = ref<unknown>(null)
@@ -209,7 +243,7 @@ async function submit(): Promise<void> {
       ...(form.difficulty != null ? { difficulty: form.difficulty } : {}),
     })
     created.value = chunk
-    ElMessage.success('知识片段已新增，已进入检索词典；下一场面试即可命中')
+    ElMessage.success('知识片段已保存，可通过全文检索召回；向量状态见下方任务')
     resetForm()
   } catch (cause) {
     formError.value = errorMessage(cause, '知识片段新增失败，请稍后重试')
@@ -255,10 +289,7 @@ onMounted(loadPositions)
 
 <template>
   <div class="knowledge-page admin-page" data-testid="knowledge-page">
-    <AppPageHeader
-      title="知识库"
-      description="新增知识片段并重建 FULLTEXT 索引；片段会参与关键词检索并注入评分/出题 Prompt。"
-    >
+    <AppPageHeader title="知识库" description="保存知识片段、维护全文索引与跟踪向量构建任务。">
       <template #actions>
         <el-button
           :icon="RefreshRight"
@@ -266,7 +297,7 @@ onMounted(loadPositions)
           data-testid="knowledge-rebuild"
           @click="rebuild"
         >
-          重建索引
+          重建全文索引
         </el-button>
       </template>
     </AppPageHeader>
@@ -276,8 +307,7 @@ onMounted(loadPositions)
       <div>
         <strong>RAG 链路与本页能力边界</strong>
         <div>
-          学生作答 → KeywordExtractor 提取关键词 → FULLTEXT 检索 Top5 片段 → 注入评分/追问
-          Prompt。当前版本后端<b>没有知识片段列表/编辑/删除接口</b>，本页只提供新增与重建索引，
+          知识支持全文检索与向量优先检索，向量不可用时回退全文。当前版本后端<b>没有知识片段列表/编辑/删除接口</b>，本页只提供新增与重建索引，
           不展示假列表；如需列表能力请另行立项后端变更（D33 / R-F11）。
         </div>
       </div>
@@ -430,7 +460,7 @@ onMounted(loadPositions)
 
         <div class="knowledge-form-footer">
           <span class="admin-dialog-footer__hint">
-            保存后立即刷新检索词典；建议随后执行一次「重建索引」
+            原文保存后即可通过全文检索召回；向量索引由后台任务处理
           </span>
           <div>
             <el-button text @click="resetForm">清空</el-button>
@@ -454,9 +484,13 @@ onMounted(loadPositions)
             <el-icon :size="20" class="knowledge-success__icon"><CircleCheck /></el-icon>
             <div>
               <h3>新增成功</h3>
-              <p>已进入检索词典，下一场面试即可命中。</p>
+              <p>原文已保存，可通过全文检索召回。</p>
             </div>
           </div>
+          <KnowledgeIndexJobPanel v-if="created.indexJobId" :job-id="created.indexJobId" source />
+          <p v-else data-testid="knowledge-index-not-configured">
+            未配置向量索引，原文已保存；可在后续全量构建中补齐。
+          </p>
           <dl class="knowledge-success__meta">
             <div>
               <dt>ID</dt>
@@ -482,6 +516,22 @@ onMounted(loadPositions)
         <GlassPanel v-else class="knowledge-side__placeholder">
           <h3>成功回显区</h3>
           <p>新增成功后，这里会展示片段 ID、岗位、技能与关键词，便于确认落库结果。</p>
+        </GlassPanel>
+
+        <GlassPanel class="knowledge-vector-card">
+          <h3>向量索引任务</h3>
+          <p>全量构建写入独立索引，完成后需执行迁移切换流程。</p>
+          <el-button
+            data-testid="knowledge-vector-rebuild"
+            :loading="vectorSubmitting"
+            :disabled="vectorActive"
+            @click="rebuildVector"
+            >构建向量索引</el-button
+          >
+          <p v-if="vectorError" role="alert">{{ vectorError }}</p>
+          <el-input-number v-model="lookupJobId" :min="1" :precision="0" aria-label="索引任务 ID" />
+          <el-button data-testid="knowledge-vector-lookup" @click="lookupJob">查询任务</el-button>
+          <KnowledgeIndexJobPanel v-if="vectorJobId" :job-id="vectorJobId" @status="vectorStatus" />
         </GlassPanel>
 
         <GlassPanel class="knowledge-rebuild-card">

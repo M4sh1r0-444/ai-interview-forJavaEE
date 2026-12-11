@@ -32,6 +32,17 @@ public class FulltextKnowledgeRetriever {
         return loose == null || loose.equals(strict) ? hits : query(request.positionId(), loose, deadline);
     }
 
+    /** Pre-vector answer-only baseline: extract from the entire answer, strict AND then loose OR. */
+    public List<KnowledgeRetrievalHit> retrieveLegacy(Long positionId, String answerText, Deadline deadline) {
+        List<String> terms = keywords.extractCached(answerText);
+        String strict = keywords.buildBooleanQuery(terms);
+        if (strict == null) return List.of();
+        List<KnowledgeRetrievalHit> hits = query(positionId, strict, deadline);
+        if (!hits.isEmpty()) return hits;
+        String loose = keywords.buildLooseQuery(terms);
+        return loose == null || loose.equals(strict) ? hits : query(positionId, loose, deadline);
+    }
+
     public List<KnowledgeRetrievalHit> query(Long positionId, String booleanQuery, Deadline deadline) {
         if (positionId == null || positionId <= 0 || booleanQuery == null || booleanQuery.isBlank()) return List.of();
         return RagSqlDeadline.call(deadline, () -> mapper.searchFulltextBounded(positionId, booleanQuery,

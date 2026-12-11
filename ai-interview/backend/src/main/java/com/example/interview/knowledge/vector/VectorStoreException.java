@@ -17,6 +17,10 @@ public class VectorStoreException extends RuntimeException {
         this.error = error;
     }
 
+    private Long retryAfterMs;
+    public Long getRetryAfterMs() { return retryAfterMs; }
+    public VectorStoreException withRetryAfter(Long value) { retryAfterMs=value; return this; }
+
     public VectorStoreError getError() {
         return error;
     }

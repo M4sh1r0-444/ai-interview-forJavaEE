@@ -18,6 +18,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const BASE = (process.env.CONTRACT_BASE_URL || 'http://127.0.0.1:18080').replace(/\/$/, '')
+const RAG_CHECKS = process.env.CONTRACT_RAG_CHECKS === 'true'
 const OUT = path.resolve('artifacts/contract-check.json')
 const RUN = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`
 const PASSWORD = 'Contract@123456'
@@ -45,6 +46,9 @@ const ctx = {
   textSessionId: null,
   audioSessionId: null,
   audioMessageId: null,
+  knowledgeId: null,
+  knowledgeJobId: null,
+  vectorRebuild: null,
   questionId: null,
   positionId: null,
   resourceId: null,
@@ -268,6 +272,9 @@ async function main() {
   await check('01', '注册返回 UserVO（不含 token）', 'POST', '/api/auth/register', async () => {
     const response = await http('POST', '/api/auth/register', {
       body: {
+        knowledgeId: ctx.knowledgeId,
+        knowledgeJobId: ctx.knowledgeJobId,
+        vectorRebuild: ctx.vectorRebuild,
         username: STUDENT.username,
         password: STUDENT.password,
         realName: 'E2E 契约学生',
@@ -765,7 +772,15 @@ async function main() {
     assertCode(response, 0)
     const data = assertData(response)
     assert(isNumber(data.id) && data.title === KNOWLEDGE_TITLE, '知识片段回显不符')
-    return { id: data.id, title: data.title }
+    assert(['NOT_CONFIGURED', 'PENDING'].includes(data.indexStatus), '创建知识缺少索引状态')
+    ctx.knowledgeId = data.id
+    ctx.knowledgeJobId = data.indexJobId
+    return {
+      id: data.id,
+      title: data.title,
+      indexStatus: data.indexStatus,
+      indexJobId: data.indexJobId,
+    }
   })
 
   await check('27', '重建知识索引', 'POST', '/api/admin/knowledge/rebuild', async () => {
@@ -776,6 +791,126 @@ async function main() {
     assert(data.rebuilt === true, 'rebuilt 不为 true')
     return { rebuilt: data.rebuilt }
   })
+
+  if (!RAG_CHECKS) {
+    console.log('向量检查未启用（CONTRACT_RAG_CHECKS=false），跳过，不计入通过数。')
+  } else {
+    async function awaitIndexJob(id) {
+      const until = Date.now() + 120_000
+      while (Date.now() < until) {
+        const response = await http('GET', `/api/admin/knowledge/index-jobs/${id}`, {
+          token: ctx.adminToken,
+        })
+        assertHttp(response, 200)
+        assertCode(response, 0)
+        const job = assertData(response)
+        assert(
+          job.total ===
+            job.pending + job.running + job.retryWait + job.succeeded + job.failed + job.skipped,
+          '来源计数不一致',
+        )
+        if (['SUCCEEDED', 'FAILED', 'CANCELLED'].includes(job.status)) return job
+        await sleep(1000)
+      }
+      throw new Error(`任务 #${id} 未在 120 秒内进入终态，后台可能继续运行`)
+    }
+    await check(
+      'RAG01',
+      '新增知识异步索引与来源计数',
+      'GET',
+      '/api/admin/knowledge/index-jobs/{jobId}',
+      async () => {
+        assert(isNumber(ctx.knowledgeJobId), '未配置向量任务，需显式开启 worker 与平台向量配置')
+        const job = await awaitIndexJob(ctx.knowledgeJobId)
+        assert(
+          job.status === 'SUCCEEDED' && job.total === 1 && job.succeeded === 1,
+          '新增来源索引未成功',
+        )
+        return job
+      },
+    )
+    await check(
+      'RAG02',
+      '独立全量构建受理与终态',
+      'POST',
+      '/api/admin/knowledge/vector/rebuild',
+      async () => {
+        const response = await http('POST', '/api/admin/knowledge/vector/rebuild', {
+          token: ctx.adminToken,
+        })
+        assertHttp(response, 200)
+        assertCode(response, 0)
+        const accepted = assertData(response)
+        ctx.vectorRebuild = accepted
+        assert(
+          accepted.jobType === 'REBUILD' && accepted.status === 'QUEUED',
+          '必须返回异步受理状态',
+        )
+        assert(
+          isString(accepted.targetCollection) &&
+            accepted.targetCollection.endsWith(`_j${accepted.jobId}`),
+          '目标须为服务端生成的独立 collection',
+        )
+        const conflict = await http('POST', '/api/admin/knowledge/vector/rebuild', {
+          token: ctx.adminToken,
+        })
+        assertHttp(conflict, 200)
+        assertCode(conflict, 10012)
+        const job = await awaitIndexJob(accepted.jobId)
+        assert(job.status === 'SUCCEEDED' && job.scanCompleted, '全量构建未成功')
+        return job
+      },
+    )
+    await check(
+      'RAG03',
+      '成功任务拒绝重试',
+      'POST',
+      '/api/admin/knowledge/index-jobs/{jobId}/retry',
+      async () => {
+        assert(ctx.vectorRebuild, '缺少本次全量构建')
+        const response = await http(
+          'POST',
+          `/api/admin/knowledge/index-jobs/${ctx.vectorRebuild.jobId}/retry`,
+          { token: ctx.adminToken },
+        )
+        assertHttp(response, 200)
+        assertCode(response, 10012)
+        return { code: response.json.code }
+      },
+    )
+    await check(
+      'RAG04',
+      '未知任务使用业务 40401',
+      'GET',
+      '/api/admin/knowledge/index-jobs/{jobId}',
+      async () => {
+        const response = await http('GET', '/api/admin/knowledge/index-jobs/9223372036854775807', {
+          token: ctx.adminToken,
+        })
+        assertHttp(response, 200)
+        assertCode(response, 40401)
+        return { code: response.json.code }
+      },
+    )
+    await check(
+      'RAG05',
+      '学生隔离全部向量任务接口',
+      'GET/POST',
+      '/api/admin/knowledge/*',
+      async () => {
+        for (const [method, endpoint] of [
+          ['POST', '/api/admin/knowledge/vector/rebuild'],
+          ['GET', '/api/admin/knowledge/index-jobs/1'],
+          ['POST', '/api/admin/knowledge/index-jobs/1/retry'],
+        ]) {
+          const response = await http(method, endpoint, { token: ctx.studentToken })
+          assertHttp(response, 403)
+          assertCode(response, 40301)
+        }
+        return { code: 40301, endpoints: 3 }
+      },
+    )
+  }
 
   await check('31', '新增岗位（技能权重和=1）', 'POST', '/api/admin/positions', async () => {
     const response = await http('POST', '/api/admin/positions', {
@@ -1395,9 +1530,18 @@ async function main() {
       total: resumeResults.length,
       passed: resumeResults.filter((i) => i.ok).length,
     },
+    ragChecks: {
+      enabled: RAG_CHECKS,
+      status: RAG_CHECKS ? 'EXECUTED' : 'SKIPPED',
+      total: results.filter((i) => i.id.startsWith('RAG')).length,
+      passed: results.filter((i) => i.id.startsWith('RAG') && i.ok).length,
+    },
     errorCodes: { total: errorResults.length, passed: errorResults.filter((i) => i.ok).length },
     failed: failed.length,
     temporaryData: {
+      knowledgeId: ctx.knowledgeId,
+      knowledgeJobId: ctx.knowledgeJobId,
+      vectorRebuild: ctx.vectorRebuild,
       username: STUDENT.username,
       positionCode: POSITION_CODE,
       questionId: ctx.questionId,
@@ -1417,6 +1561,9 @@ async function main() {
 
   console.log('\n================ 契约检查汇总 ================')
   console.log(`REST 接口：${summary.endpoints.passed}/${summary.endpoints.total}`)
+  console.log(
+    `向量契约：${summary.ragChecks.enabled ? `${summary.ragChecks.passed}/${summary.ragChecks.total}` : '未启用（跳过）'}`,
+  )
   console.log(`简历契约：${summary.resumeChecks.passed}/${summary.resumeChecks.total}`)
   console.log(`错误码：  ${summary.errorCodes.passed}/${summary.errorCodes.total}`)
   console.log(`失败：    ${summary.failed}`)

@@ -335,7 +335,9 @@ class QdrantVectorStoreTest {
         fake.overrideStatus = 403;
         assertError(VectorStoreError.AUTH, () -> store.count("kb", Deadline.unbounded()));
         fake.overrideStatus = 400;
-        assertError(VectorStoreError.SERVER_ERROR, () -> store.count("kb", Deadline.unbounded()));
+        assertError(VectorStoreError.BAD_REQUEST, () -> store.count("kb", Deadline.unbounded()));
+        fake.overrideStatus = 429;
+        assertError(VectorStoreError.RATE_LIMITED, () -> store.count("kb", Deadline.unbounded()));
         fake.overrideStatus = 503;
         assertError(VectorStoreError.SERVER_ERROR, () -> store.count("kb", Deadline.unbounded()));
     }

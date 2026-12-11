@@ -35,7 +35,9 @@ import org.springframework.context.annotation.Import;
         TransactionAutoConfiguration.class,
         FlywayAutoConfiguration.class,
         MybatisPlusAutoConfiguration.class})
-@Import({RagClientConfig.class, RagIndexConfig.class})
-@MapperScan("com.example.interview.knowledge.mapper")
+@Import({RagClientConfig.class, RagIndexConfig.class,
+        com.example.interview.aiconfig.service.EmbeddingConfigService.class,
+        com.example.interview.common.util.SecretCipher.class})
+@MapperScan({"com.example.interview.knowledge.mapper", "com.example.interview.aiconfig.mapper"})
 class RagIndexCliConfig {
 }

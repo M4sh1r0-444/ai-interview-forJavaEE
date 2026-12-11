@@ -1,0 +1,132 @@
+{
+  "baseUrl": "http://127.0.0.1:18083",
+  "startedAt": "2026-12-01T06:44:29.772Z",
+  "finishedAt": "2026-12-01T06:44:37.754Z",
+  "endpoints": {
+    "total": 39,
+    "passed": 39
+  },
+  "resumeChecks": {
+    "total": 15,
+    "passed": 15
+  },
+  "ragChecks": {
+    "enabled": true,
+    "status": "EXECUTED",
+    "total": 5,
+    "passed": 5
+  },
+  "errorCodes": {
+    "total": 7,
+    "passed": 7
+  },
+  "failed": 0,
+  "temporaryData": {
+    "knowledgeId": 45,
+    "knowledgeJobId": 4,
+    "vectorRebuild": {
+      "jobId": 5,
+      "jobType": "REBUILD",
+      "status": "QUEUED",
+      "targetCollection": "knowledge_p3-qa-20261201-1440_j5",
+      "indexVersion": "p3-qa-20261201-1440"
+    },
+    "username": "e2e_contract_mx4c0hcc2eu5",
+    "positionCode": "E2E_CONTRACT_MX4C0HCC2EU5",
+    "questionId": 61,
+    "resourceId": 29,
+    "textSessionId": 1,
+    "audioSessionId": 2,
+    "resumeId": 1,
+    "failedResumeId": 2,
+    "personalizedSessionId": 3,
+    "baselineSessionId": 4
+  },
+  "results": [
+    {
+      "id": "RAG01",
+      "name": "新增知识异步索引与来源计数",
+      "endpoint": "GET /api/admin/knowledge/index-jobs/{jobId}",
+      "ok": true,
+      "ms": 1035,
+      "detail": {
+        "jobId": 4,
+        "jobType": "INCREMENTAL",
+        "status": "SUCCEEDED",
+        "scanCompleted": true,
+        "total": 1,
+        "pending": 0,
+        "running": 0,
+        "retryWait": 0,
+        "succeeded": 1,
+        "failed": 0,
+        "skipped": 0,
+        "targetCollection": "p3_qa_write_20261201_1440",
+        "indexVersion": "p3-qa-20261201-1440",
+        "errorCode": null,
+        "errorSummary": null,
+        "manualRetryCount": 0,
+        "skippedSources": []
+      }
+    },
+    {
+      "id": "RAG02",
+      "name": "独立全量构建受理与终态",
+      "endpoint": "POST /api/admin/knowledge/vector/rebuild",
+      "ok": true,
+      "ms": 3224,
+      "detail": {
+        "jobId": 5,
+        "jobType": "REBUILD",
+        "status": "SUCCEEDED",
+        "scanCompleted": true,
+        "total": 45,
+        "pending": 0,
+        "running": 0,
+        "retryWait": 0,
+        "succeeded": 45,
+        "failed": 0,
+        "skipped": 0,
+        "targetCollection": "knowledge_p3-qa-20261201-1440_j5",
+        "indexVersion": "p3-qa-20261201-1440",
+        "errorCode": null,
+        "errorSummary": null,
+        "manualRetryCount": 0,
+        "skippedSources": []
+      }
+    },
+    {
+      "id": "RAG03",
+      "name": "成功任务拒绝重试",
+      "endpoint": "POST /api/admin/knowledge/index-jobs/{jobId}/retry",
+      "ok": true,
+      "ms": 17,
+      "detail": {
+        "code": 10012
+      }
+    },
+    {
+      "id": "RAG04",
+      "name": "未知任务使用业务 40401",
+      "endpoint": "GET /api/admin/knowledge/index-jobs/{jobId}",
+      "ok": true,
+      "ms": 10,
+      "detail": {
+        "code": 40401
+      }
+    },
+    {
+      "id": "RAG05",
+      "name": "学生隔离全部向量任务接口",
+      "endpoint": "GET/POST /api/admin/knowledge/*",
+      "ok": true,
+      "ms": 21,
+      "detail": {
+        "code": 40301,
+        "endpoints": 3
+      }
+    }
+  ],
+  "embedding": "LOCAL_STUB_PROTOCOL_ONLY",
+  "semanticQualityVerified": false
+}

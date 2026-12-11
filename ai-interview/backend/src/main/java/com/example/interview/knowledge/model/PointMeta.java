@@ -7,9 +7,10 @@ import java.util.UUID;
  * payload 缺失关键字段的 point 一律视为过期，不能当作有效索引。
  */
 public record PointMeta(UUID id, long chunkId, long sourceVersion, String sourceHash, int segmentNo,
-                        String indexVersion, String embeddingFingerprint) {
+                        String indexVersion, String embeddingFingerprint, Long positionId, String status, String segmentText) {
 
     public boolean isComplete() {
-        return sourceHash != null && indexVersion != null && embeddingFingerprint != null;
+        return sourceHash != null && indexVersion != null && embeddingFingerprint != null
+                && positionId != null && status != null && segmentText != null;
     }
 }

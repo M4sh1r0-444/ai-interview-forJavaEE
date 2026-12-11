@@ -52,42 +52,50 @@ public class KnowledgeSearchService {
     }
 
     public KnowledgeSearchResult retrieve(KnowledgeSearchRequest request) {
+        return retrieve(request, new RetrievalDiagnostics());
+    }
+
+    /** Same production path, with opt-in measurements for the isolated evaluation CLI. */
+    public KnowledgeSearchResult retrieve(KnowledgeSearchRequest request, RetrievalDiagnostics diagnostics) {
         long started = System.nanoTime();
         Deadline total = Deadline.after(properties.getTotalTimeoutMs());
         if (request == null || request.positionId() == null || request.positionId() <= 0) {
             return result(List.of(), EMPTY_QUERY, 0, 0, "", started);
         }
-        String query = queryBuilder.build(request);
+        String query = diagnostics.measure("query", () -> queryBuilder.build(request));
         if (query.isBlank()) return result(List.of(), EMPTY_QUERY, 0, 0, "", started);
-        if (!properties.isVectorMode()) return fulltextResult(request, total, null, 0, 0, "", started);
-        if (!embedding.configured() || !properties.isVectorModeConfigured() || properties.getMinScore() == null) {
-            // 无阈值不接受默认返回的任意/零相似度点。显式联调阈值不代表质量已验收。
-            return fulltextResult(request, total, CONFIG_MISSING, 0, 0, "", started);
-        }
+        if (!properties.isVectorMode()) return tracedFulltext(request, total, null, 0, 0, "", started, diagnostics);
         Deadline vectorDeadline = total.limit(properties.getVectorBudgetMs());
         int candidates = 0;
         int qualified = 0;
         String fingerprint = "";
         FallbackReason reason;
         try {
+            EmbeddingProvider embedding = diagnostics.measure("configuration",
+                    () -> ConfiguredEmbeddingProvider.snapshot(this.embedding, vectorDeadline));
+            if (!embedding.configured() || properties.getQdrant().getUrl() == null
+                    || properties.getQdrant().getUrl().isBlank() || properties.getMinScore() == null) {
+                return tracedFulltext(request, total, CONFIG_MISSING, 0, 0, "", started, diagnostics);
+            }
             EmbeddingProfile profile = embedding.profile();
             fingerprint = profile.fingerprint().substring(0, Math.min(12, profile.fingerprint().length()));
-            if (!compatibleManifest(profile, vectorDeadline)) {
-                return fulltextResult(request, total, PROFILE_MISMATCH, 0, 0, fingerprint, started);
+            if (!diagnostics.measure("manifest", () -> compatibleManifest(profile, vectorDeadline))) {
+                return tracedFulltext(request, total, PROFILE_MISMATCH, 0, 0, fingerprint, started, diagnostics);
             }
-            float[] vector = embedding.embedQuery(query, vectorDeadline);
-            List<VectorSearchHit> raw = vectors.query(properties.getQdrant().getReadAlias(), vector,
+            float[] vector = diagnostics.measure("embedding", () -> embedding.embedQuery(query, vectorDeadline));
+            List<VectorSearchHit> raw = diagnostics.measure("qdrant", () -> vectors.query(properties.getQdrant().getReadAlias(), vector,
                     properties.getCandidateLimit(), request.positionId(), profile.fingerprint(),
-                    properties.getMinScore(), vectorDeadline).stream().limit(properties.getCandidateLimit()).toList();
+                    properties.getMinScore(), vectorDeadline).stream().limit(properties.getCandidateLimit()).toList());
+            diagnostics.candidates(raw);
             candidates = raw.size();
             List<VectorSearchHit> scored = raw.stream()
                     .filter(h -> Double.isFinite(h.score()) && h.score() >= properties.getMinScore()).toList();
             if (scored.isEmpty()) reason = NO_QUALIFIED_HITS;
             else {
                 List<Long> ids = scored.stream().map(VectorSearchHit::chunkId).distinct().toList();
-                Map<Long, KnowledgeChunk> sources = RagSqlDeadline.call(vectorDeadline,
+                Map<Long, KnowledgeChunk> sources = diagnostics.measure("mysql", () -> RagSqlDeadline.call(vectorDeadline,
                                 () -> chunkMapper.selectSourcesBounded(ids, RagSqlDeadline.timeoutMs(vectorDeadline)))
-                        .stream().collect(Collectors.toMap(KnowledgeChunk::getId, Function.identity()));
+                        .stream().collect(Collectors.toMap(KnowledgeChunk::getId, Function.identity())));
                 Map<Long, List<KnowledgeSegment>> segments = new HashMap<>();
                 List<VectorSearchHit> valid = scored.stream().filter(h -> validSource(h, request.positionId(),
                         profile, sources.get(h.chunkId()), segments)).sorted(Comparator
@@ -109,7 +117,8 @@ public class KnowledgeSearchService {
                                 source.getTitle(), segments.get(hit.chunkId()).get(hit.segmentNo()).text(), hit.score(),
                                 RetrievalType.VECTOR, hit.indexVersion()));
                     }
-                    return result(hits, null, candidates, qualified, fingerprint, started);
+                    diagnostics.vectorHits(hits);
+                    return diagnostics.measure("format", () -> result(hits, null, raw.size(), valid.size(), profile.fingerprint().substring(0,12), started));
                 }
             }
         } catch (RagSqlDeadline.Exhausted e) { reason = BUDGET_EXHAUSTED;
@@ -125,13 +134,27 @@ public class KnowledgeSearchService {
         } catch (Exception e) {
             reason = total.isExpired() || causedByBudget(e) ? BUDGET_EXHAUSTED : SOURCE_VALIDATION_FAILED;
         }
-        return fulltextResult(request, total, reason, candidates, qualified, fingerprint, started);
+        return tracedFulltext(request, total, reason, candidates, qualified, fingerprint, started, diagnostics);
+    }
+
+    private KnowledgeSearchResult tracedFulltext(KnowledgeSearchRequest request, Deadline total,
+            FallbackReason reason, int candidates, int qualified, String fingerprint, long started,
+            RetrievalDiagnostics diagnostics) {
+        try {
+            List<KnowledgeRetrievalHit> hits = diagnostics.measure("fulltext", () -> fulltext.retrieve(request, total));
+            FallbackReason finalReason = total.isExpired() ? BUDGET_EXHAUSTED : reason;
+            List<KnowledgeRetrievalHit> accepted = total.isExpired() ? List.of() : hits;
+            return diagnostics.measure("format", () -> result(accepted, finalReason, candidates, qualified, fingerprint, started));
+        } catch (Exception e) {
+            return result(List.of(), total.isExpired() || causedByBudget(e) ? BUDGET_EXHAUSTED : FULLTEXT_ERROR,
+                    candidates, qualified, fingerprint, started);
+        }
     }
 
     private boolean compatibleManifest(EmbeddingProfile profile, Deadline deadline) {
         String collection = vectors.resolveAlias(properties.getQdrant().getReadAlias(),
                 deadline.limit(properties.getQdrant().getTimeoutMs()));
-        if (collection == null) return false;
+        if (collection == null || !collection.equals(properties.getQdrant().getWriteCollection())) return false;
         IndexManifest manifest = vectors.describeCollection(collection,
                 deadline.limit(properties.getQdrant().getTimeoutMs()));
         if (!manifest.isCompatibleWith(profile.dimensions())) return false;

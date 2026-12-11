@@ -18,5 +18,7 @@ public enum VectorStoreError {
     /** 服务端错误（5xx）或请求被拒绝（4xx） */
     SERVER_ERROR,
     /** 响应不符合 Qdrant REST 约定，或 wait=true 未得到 completed */
-    BAD_RESPONSE
+    BAD_RESPONSE,
+    RATE_LIMITED,
+    BAD_REQUEST
 }

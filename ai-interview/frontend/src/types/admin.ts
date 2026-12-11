@@ -146,6 +146,8 @@ export interface KnowledgeChunk {
   content: string
   keywords: string
   skillTags: string
+  indexStatus?: 'NOT_CONFIGURED' | 'PENDING' | 'INDEXING' | 'READY' | 'FAILED'
+  indexJobId?: number | null
   sourceType?: string
   status?: string
   createdAt?: string

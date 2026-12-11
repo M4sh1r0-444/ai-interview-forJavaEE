@@ -14,6 +14,52 @@ import java.util.List;
  */
 public interface KnowledgeIndexTaskMapper extends BaseMapper<KnowledgeIndexTask> {
 
+    @Select("""
+            SELECT t.* FROM knowledge_index_task t JOIN knowledge_index_job j ON j.id=t.job_id
+            WHERE j.status IN ('QUEUED','RUNNING') AND j.job_type IN ('REBUILD','INCREMENTAL','DELETE')
+              AND (t.status='PENDING' OR (t.status='RETRY_WAIT' AND t.next_retry_at <= #{now})
+                OR (t.status='RUNNING' AND t.lease_until <= #{now}))
+            ORDER BY t.id LIMIT 1 FOR UPDATE SKIP LOCKED
+            """)
+    KnowledgeIndexTask lockClaimable(@Param("now") java.time.LocalDateTime now);
+
+    @Update("""
+            UPDATE knowledge_index_task SET status='RUNNING', attempts=attempts+1,
+              lease_owner=#{owner}, lease_token=CAST(COALESCE(lease_token,'0') AS UNSIGNED)+1,
+              lease_until=#{until}, next_retry_at=NULL WHERE id=#{id}
+            """)
+    int claim(@Param("id") long id, @Param("owner") String owner, @Param("until") java.time.LocalDateTime until);
+
+    @Update("""
+            UPDATE knowledge_index_task SET lease_until=#{until}
+            WHERE id=#{id} AND status='RUNNING' AND lease_owner=#{owner} AND lease_token=#{token}
+              AND lease_until > #{now}
+            """)
+    int renew(@Param("id") long id, @Param("owner") String owner, @Param("token") String token,
+              @Param("now") java.time.LocalDateTime now, @Param("until") java.time.LocalDateTime until);
+
+    @Update("""
+            UPDATE knowledge_index_task SET status=#{status}, segment_count=#{segments},
+              last_error_code=#{code}, last_error=#{error}, next_retry_at=#{retryAt}, lease_until=NULL,
+              lease_owner=NULL
+            WHERE id=#{id} AND status='RUNNING' AND lease_owner=#{owner} AND lease_token=#{token}
+              AND lease_until > #{now}
+            """)
+    int finish(@Param("id") long id, @Param("owner") String owner, @Param("token") String token,
+               @Param("now") java.time.LocalDateTime now, @Param("status") String status,
+               @Param("segments") Integer segments, @Param("code") String code, @Param("error") String error,
+               @Param("retryAt") java.time.LocalDateTime retryAt);
+
+    @Update("""
+            UPDATE knowledge_index_task SET status='PENDING', attempts=0, next_retry_at=NULL,
+              lease_owner=NULL, lease_until=NULL
+            WHERE job_id=#{jobId} AND status='FAILED'
+            """)
+    int retryFailed(@Param("jobId") long jobId);
+
+    @Select("SELECT * FROM knowledge_index_task WHERE job_id=#{jobId} ORDER BY id")
+    List<KnowledgeIndexTask> selectForJob(@Param("jobId") long jobId);
+
     /** 按唯一键 (job_id, chunk_id, source_version, operation) 精确查找。 */
     @Select("""
             SELECT * FROM knowledge_index_task

@@ -7,6 +7,8 @@ import { errorMessage, isBizError } from '@/api/http'
 import { deleteAiConfig, getAiConfig, saveAiConfig, testAiConfig } from '@/api/aiConfig'
 import AppPageHeader from '@/components/common/AppPageHeader.vue'
 import GlassPanel from '@/components/common/GlassPanel.vue'
+import EmbeddingConfigPanel from '@/components/user/EmbeddingConfigPanel.vue'
+import { useAuthStore } from '@/stores/auth'
 import type { AiConfigTestVO, AiConfigVO } from '@/types/aiConfig'
 
 /**
@@ -16,6 +18,7 @@ import type { AiConfigTestVO, AiConfigVO } from '@/types/aiConfig'
  * API Key 只回掩码，更新时留空即保留已保存值。
  */
 const loading = ref(true)
+const auth = useAuthStore()
 const saving = ref(false)
 const testing = ref(false)
 const error = ref('')
@@ -318,6 +321,7 @@ onMounted(load)
         </el-button>
       </footer>
     </GlassPanel>
+    <EmbeddingConfigPanel v-if="auth.isAdmin" />
   </div>
 </template>
 
