@@ -45,19 +45,19 @@ h3 {
 }
 
 a {
-  color: var(--color-primary);
+  color: var(--panel-link, var(--color-primary));
   text-decoration: none;
 }
 
 a:hover {
-  color: var(--color-primary-hover);
+  color: var(--panel-link, var(--color-primary-hover));
 }
 
 button,
 input,
 textarea,
 select {
-  font-family: inherit;
+  font-family: var(--font-sans);
 }
 
 code,
@@ -68,11 +68,12 @@ pre,
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-primary);
+  outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
 
 ::selection {
+  color: var(--color-bark);
   background: var(--color-primary-soft);
 }
 
@@ -83,12 +84,12 @@ pre,
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--color-border-strong);
   border-radius: 999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--color-text-secondary);
 }
 
 ::-webkit-scrollbar-track {
@@ -106,53 +107,39 @@ pre,
   max-width: var(--admin-content-max-width);
 }
 
-.card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--glass-bg);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--glass-radius);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  padding: var(--space-5);
+/* 浅色嵌套表面恢复自身的文字和焦点色，避免继承深色面板的反白字。 */
+:where(.card, .glass-panel, .glass-surface, .el-card, .trace-id, .error-state) {
+  --panel-link: initial;
+  --color-text: var(--color-bark);
+  --color-text-secondary: var(--color-info);
+  --color-text-tertiary: var(--color-info);
+  --color-focus: var(--color-success);
+  color: var(--color-text);
 }
 
-.card::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--glass-sheen);
-  content: '';
-  pointer-events: none;
-}
-
-/* 供少量自定义容器复用的玻璃材质（不改变布局） */
+.card,
 .glass-surface {
   position: relative;
   isolation: isolate;
-  background: var(--glass-bg);
+  background: var(--glass-bg, var(--glass-bg-fallback));
   border: 1px solid var(--glass-border);
   border-radius: var(--glass-radius);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  box-shadow: var(--shadow-card);
+}
+
+.card {
+  overflow: hidden;
+  padding: var(--space-5);
 }
 
 .glass-surface--strong {
   background: var(--glass-bg-strong);
   border-color: var(--glass-border-strong);
-  box-shadow: var(--glass-shadow-lg);
-  backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
 }
 
 .glass-surface--subtle {
   background: var(--glass-bg-subtle);
-  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
+  box-shadow: none;
 }
 
 .card--flat {
@@ -168,11 +155,11 @@ pre,
 }
 
 .text-danger {
-  color: var(--color-danger);
+  color: var(--panel-link, var(--color-danger));
 }
 
 .text-success {
-  color: var(--color-success);
+  color: var(--panel-link, var(--color-success));
 }
 
 .text-center {
@@ -247,24 +234,27 @@ pre,
 }
 
 /* 分数色带（颜色只是辅助，必须配等级文字） */
-.score {
+.score,
+.el-pagination,
+.el-input-number {
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 
 .score--danger {
-  color: var(--color-danger);
+  color: var(--score-danger);
 }
 
 .score--warning {
-  color: var(--color-warning);
+  color: var(--score-warning);
 }
 
 .score--primary {
-  color: var(--color-primary);
+  color: var(--score-primary);
 }
 
 .score--success {
-  color: var(--color-success);
+  color: var(--score-success);
 }
 
 /* 页面切换过渡 */
@@ -297,41 +287,6 @@ pre,
   }
 }
 
-/* ===== 液态玻璃的渐进降级 ===== */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
-  .card,
-  .glass-surface,
-  .glass-surface--strong,
-  .glass-surface--subtle,
-  .trace-id,
-  .auth-form__demo,
-  .demo-account,
-  .auth-form__error,
-  .placeholder__tip,
-  .placeholder__path code {
-    background: var(--glass-bg-fallback);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
-@media (prefers-reduced-transparency: reduce) {
-  .card,
-  .glass-surface,
-  .glass-surface--strong,
-  .glass-surface--subtle,
-  .trace-id,
-  .auth-form__demo,
-  .demo-account,
-  .auth-form__error,
-  .placeholder__tip,
-  .placeholder__path code {
-    background: var(--glass-bg-fallback);
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -339,6 +294,7 @@ pre,
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
   }
 }

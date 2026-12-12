@@ -56,6 +56,7 @@ declare module 'vue' {
     FinishConfirmDialog: typeof import('./components/interview/FinishConfirmDialog.vue')['default']
     GlassPanel: typeof import('./components/common/GlassPanel.vue')['default']
     GrowthLineChart: typeof import('./components/charts/GrowthLineChart.vue')['default']
+    HandbookArt: typeof import('./components/layout/HandbookArt.vue')['default']
     JsonArrayEditor: typeof import('./components/admin/JsonArrayEditor.vue')['default']
     KnowledgeIndexJobPanel: typeof import('./components/admin/KnowledgeIndexJobPanel.vue')['default']
     LoadingSkeleton: typeof import('./components/common/LoadingSkeleton.vue')['default']

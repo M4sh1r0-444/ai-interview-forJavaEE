@@ -98,11 +98,11 @@ onBeforeUnmount(() => {
     <div class="app-root">
       <AppBackdrop />
 
-      <div class="app-content">
-        <transition name="offline-slide">
+      <div class="app-content" :class="{ 'is-offline': ui.globalOffline }">
+        <transition name="fade">
           <div v-if="ui.globalOffline" class="offline-bar" role="status" aria-live="polite">
             <el-icon><WarningFilled /></el-icon>
-            <span>网络已断开，部分功能不可用；已填写的内容请勿关闭页面。</span>
+            <span>网络已断开，部分功能不可用。请保留当前页面，以免丢失填写的内容。</span>
           </div>
         </transition>
 
@@ -135,26 +135,34 @@ onBeforeUnmount(() => {
   min-height: 100dvh;
 }
 
+.app-content.is-offline {
+  --offline-height: 40px;
+}
+
+@media (max-width: 520px) {
+  .app-content.is-offline {
+    --offline-height: 56px;
+  }
+}
+
 .offline-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
   display: flex;
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  min-height: 36px;
-  padding: 6px var(--space-4);
-  background: rgba(146, 64, 14, 0.88);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.22);
-  box-shadow: 0 8px 24px rgba(120, 53, 15, 0.18);
-  color: #fff;
+  min-height: var(--offline-height);
+  padding: 4px var(--space-3);
+  background: var(--color-warning-light);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-warning);
   font-size: var(--font-size-sm);
-  text-align: center;
-  backdrop-filter: blur(12px) saturate(150%);
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  z-index: var(--z-offline-bar);
+  line-height: 1.5;
+}
+
+.offline-bar.fade-leave-active {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
 }
 
 .route-progress {
@@ -162,7 +170,7 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
+  height: 3px;
   background: transparent;
   z-index: var(--z-route-progress);
   pointer-events: none;
@@ -173,22 +181,15 @@ onBeforeUnmount(() => {
   width: 40%;
   height: 100%;
   border-radius: var(--radius-pill);
-  background: linear-gradient(90deg, var(--color-primary), #60a5fa, #a78bfa);
-  box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+  background: var(--color-success);
   animation: route-progress 0.9s ease-in-out infinite;
 }
 
-.offline-slide-enter-active,
-.offline-slide-leave-active {
-  transition:
-    transform var(--transition-base),
-    opacity var(--transition-base);
-}
-
-.offline-slide-enter-from,
-.offline-slide-leave-to {
-  opacity: 0;
-  transform: translateY(-100%);
+@media (prefers-reduced-motion: reduce) {
+  .route-progress__bar {
+    width: 100%;
+    animation: none;
+  }
 }
 
 @keyframes route-progress {

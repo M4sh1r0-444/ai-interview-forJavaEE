@@ -111,7 +111,6 @@ async function handleSubmit(): Promise<void> {
 <template>
   <div class="auth-form">
     <header class="auth-form__header">
-      <p class="auth-form__eyebrow">CREATE ACCOUNT</p>
       <h2 class="auth-form__title">创建学生账号</h2>
       <p class="auth-form__subtitle">注册后即可参加模拟面试、查看报告与成长曲线。</p>
     </header>
@@ -195,98 +194,22 @@ async function handleSubmit(): Promise<void> {
     </div>
 
     <p class="auth-form__notice">
-      注册即表示你知晓：面试回答与音频仅本人（及管理员）可见，仅用于课程设计演示。
+      注册即表示你知晓，面试回答与音频仅本人和管理员可见，仅用于课程设计演示。
     </p>
   </div>
 </template>
 
+<style scoped src="./auth-form.css"></style>
 <style scoped>
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.auth-form__eyebrow {
-  margin-bottom: var(--space-2);
-  color: var(--color-primary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
-.auth-form__title {
-  color: var(--color-text);
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  line-height: 1.3;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-.auth-form__subtitle {
-  margin-top: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.auth-form__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
 .auth-form__grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
-}
-
-.auth-form__error {
-  margin-bottom: var(--space-2);
-  padding: 10px 12px;
-  border: 1px solid rgba(220, 38, 38, 0.24);
-  border-radius: 10px;
-  background: rgba(254, 242, 242, 0.72);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset;
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.auth-form__trace {
-  align-self: flex-start;
-  width: fit-content;
-  margin-bottom: var(--space-2);
-}
-
-.auth-form__submit {
-  width: 100%;
-  margin-top: var(--space-1);
-}
-
-.auth-form__switch {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  text-align: center;
-}
-
-.auth-form__switch a {
-  margin-left: 4px;
-  font-weight: 600;
-}
-
-.auth-form__notice {
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  line-height: 1.65;
-  text-align: center;
 }
 
 @media (max-width: 480px) {
   .auth-form__grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 }

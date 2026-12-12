@@ -38,8 +38,10 @@ function retry(): void {
 
 <style scoped>
 .error-boundary {
+  width: 100%;
   max-width: 760px;
-  margin: var(--space-7) auto;
+  min-width: 0;
+  margin: clamp(var(--space-5), 6vh, var(--space-7)) auto;
   padding: 0 var(--space-4);
 }
 </style>

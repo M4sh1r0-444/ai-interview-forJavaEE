@@ -12,7 +12,13 @@ withDefaults(
 </script>
 
 <template>
-  <div class="skeleton" :class="`skeleton--${type}`" aria-busy="true" aria-label="加载中">
+  <div
+    class="skeleton"
+    :class="`skeleton--${type}`"
+    role="status"
+    aria-busy="true"
+    aria-label="加载中"
+  >
     <template v-if="type === 'chart'">
       <div class="skeleton__chart" />
     </template>
@@ -39,22 +45,30 @@ withDefaults(
   padding: var(--space-4);
 }
 
-.skeleton__row,
 .skeleton__line,
-.skeleton__chart,
-.skeleton__card {
+.skeleton__chart {
   border-radius: var(--radius-sm);
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.34) 25%,
-    rgba(255, 255, 255, 0.72) 37%,
-    rgba(255, 255, 255, 0.34) 63%
-  );
-  background-size: 400% 100%;
-  animation: skeleton-loading 1.4s ease infinite;
+  background: var(--color-skeleton);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .skeleton__line,
+  .skeleton__chart {
+    animation: skeleton-loading 1.4s ease-in-out infinite alternate;
+  }
+}
+
+.skeleton__row,
+.skeleton__card {
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
+  border: 1px solid var(--color-border);
 }
 
 .skeleton__row {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--space-4);
   height: 40px;
 }
 
@@ -92,11 +106,8 @@ withDefaults(
 }
 
 @keyframes skeleton-loading {
-  0% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0 50%;
+  to {
+    opacity: 0.55;
   }
 }
 </style>

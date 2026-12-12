@@ -1,0 +1,95 @@
+{
+  "student": {
+    "id": 2,
+    "username": "ng1_student",
+    "realName": "练习同学",
+    "role": "STUDENT",
+    "status": 1
+  },
+  "admin": {
+    "id": 1,
+    "username": "ng1_admin",
+    "realName": "测试管理员",
+    "role": "ADMIN",
+    "status": 1
+  },
+  "pages": [
+    ["/login", "login-submit"],
+    ["/home", "home-start"],
+    ["/interview/setup?positionId=1", "setup-submit"],
+    ["/resumes", "resume-empty"],
+    ["/interview/7/report", "report-hero"],
+    ["/admin/users", "user-table"]
+  ],
+  "responses": {
+    "/api/positions": [
+      {
+        "id": 1,
+        "code": "JAVA",
+        "name": "Java 后端开发",
+        "description": "服务设计与数据访问",
+        "defaultRounds": 6
+      }
+    ],
+    "/api/positions/1": {
+      "id": 1,
+      "code": "JAVA",
+      "name": "Java 后端开发",
+      "defaultRounds": 6,
+      "skillCount": 2
+    },
+    "/api/positions/1/skills": [
+      { "skillCode": "java", "skillName": "Java 基础", "weight": 0.6, "requiredLevel": 3 },
+      { "skillCode": "sql", "skillName": "数据库", "weight": 0.4, "requiredLevel": 3 }
+    ],
+    "/api/users/me/history": { "records": [], "total": 0, "size": 5, "current": 1, "pages": 0 },
+    "/api/users/me/recommendations": [],
+    "/api/resumes": { "records": [], "total": 0, "size": 10, "current": 1, "pages": 0 },
+    "/api/interviews/7": {
+      "id": 7,
+      "userId": 2,
+      "positionId": 1,
+      "positionName": "Java 后端开发",
+      "mode": "TEXT",
+      "difficulty": 3,
+      "plannedRounds": 6,
+      "currentRound": 6,
+      "status": "FINISHED",
+      "totalScore": 78,
+      "startedAt": "2026-11-05T08:00:00",
+      "finishedAt": "2026-11-05T08:20:00"
+    },
+    "/api/interviews/7/report": {
+      "reportId": 1,
+      "sessionId": 7,
+      "positionName": "Java 后端开发",
+      "mode": "TEXT",
+      "status": "FINISHED",
+      "totalScore": 78,
+      "dimensionScores": {
+        "technical": 80,
+        "depth": 72,
+        "logic": 76,
+        "match": 82,
+        "communication": 74
+      },
+      "summary": "测试样例。项目表述清晰，可进一步说明技术选择的依据。",
+      "strengths": ["表达清晰"],
+      "weaknesses": ["项目深度不足"],
+      "improvementPlan": ["复习索引与事务原理"],
+      "questionEvidence": [],
+      "createdAt": "2026-11-05T08:20:10"
+    },
+    "/api/admin/users": {
+      "records": [
+        { "id": 1, "username": "ng1_admin", "role": "ADMIN", "status": 1 },
+        { "id": 2, "username": "ng1_student", "role": "STUDENT", "status": 1 },
+        { "id": 3, "username": "ng1_inactive", "role": "STUDENT", "status": 0 }
+      ],
+      "total": 3,
+      "size": 10,
+      "current": 1,
+      "pages": 1
+    }
+  }
+}

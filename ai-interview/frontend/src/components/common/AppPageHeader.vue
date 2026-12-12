@@ -32,7 +32,7 @@ function handleBack(): void {
         <el-icon><ArrowLeft /></el-icon>
         返回
       </el-button>
-      <div>
+      <div class="page-header__copy">
         <h1 class="page-header__title">{{ title }}</h1>
         <p v-if="description" class="page-header__description">{{ description }}</p>
       </div>
@@ -47,16 +47,24 @@ function handleBack(): void {
 .page-header {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-4);
   margin-bottom: var(--space-5);
 }
 
 .page-header__main {
+  flex: 1 1 18rem;
+  max-width: 100%;
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
   min-width: 0;
+}
+
+.page-header__copy {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .page-header__back {
@@ -65,11 +73,12 @@ function handleBack(): void {
 }
 
 .page-header__title {
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-page);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
   line-height: 1.3;
   color: var(--color-text);
-  word-break: break-word;
 }
 
 .page-header__description {
@@ -79,7 +88,7 @@ function handleBack(): void {
 
 .page-header__actions {
   display: flex;
-  flex: none;
+  max-width: 100%;
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
@@ -90,8 +99,8 @@ function handleBack(): void {
     flex-direction: column;
   }
 
-  .page-header__title {
-    font-size: var(--font-size-xl);
+  .page-header__main {
+    flex: auto;
   }
 }
 </style>

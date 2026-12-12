@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NG1 组件验收夹具</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      import { createApp } from 'vue'
+      import { createMemoryHistory, createRouter } from 'vue-router'
+      import 'element-plus/dist/index.css'
+      import '@/styles/tokens.css'
+      import '@/styles/element-overrides.scss'
+      import '@/styles/global.scss'
+      import '@/styles/admin.scss'
+      import '@/styles/print.scss'
+      import ThemeFixture from './ThemeFixture.vue'
+
+      const router = createRouter({
+        history: createMemoryHistory(),
+        routes: [{ path: '/', component: ThemeFixture }],
+      })
+      createApp(ThemeFixture).use(router).mount('#app')
+    </script>
+  </body>
+</html>

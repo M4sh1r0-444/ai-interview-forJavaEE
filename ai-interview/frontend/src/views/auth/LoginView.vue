@@ -136,7 +136,6 @@ async function handleSubmit(): Promise<void> {
 <template>
   <div class="auth-form">
     <header class="auth-form__header">
-      <p class="auth-form__eyebrow">ACCOUNT LOGIN</p>
       <h2 class="auth-form__title">欢迎回来</h2>
       <p class="auth-form__subtitle">登录后继续你的模拟面试与能力提升计划。</p>
     </header>
@@ -177,7 +176,7 @@ async function handleSubmit(): Promise<void> {
 
       <div class="auth-form__row">
         <el-checkbox v-model="remember">记住用户名</el-checkbox>
-        <span class="auth-form__hint">仅保存用户名，不保存密码</span>
+        <span class="auth-form__hint">此选项不会保存密码</span>
       </div>
 
       <div v-if="formError" class="auth-form__error" role="alert" data-testid="login-error">
@@ -208,177 +207,82 @@ async function handleSubmit(): Promise<void> {
       <div class="auth-form__demo-list">
         <button type="button" class="demo-account" @click="fillDemo('demo01', '123456')">
           <span class="demo-account__role">学生</span>
-          <span class="demo-account__name">demo01 / 123456</span>
+          <span class="demo-account__name">demo01</span>
         </button>
         <button type="button" class="demo-account" @click="fillDemo('admin', 'Admin@123456')">
           <span class="demo-account__role demo-account__role--admin">管理员</span>
-          <span class="demo-account__name">admin / Admin@123456</span>
+          <span class="demo-account__name">admin</span>
         </button>
       </div>
-      <p class="auth-form__demo-note">点击可填入表单，不会自动提交。</p>
+      <p class="auth-form__demo-note">选择账号即可填入表单。确认后再点登录。</p>
     </div>
   </div>
 </template>
 
+<style scoped src="./auth-form.css"></style>
 <style scoped>
-.auth-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-}
-
-.auth-form__eyebrow {
-  margin-bottom: var(--space-2);
-  color: var(--color-primary);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
-.auth-form__title {
-  color: var(--color-text);
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
-  line-height: 1.3;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
-}
-
-.auth-form__subtitle {
-  margin-top: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-}
-
-.auth-form__body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
 .auth-form__row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
-  margin: calc(-1 * var(--space-1)) 0 var(--space-2);
+  gap: 0 var(--space-2);
+  margin: -4px 0 var(--space-2);
 }
 
-.auth-form__hint {
-  color: var(--color-text-secondary);
-  font-size: 11px;
-}
-
-.auth-form__error {
-  margin-bottom: var(--space-2);
-  padding: 10px 12px;
-  border: 1px solid rgba(220, 38, 38, 0.24);
-  border-radius: 10px;
-  background: rgba(254, 242, 242, 0.72);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset;
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-}
-
-.auth-form__trace {
-  align-self: flex-start;
-  width: fit-content;
-  margin-bottom: var(--space-2);
-}
-
-.auth-form__submit {
-  width: 100%;
-  margin-top: var(--space-1);
-}
-
-.auth-form__switch {
+.auth-form__hint,
+.auth-form__demo-note {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
-  text-align: center;
-}
-
-.auth-form__switch a {
-  margin-left: 4px;
-  font-weight: 600;
 }
 
 .auth-form__demo {
-  padding: var(--space-3) var(--space-4);
-  border: 1px dashed rgba(255, 255, 255, 0.82);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.32);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.62) inset;
-  backdrop-filter: blur(10px) saturate(140%);
-  -webkit-backdrop-filter: blur(10px) saturate(140%);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
 
 .auth-form__demo-title {
-  margin-bottom: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
   font-weight: 600;
-  letter-spacing: 0.06em;
 }
 
 .auth-form__demo-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
+  margin-block: var(--space-2);
 }
 
 .demo-account {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: var(--space-2);
+  justify-content: center;
+  gap: 2px var(--space-2);
+  min-height: 44px;
   padding: 6px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.5);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.65) inset;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
   color: var(--color-text);
-  font-size: var(--font-size-xs);
-  text-align: left;
+  font-size: var(--font-size-sm);
   cursor: pointer;
-  transition:
-    border-color var(--transition-fast),
-    box-shadow var(--transition-fast),
-    background var(--transition-fast);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  transition: background-color var(--transition-fast);
 }
 
 .demo-account:hover {
-  border-color: rgba(37, 99, 235, 0.5);
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow:
-    0 0 0 2px var(--color-primary-soft),
-    0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  background: var(--color-primary-soft);
 }
 
 .demo-account__role {
-  flex: none;
-  padding: 1px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: var(--radius-pill);
-  background: rgba(37, 99, 235, 0.12);
-  color: var(--color-primary);
+  color: var(--color-success);
   font-weight: 600;
 }
 
 .demo-account__role--admin {
-  background: rgba(245, 158, 11, 0.16);
-  color: #92400e;
+  color: var(--color-warning);
 }
 
 .demo-account__name {
   font-family: var(--font-mono);
-}
-
-.auth-form__demo-note {
-  margin-top: var(--space-2);
-  color: var(--color-text-secondary);
-  font-size: 11px;
 }
 </style>

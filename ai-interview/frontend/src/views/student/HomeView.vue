@@ -16,6 +16,7 @@ import { getHistory, getRecommendations } from '@/api/growth'
 import { listPositions } from '@/api/position'
 import GlassPanel from '@/components/common/GlassPanel.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
+import HandbookArt from '@/components/layout/HandbookArt.vue'
 import StatusTag from '@/components/interview/StatusTag.vue'
 import { useAuthStore } from '@/stores/auth'
 import type { HistoryItemVO, RecommendationVO } from '@/types/growth'
@@ -65,7 +66,7 @@ const quickActions = computed(() => [
   {
     key: 'start',
     title: '开始一场面试',
-    description: positions.value.length > 1 ? '选择岗位后配置本场面试' : '按岗位能力模型组卷',
+    description: positions.value.length > 1 ? '选择岗位与面试设置' : '按岗位能力模型组卷',
     icon: Briefcase,
     tone: 'primary',
     action: startInterview,
@@ -73,25 +74,28 @@ const quickActions = computed(() => [
   {
     key: 'history',
     title: '面试历史',
-    description: `${historyTotal.value} 场记录，可继续或复盘`,
+    description:
+      loading.value || historyError.value
+        ? '继续练习或复盘'
+        : `${historyTotal.value} 场记录，可继续或复盘`,
     icon: Clock,
-    tone: 'blue',
+    tone: 'success',
     action: () => router.push('/history'),
   },
   {
     key: 'growth',
     title: '能力成长',
-    description: '查看技能掌握度与成长曲线',
+    description: '查看技能与成长曲线',
     icon: TrendCharts,
-    tone: 'cyan',
+    tone: 'lake',
     action: () => router.push('/growth'),
   },
   {
     key: 'recommendations',
     title: '学习推荐',
-    description: '短板 Top3、资源与错题重练',
+    description: '查看资源与错题重练',
     icon: MagicStick,
-    tone: 'violet',
+    tone: 'warning',
     action: () => router.push('/recommendations'),
   },
 ])
@@ -195,13 +199,12 @@ onMounted(() => {
 <template>
   <div class="home">
     <GlassPanel tone="strong" class="hero" :padded="false">
-      <div class="hero__glow" aria-hidden="true" />
       <div class="hero__main">
-        <p class="hero__eyebrow">{{ todayLabel }} · STUDENT CONSOLE</p>
-        <h1 class="hero__title">{{ greeting }}，{{ auth.displayName }}</h1>
-        <p class="hero__subtitle">
-          选择岗位、完成一场多轮模拟面试，让每一次作答都沉淀为可追踪的能力证据。
-        </p>
+        <p class="hero__eyebrow">成长手册 · {{ todayLabel }}</p>
+        <h1 class="hero__title">
+          {{ greeting }}，<span :title="auth.displayName">{{ auth.displayName }}</span>
+        </h1>
+        <p class="hero__subtitle">选一个目标岗位，练习多轮问答，再对照报告复盘。</p>
         <div class="hero__actions">
           <el-button
             type="primary"
@@ -219,24 +222,33 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="hero__stats" aria-label="我的面试概况">
+      <HandbookArt class="hero__art" />
+      <div class="hero__stats" role="group" aria-label="我的面试概况" :aria-busy="loading">
         <div class="hero__stat">
           <span class="hero__stat-label">累计面试</span>
-          <strong class="hero__stat-value">{{ formatNumber(historyTotal) }}</strong>
+          <strong class="hero__stat-value">{{
+            loading || historyError ? '—' : formatNumber(historyTotal)
+          }}</strong>
           <span class="hero__stat-unit">场</span>
         </div>
         <div class="hero__stat">
           <span class="hero__stat-label">已出分场次</span>
-          <strong class="hero__stat-value">{{ resultCount }}</strong>
+          <strong class="hero__stat-value">{{
+            loading || historyError ? '—' : resultCount
+          }}</strong>
           <span class="hero__stat-unit">场</span>
         </div>
         <div class="hero__stat">
           <span class="hero__stat-label">最近总分</span>
           <strong
             class="hero__stat-value"
-            :class="latestScore == null ? 'text-muted' : `score score--${scoreTone(latestScore)}`"
+            :class="
+              loading || latestScore == null
+                ? 'text-muted'
+                : `score score--${scoreTone(latestScore)}`
+            "
           >
-            {{ latestScore == null ? '—' : formatScore(latestScore) }}
+            {{ loading || latestScore == null ? '—' : formatScore(latestScore) }}
           </strong>
           <span class="hero__stat-unit">分</span>
         </div>
@@ -327,7 +339,7 @@ onMounted(() => {
         </div>
 
         <div v-else class="recent recent--empty">
-          <div class="recent__empty-art" aria-hidden="true">AI</div>
+          <el-icon class="recent__empty-art" :size="28" aria-hidden="true"><Briefcase /></el-icon>
           <div>
             <h3>还没有面试记录</h3>
             <p>选择目标岗位，完成第一场文字模拟面试，系统会为你生成可解释的评估报告。</p>
@@ -397,7 +409,7 @@ onMounted(() => {
         </div>
 
         <div v-else-if="topRecommendation" class="recommend">
-          <p class="recommend__eyebrow">薄弱技能 TOP 1</p>
+          <p class="recommend__eyebrow">优先练习</p>
           <h3 class="recommend__skill">{{ topRecommendation.skillName }}</h3>
           <p class="recommend__reason">
             {{ topRecommendation.weaknessReasons[0] || '继续通过模拟面试积累该技能证据。' }}
@@ -431,12 +443,13 @@ onMounted(() => {
         </el-button>
       </header>
 
-      <div v-if="positionsError" class="panel__error" role="alert">
+      <LoadingSkeleton v-if="loading" type="list" :rows="2" />
+      <div v-else-if="positionsError" class="panel__error" role="alert">
         <span>{{ positionsError }}</span>
         <el-button text type="primary" @click="load">重试</el-button>
       </div>
 
-      <div v-else-if="positions.length === 0 && !loading" class="positions__empty">
+      <div v-else-if="positions.length === 0" class="positions__empty">
         <p>暂无可面试岗位，请联系管理员启用岗位。</p>
       </div>
 
@@ -477,107 +490,106 @@ onMounted(() => {
 
 <style scoped>
 .home {
+  --panel-space: var(--space-5);
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  padding-bottom: var(--space-6);
+  padding-bottom: var(--space-5);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
 }
 
-/* ===== Hero ===== */
+.home .el-button + .el-button {
+  margin-left: 0;
+}
+
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(280px, 0.8fr);
-  gap: var(--space-6);
+  grid-template-columns: minmax(0, 1.6fr) minmax(160px, 1fr) minmax(180px, 0.8fr);
+  align-items: center;
+  gap: var(--space-5);
   padding: var(--space-6);
 }
 
-.hero__glow {
-  position: absolute;
-  top: -60%;
-  right: -8%;
-  width: 520px;
-  height: 520px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(37, 99, 235, 0.22), transparent 66%);
-  pointer-events: none;
-}
-
-.hero__main {
-  position: relative;
-  min-width: 0;
-}
-
-.hero__eyebrow {
-  color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.16em;
+.hero__eyebrow,
+.recommend__eyebrow {
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
 }
 
 .hero__title {
+  display: -webkit-box;
   margin-top: var(--space-2);
-  font-size: clamp(26px, 3vw, 36px);
-  font-weight: 700;
-  line-height: 1.28;
+  overflow: hidden;
+  font: 500 var(--font-size-page) / 1.35 var(--font-serif);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .hero__subtitle {
-  max-width: 620px;
-  margin-top: var(--space-3);
+  margin-top: var(--space-2);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-md);
-  line-height: 1.7;
+}
+
+.hero__actions,
+.position-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .hero__actions {
-  display: flex;
-  flex-wrap: wrap;
   gap: var(--space-3);
   margin-top: var(--space-5);
 }
 
 .hero__cta {
-  min-width: 150px;
+  min-width: 140px;
+}
+
+.hero__art {
+  width: 100%;
+  max-width: 300px;
+  justify-self: center;
 }
 
 .hero__stats {
   display: grid;
-  gap: var(--space-2);
-  align-content: center;
-  padding: var(--space-4);
-  border: 1px solid rgba(255, 255, 255, 0.62);
-  border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.36);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.7) inset;
+  padding-left: var(--space-5);
+  border-left: 1px solid var(--color-border);
 }
 
 .hero__stat {
   display: flex;
   align-items: baseline;
-  gap: 6px;
-  padding: 8px 10px;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.36);
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.hero__stat + .hero__stat {
+  border-top: 1px solid var(--color-border);
 }
 
 .hero__stat-label {
   flex: 1;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
 }
 
-.hero__stat-value {
+.hero__stat-value,
+.recent__score strong {
   font-size: var(--font-size-xl);
-  font-weight: 700;
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 
 .hero__stat-unit {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
 }
 
-/* ===== 快捷入口 ===== */
+/* 快捷入口 */
 .quick-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -588,166 +600,157 @@ onMounted(() => {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: 14px;
-  border: 1px solid var(--glass-border);
-  border-radius: var(--glass-radius);
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  min-width: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-paper);
   color: var(--color-text);
   text-align: left;
+  font-size: var(--font-size-base);
+  line-height: 1.5;
   cursor: pointer;
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  transition:
-    transform var(--transition-base),
-    box-shadow var(--transition-base);
+  transition: background-color var(--transition-fast);
 }
 
 .quick-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--glass-shadow-lg);
+  background-color: var(--color-primary-light);
 }
 
 .quick-card__icon {
   display: grid;
   flex: none;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 12px;
-  background: rgba(37, 99, 235, 0.12);
-  color: var(--color-primary);
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--color-linen);
 }
 
-.quick-card--blue .quick-card__icon {
-  background: rgba(14, 165, 233, 0.14);
-  color: #0369a1;
+.quick-card--success .quick-card__icon {
+  background: var(--color-success-light);
+  color: var(--color-success);
 }
 
-.quick-card--cyan .quick-card__icon {
-  background: rgba(20, 184, 166, 0.14);
-  color: #0f766e;
+.quick-card--lake .quick-card__icon {
+  background: color-mix(in srgb, var(--color-lake) 20%, var(--color-cream));
 }
 
-.quick-card--violet .quick-card__icon {
-  background: rgba(139, 92, 246, 0.14);
-  color: #6d28d9;
+.quick-card--warning .quick-card__icon {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
 }
 
-.quick-card__body {
+.quick-card__body,
+.recent-list__body {
   display: flex;
   flex: 1;
   flex-direction: column;
   min-width: 0;
 }
 
-.quick-card__body strong {
+.quick-card__body span,
+.panel__subtitle,
+.positions__subtitle,
+.recent__meta,
+.recent--empty p,
+.recent-list__body small,
+.recommend__resource-label,
+.position-card__desc {
+  margin-top: 2px;
+  color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
-.quick-card__body span {
-  overflow: hidden;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.quick-card__arrow {
+.quick-card__arrow,
+.recent-list__arrow {
   flex: none;
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
 }
 
-/* ===== 主面板 ===== */
+/* 最近面试和建议 */
 .home__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 0.8fr);
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+  gap: var(--space-5);
   align-items: start;
 }
 
 .panel {
   display: flex;
   flex-direction: column;
+  padding: var(--panel-space);
+  gap: var(--space-4);
 }
 
-.panel__header {
+.panel__header,
+.panel__footer,
+.panel__error,
+.positions__header,
+.position-card__top {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-5);
-  padding-bottom: var(--space-3);
+  gap: var(--space-2);
 }
 
 .panel__header-icon {
-  width: 22px;
-  height: 22px;
-  color: var(--color-primary);
+  flex: none;
+  width: 24px;
+  color: var(--color-success);
 }
 
-.panel__title {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-}
-
-.panel__subtitle {
-  margin-top: 2px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+.panel__title,
+.positions__title,
+.position-card__name {
+  font: 500 var(--font-size-section) / 1.4 var(--font-serif);
 }
 
 .panel__error {
-  display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin: 0 var(--space-5) var(--space-3);
+  flex-wrap: wrap;
   padding: var(--space-3);
-  border: 1px solid rgba(220, 38, 38, 0.22);
-  border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.72);
+  border-radius: var(--radius-lg);
+  background: var(--color-danger-light);
   color: var(--color-danger);
   font-size: var(--font-size-sm);
 }
 
-.panel__empty {
+.panel__empty,
+.recommend {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-5);
+}
+
+.panel__empty {
   color: var(--color-text-secondary);
+  align-items: flex-start;
 }
 
 .panel__footer {
-  display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.48);
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
+  flex-wrap: wrap;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
-/* ===== 最近面试 ===== */
 .recent {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
-  margin: 0 var(--space-5) var(--space-3);
   padding: var(--space-4);
-  border: 1px solid rgba(37, 99, 235, 0.16);
-  border-radius: var(--radius-lg);
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(14, 165, 233, 0.04));
+  border-radius: var(--radius-xl);
+  background: var(--color-bg);
 }
 
-.recent__main {
-  flex: 1;
-  min-width: 220px;
+.recent__main,
+.recent--empty > div {
+  flex: 1 1 220px;
+  min-width: 0;
 }
 
 .recent__badges {
@@ -757,80 +760,38 @@ onMounted(() => {
   margin-bottom: var(--space-2);
 }
 
-.recent__position {
+.recent__position,
+.recent--empty h3 {
   font-size: var(--font-size-md);
-  font-weight: 700;
-}
-
-.recent__meta {
-  margin-top: 4px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  font-weight: 600;
 }
 
 .recent__score {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-width: 84px;
-  padding: 6px 12px;
-  border-left: 1px solid rgba(37, 99, 235, 0.16);
+  min-width: 64px;
+  padding-left: var(--space-4);
+  border-left: 1px solid var(--color-border);
 }
 
 .recent__score span {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-}
-
-.recent__score strong {
-  font-size: var(--font-size-xl);
-  font-variant-numeric: tabular-nums;
-}
-
-.recent--empty {
-  align-items: center;
-  border-style: dashed;
-  border-color: var(--color-border-strong);
-  background: rgba(255, 255, 255, 0.28);
-}
-
-.recent__empty-art {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: rgba(37, 99, 235, 0.12);
-  color: var(--color-primary);
-  font-weight: 800;
-}
-
-.recent--empty h3 {
-  font-size: var(--font-size-md);
-}
-
-.recent--empty p {
-  margin-top: 4px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
 }
 
-.recent__action {
-  flex: none;
+.recent__empty-art {
+  color: var(--color-success);
 }
 
-/* 次近记录：把“最近面试”从单条摘要扩成一条可扫读的时间线，填补左侧卡片空白。 */
 .recent-list {
-  display: flex;
-  flex-direction: column;
-  margin: 0 var(--space-5) var(--space-4);
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .recent-list li + li {
-  border-top: 1px solid rgba(148, 163, 184, 0.16);
+  border-top: 1px solid var(--color-border);
 }
 
 .recent-list__item {
@@ -838,107 +799,51 @@ onMounted(() => {
   width: 100%;
   align-items: center;
   gap: var(--space-3);
-  padding: 10px 6px;
+  padding: var(--space-2);
   border: 0;
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   background: transparent;
   color: var(--color-text);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
   text-align: left;
   cursor: pointer;
-  transition: background var(--transition-fast);
+  transition: background-color var(--transition-fast);
 }
 
 .recent-list__item:hover {
-  background: rgba(255, 255, 255, 0.46);
-}
-
-.recent-list__body {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
+  background: var(--color-bg);
 }
 
 .recent-list__body strong {
   overflow: hidden;
-  font-size: var(--font-size-sm);
-  font-weight: 600;
+  font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
-}
-
-.recent-list__body small {
-  margin-top: 2px;
-  overflow: hidden;
-  color: var(--color-text-tertiary);
-  font-size: 11px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.recent-list__status {
-  flex: none;
 }
 
 .recent-list__score {
   min-width: 48px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
-.recent-list__arrow {
-  flex: none;
-  color: var(--color-text-tertiary);
-}
-
-/* ===== 推荐 ===== */
-.recommend {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: 0 var(--space-5) var(--space-5);
-}
-
-.recommend__eyebrow {
-  color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-
 .recommend__skill {
   font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .recommend__reason {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: 1.7;
 }
 
 .recommend__resource {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
+  display: grid;
+  gap: var(--space-1);
   margin-top: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.56);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.34);
-}
-
-.recommend__resource-label {
-  color: var(--color-text-tertiary);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-}
-
-.recommend__resource strong {
-  font-size: var(--font-size-sm);
-  line-height: 1.5;
+  border-radius: var(--radius-lg);
+  background: var(--color-bg);
 }
 
 .recommend__cta {
@@ -946,35 +851,17 @@ onMounted(() => {
   margin-top: var(--space-2);
 }
 
-/* ===== 岗位入口 ===== */
+/* 岗位入口 */
 .positions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-}
-
-.positions__header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: var(--space-3);
-}
-
-.positions__title {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-}
-
-.positions__subtitle {
-  margin-top: 2px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
 }
 
 .positions__empty {
-  padding: var(--space-5);
+  padding: var(--panel-space);
   border: 1px dashed var(--color-border-strong);
-  border-radius: var(--glass-radius);
+  border-radius: var(--radius-2xl);
   color: var(--color-text-secondary);
   text-align: center;
 }
@@ -982,90 +869,76 @@ onMounted(() => {
 .positions__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .position-card {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-5);
+  padding: var(--panel-space);
 }
 
 .position-card__top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  flex-wrap: wrap;
 }
 
 .position-card__code {
-  color: var(--color-text-tertiary);
+  color: var(--color-text-secondary);
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-}
-
-.position-card__name {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font-size: var(--font-size-sm);
 }
 
 .position-card__desc {
   display: -webkit-box;
   overflow: hidden;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
-  line-height: 1.65;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .position-card__actions {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: var(--space-2);
   margin-top: auto;
   padding-top: var(--space-2);
 }
 
-@media (max-width: 1080px) {
+/* 以可用内容宽度响应侧栏收展。 */
+@container (max-width: 960px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 0.5fr);
+    padding: var(--space-5);
+  }
+
+  .hero__art,
+  .quick-card__arrow {
+    display: none;
+  }
+
+  .quick-card {
+    gap: var(--space-2);
+    padding: var(--space-3);
+  }
+
+  .home__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 760px) {
   .quick-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .hero {
-    grid-template-columns: 1fr;
-  }
-
-  .hero__stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .home__grid {
-    grid-template-columns: 1fr;
+  .positions__grid {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 308px), 1fr));
   }
 }
 
-@media (max-width: 760px) {
-  .positions__grid {
-    grid-template-columns: 1fr;
-  }
-
+@container (max-width: 640px) {
   .hero {
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
     padding: var(--space-4);
-  }
-
-  .hero__title {
-    font-size: 26px;
-  }
-
-  .hero__subtitle {
-    margin-top: var(--space-2);
-    font-size: var(--font-size-base);
-    line-height: 1.6;
   }
 
   .hero__actions {
@@ -1073,115 +946,112 @@ onMounted(() => {
     margin-top: var(--space-4);
   }
 
-  .hero__actions :deep(.el-button) {
-    flex: 1 1 140px;
+  .hero__actions .el-button {
+    flex: 1 1 auto;
+    padding-inline: var(--space-3);
+    min-width: 0;
   }
 
-  .hero__actions :deep(.el-button + .el-button) {
-    margin-left: 0;
-  }
-
-  /* 三列 KPI 而不是三行：首屏高度从约 290px 压到约 90px。 */
   .hero__stats {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
-    padding: 10px;
+    gap: var(--space-1);
+    padding: var(--space-3) 0 0;
+    border-top: 1px solid var(--color-border);
+    border-left: none;
   }
 
   .hero__stat {
-    flex-direction: row;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 2px;
-    padding: 8px 10px;
+    justify-content: center;
+    gap: 0 2px;
+    padding: 0;
+    line-height: 1.4;
+  }
+
+  .hero__stat + .hero__stat {
+    border-top: none;
   }
 
   .hero__stat-label {
     flex: 1 0 100%;
-    font-size: 11px;
-    line-height: 1.3;
+    text-align: center;
   }
 
   .hero__stat-value {
-    font-size: 20px;
-    line-height: 1.2;
+    font-size: var(--font-size-lg);
   }
 
-  .hero__stat-unit {
-    font-size: 10px;
-  }
-
-  /* 快捷入口 2×2：保留说明文字，同时避免 4 张全宽卡片占满首屏。 */
   .quick-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: var(--space-2);
   }
 
   .quick-card {
-    gap: 8px;
-    padding: 10px;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: var(--space-1) var(--space-2);
   }
 
   .quick-card__icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 10px;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--radius-md);
   }
 
-  .quick-card__body strong {
-    font-size: var(--font-size-xs);
-    line-height: 1.4;
+  .quick-card__body {
+    display: contents;
   }
 
   .quick-card__body span {
-    display: -webkit-box;
-    overflow: hidden;
-    font-size: 11px;
-    line-height: 1.35;
-    white-space: normal;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-
-  .quick-card__arrow {
-    display: none;
+    grid-column: 1 / -1;
+    margin: 0;
   }
 
   .recent {
-    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .recent__main {
+    flex-basis: 100%;
   }
 
   .recent__score {
-    align-items: flex-start;
+    flex: 1;
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-2);
+    padding: 0;
     border-left: none;
-    border-top: 1px solid rgba(37, 99, 235, 0.16);
-    padding: 6px 0 0;
-  }
-
-  .recent__action {
-    width: 100%;
-  }
-
-  .recent-list__status {
-    display: none;
   }
 
   .recent-list__item {
-    gap: var(--space-2);
-    padding: 10px 4px;
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: var(--space-1);
   }
 
-  .panel__header,
-  .panel__footer {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
+  .recent-list__body {
+    grid-column: 1 / -1;
   }
 
-  .recent,
-  .recent-list,
-  .recommend {
-    margin-left: var(--space-4);
-    margin-right: var(--space-4);
+  .recent-list__status {
+    justify-self: start;
+  }
+}
+
+@container (max-width: 316px) {
+  .quick-card {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__actions .el-button,
+  .position-card__actions .el-button {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .home {
+    --panel-space: var(--space-4);
   }
 }
 </style>

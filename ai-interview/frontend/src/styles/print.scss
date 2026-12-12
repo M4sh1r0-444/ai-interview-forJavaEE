@@ -58,17 +58,18 @@
   .el-dialog,
   .el-message-box {
     background: #fff !important;
-    border: 1px solid #d9e1ec !important;
+    border: 1px solid #d6cabb !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     break-inside: avoid;
   }
 
-  .glass-panel::before,
-  .card::before,
-  .error-state::before {
-    display: none !important;
+  .glass-panel--brand {
+    --color-text: var(--color-bark) !important;
+    --color-text-secondary: var(--color-info) !important;
+    --color-text-tertiary: var(--color-info) !important;
+    --panel-link: var(--color-bark) !important;
   }
 
   *,

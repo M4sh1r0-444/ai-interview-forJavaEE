@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onBeforeUnmount, ref } from 'vue'
 import { CopyDocument } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 
@@ -9,6 +9,8 @@ const props = defineProps<{
 }>()
 
 const copied = ref(false)
+let resetTimer: number | undefined
+onBeforeUnmount(() => window.clearTimeout(resetTimer))
 
 async function writeClipboard(text: string): Promise<boolean> {
   try {
@@ -19,19 +21,21 @@ async function writeClipboard(text: string): Promise<boolean> {
   } catch {
     // 剪贴板权限被拒时走兜底
   }
+  const previous = document.activeElement
+  const textarea = document.createElement('textarea')
   try {
-    const textarea = document.createElement('textarea')
     textarea.value = text
     textarea.setAttribute('readonly', '')
     textarea.style.position = 'fixed'
     textarea.style.opacity = '0'
     document.body.appendChild(textarea)
     textarea.select()
-    const ok = document.execCommand('copy')
-    document.body.removeChild(textarea)
-    return ok
+    return document.execCommand('copy')
   } catch {
     return false
+  } finally {
+    textarea.remove()
+    if (previous instanceof HTMLElement) previous.focus({ preventScroll: true })
   }
 }
 
@@ -43,7 +47,8 @@ async function copyTraceId(): Promise<void> {
   }
   copied.value = true
   ElMessage.success('traceId 已复制，可反馈给管理员排查')
-  window.setTimeout(() => {
+  window.clearTimeout(resetTimer)
+  resetTimer = window.setTimeout(() => {
     copied.value = false
   }, 2000)
 }
@@ -71,18 +76,16 @@ async function copyTraceId(): Promise<void> {
 .trace-id {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   max-width: 100%;
-  padding: 2px 8px;
-  border: 1px dashed rgba(255, 255, 255, 0.8);
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.46);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset;
+  min-width: 0;
+  padding: var(--space-1) var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-cream);
   color: var(--color-text-secondary);
-  font-size: 12px;
-  line-height: 1.8;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
+  font-size: var(--font-size-sm);
+  line-height: 1.7;
 }
 
 .trace-id__label {
@@ -91,15 +94,14 @@ async function copyTraceId(): Promise<void> {
 }
 
 .trace-id__value {
-  max-width: 260px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  user-select: all;
   color: var(--color-text);
 }
 
 .trace-id__copy {
   flex: none;
-  font-size: 12px;
+  font-size: inherit;
 }
 </style>

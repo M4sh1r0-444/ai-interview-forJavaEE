@@ -10,34 +10,27 @@
     />
     <title>AI 模拟面试与能力提升平台</title>
     <style>
-      /* 首屏骨架：Vue 挂载前避免白屏，挂载后由应用替换；与液态玻璃主题同色系 */
+      /* Vue 挂载前主题样式可能尚未加载，保留暖米和亚麻色回退。 */
       html,
       body {
         margin: 0;
-        background: #eef4ff;
+        background: var(--color-bg, #faf6f1);
       }
       #app:empty {
         min-height: 100vh;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        background:
-          radial-gradient(900px 600px at 12% 8%, rgba(191, 219, 254, 0.9), transparent 60%),
-          radial-gradient(800px 620px at 88% 12%, rgba(221, 214, 254, 0.8), transparent 58%),
-          linear-gradient(135deg, #eef4ff 0%, #f8fafc 48%, #eef2ff 100%);
-        color: #475569;
+        display: grid;
+        place-items: center;
+        color: var(--color-text, #5c4033);
         font-family: 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
       }
       #app:empty::after {
         content: 'AI 模拟面试与能力提升平台 · 正在加载…';
+        margin: 16px;
         padding: 12px 20px;
-        border: 1px solid rgba(255, 255, 255, 0.8);
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.6);
-        box-shadow: 0 12px 30px rgba(30, 64, 175, 0.1);
-        backdrop-filter: blur(16px);
-        font-size: 14px;
-        letter-spacing: 0.02em;
+        border-radius: 24px;
+        background: var(--color-linen, #e9e0d4);
+        font-size: 15px;
+        text-align: center;
       }
     </style>
   </head>

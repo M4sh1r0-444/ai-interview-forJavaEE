@@ -1,84 +1,88 @@
-/* 设计令牌：颜色、间距、圆角、阴影、字体与布局尺寸（计划 §6.7） */
 :root {
   color-scheme: light;
 
-  /* 品牌与语义色 */
-  --color-primary: #2563eb;
-  --color-primary-hover: #1d4ed8;
-  --color-primary-light: #eff6ff;
-  --color-primary-soft: rgba(37, 99, 235, 0.12);
-  /* 文字/图标使用 700 级色阶，保证在浅玻璃底上的 4.5:1 对比度；
-     浅色底仍使用 *-light，避免状态标签整体变重。 */
-  --color-success: #15803d;
-  --color-success-light: #f0fdf4;
-  --color-warning: #b45309;
-  --color-warning-light: #fffbeb;
-  --color-danger: #dc2626;
-  --color-danger-light: #fef2f2;
-  --color-info: #64748b;
-  --color-info-light: #f1f5f9;
+  /* 自然色。浅色只用于装饰与衬底，文本和交互使用下方深色角色。 */
+  --color-cream: #faf6f1;
+  --color-linen: #e9e0d4;
+  --color-bark: #5c4033;
+  --color-sage: #8b9d77;
+  --color-terracotta: #d4a373;
+  --color-lake: #75a191;
 
-  /* 背景与文本 */
-  --color-bg: #eef4ff;
-  --color-bg-subtle: #f1f5f9;
-  --color-card: #ffffff;
-  --color-text: #0f172a;
-  --color-text-secondary: #475569;
-  --color-text-tertiary: #64748b;
-  --color-border: rgba(148, 163, 184, 0.28);
-  --color-border-strong: rgba(100, 116, 139, 0.38);
+  --color-bg: var(--color-cream);
+  --color-bg-subtle: var(--color-linen);
+  --color-card: var(--color-linen);
+  --color-card-hover: #efe7dc;
+  --color-paper: #fffcf7;
+  --color-text: var(--color-bark);
+  --color-text-secondary: #6e5a4e;
+  --color-text-tertiary: var(--color-text-secondary);
+  --color-primary: var(--color-bark);
+  --color-primary-hover: #684b3d;
+  --color-primary-light: #f2ede6;
+  --color-primary-soft: #e4e5d8;
+  --color-success: #526447;
+  --color-success-light: #ebeee3;
+  --color-warning: #80552f;
+  --color-warning-light: #f7eadb;
+  --color-danger: #934e45;
+  --color-danger-light: #f8e9e4;
+  --color-info: var(--color-text-secondary);
+  --color-info-light: #f1ebe4;
+  --color-border: rgba(92, 64, 51, 0.2);
+  --color-border-strong: #897566;
+  --color-focus: var(--color-success);
+  --color-disabled-bg: #e8e2db;
+  --color-skeleton: #d6cabb;
 
-  /* 圆角 */
+  /* 评分与操作独立。Canvas 使用 utils/chartTheme.ts 中的实际色值。 */
+  --score-danger: #934e45;
+  --score-warning: #80552f;
+  --score-primary: #48685e;
+  --score-success: #526447;
+  --chart-1: #526447;
+  --chart-2: #80552f;
+  --chart-3: #934e45;
+  --chart-4: #48685e;
+  --chart-5: #756248;
+  --chart-6: #6e5a4e;
+  --chart-7: #7b7e4d;
+
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 16px;
-  --radius-xl: 22px;
-  --radius-2xl: 28px;
+  --radius-xl: 20px;
+  --radius-2xl: 32px;
   --radius-pill: 999px;
 
-  /* 阴影 */
-  --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.08);
-  --shadow-float: 0 12px 32px rgba(15, 23, 42, 0.12);
-  --shadow-sidebar: 2px 0 12px rgba(15, 23, 42, 0.04);
+  --shadow-card: 0 8px 24px rgba(92, 64, 51, 0.08);
+  --shadow-float: 0 12px 32px rgba(92, 64, 51, 0.16);
+  --shadow-sidebar: 2px 0 12px rgba(92, 64, 51, 0.06);
 
-  /* ===== 液态玻璃（Liquid Glass）视觉体系 =====
-     原则：半透明材质 + 背景模糊 + 高光描边 + 多层阴影；
-     必须有 @supports 回退与 prefers-reduced-transparency 降级（见 global.scss）。 */
-  --glass-blur: 20px;
-  --glass-blur-strong: 32px;
-  --glass-blur-subtle: 12px;
-  --glass-saturate: 165%;
-  /* 面板提高约 8% 不透明度：保留透光感，同时让 12~13px 辅助文字更清晰。 */
-  --glass-bg: rgba(255, 255, 255, 0.64);
-  --glass-bg-strong: rgba(255, 255, 255, 0.82);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.48);
-  --glass-bg-brand: rgba(255, 255, 255, 0.14);
-  --glass-bg-fallback: rgba(255, 255, 255, 0.94);
-  --glass-border: rgba(255, 255, 255, 0.62);
-  --glass-border-strong: rgba(255, 255, 255, 0.86);
-  --glass-border-brand: rgba(255, 255, 255, 0.24);
-  --glass-highlight: rgba(255, 255, 255, 0.92);
-  --glass-sheen: linear-gradient(
-    135deg,
-    rgba(255, 255, 255, 0.62) 0%,
-    rgba(255, 255, 255, 0.12) 28%,
-    transparent 52%,
-    rgba(255, 255, 255, 0.18) 100%
-  );
-  --glass-shadow:
-    0 8px 32px rgba(30, 64, 175, 0.1), 0 1px 0 rgba(255, 255, 255, 0.55) inset,
-    0 0 0 1px rgba(255, 255, 255, 0.18) inset;
-  --glass-shadow-lg:
-    0 24px 70px rgba(15, 23, 42, 0.16), 0 2px 0 rgba(255, 255, 255, 0.65) inset,
-    0 0 0 1px rgba(255, 255, 255, 0.2) inset;
-  --glass-shadow-brand: 0 18px 48px rgba(15, 23, 42, 0.22), 0 1px 0 rgba(255, 255, 255, 0.28) inset;
-  --glass-radius: 20px;
-  --glass-radius-lg: 28px;
-  --glass-tint-blue: rgba(37, 99, 235, 0.12);
-  --glass-tint-cyan: rgba(14, 165, 233, 0.1);
-  --glass-tint-violet: rgba(139, 92, 246, 0.1);
+  /* 保留旧调用方的名称和类型。公共表面在所有浏览器上都使用实色。 */
+  --glass-bg: var(--color-card);
+  --glass-bg-strong: var(--color-paper);
+  --glass-bg-subtle: var(--color-cream);
+  --glass-bg-brand: var(--color-bark);
+  --glass-bg-fallback: var(--color-cream);
+  --glass-border: var(--color-border);
+  --glass-border-strong: rgba(92, 64, 51, 0.32);
+  --glass-border-brand: var(--color-bark);
+  --glass-highlight: transparent;
+  --glass-sheen: none;
+  --glass-blur: 0px;
+  --glass-blur-strong: 0px;
+  --glass-blur-subtle: 0px;
+  --glass-saturate: 100%;
+  --glass-shadow: var(--shadow-card);
+  --glass-shadow-lg: var(--shadow-float);
+  --glass-shadow-brand: var(--shadow-card);
+  --glass-radius: var(--radius-2xl);
+  --glass-radius-lg: var(--radius-2xl);
+  --glass-tint-blue: var(--color-primary-light);
+  --glass-tint-cyan: var(--color-success-light);
+  --glass-tint-violet: var(--color-info-light);
 
-  /* 间距 */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -87,43 +91,39 @@
   --space-6: 32px;
   --space-7: 48px;
 
-  /* 字体 */
+  --font-serif: 'Fraunces', 'Noto Serif SC', 'Songti SC', 'STSong', Georgia, serif;
   --font-sans:
-    'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+    'Inter', 'PingFang SC', 'Microsoft YaHei', -apple-system, 'Segoe UI', system-ui, sans-serif;
   --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
-  --font-size-xs: 12px;
+  --font-size-xs: 13px;
   --font-size-sm: 13px;
-  --font-size-base: 14px;
+  --font-size-base: 15px;
   --font-size-md: 16px;
   --font-size-lg: 18px;
   --font-size-xl: 22px;
   --font-size-2xl: 28px;
-  --line-height-base: 1.6;
+  --font-size-page: 36px;
+  --font-size-section: 22px;
+  --line-height-base: 1.7;
 
-  /* 布局 */
   --sidebar-width: 220px;
   --sidebar-collapsed-width: 64px;
   --topbar-height: 60px;
-  --content-max-width: 1280px;
+  --content-max-width: 1180px;
   --admin-content-max-width: 1440px;
 
-  /* 层级 */
   --z-offline-bar: 3000;
   --z-route-progress: 2999;
   --z-sidebar: 1000;
   --z-overlay: 900;
 
-  /* 动效 */
-  --transition-fast: 0.15s ease;
+  --transition-fast: 0.2s ease;
   --transition-base: 0.25s ease;
+}
 
-  /* 图表色板（与 utils/score.ts 保持一致） */
-  --chart-1: #2563eb;
-  --chart-2: #0ea5e9;
-  --chart-3: #14b8a6;
-  --chart-4: #22c55e;
-  --chart-5: #f59e0b;
-  --chart-6: #f97316;
-  --chart-7: #8b5cf6;
+@media (max-width: 768px) {
+  :root {
+    --font-size-page: 28px;
+    --font-size-section: 20px;
+  }
 }

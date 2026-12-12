@@ -15,7 +15,7 @@ async function goHome(): Promise<void> {
 </script>
 
 <template>
-  <div class="error-page">
+  <main class="error-page">
     <GlassPanel tone="strong" class="error-page__card" :padded="false">
       <div class="error-page__icon" aria-hidden="true">
         <el-icon :size="34"><Compass /></el-icon>
@@ -31,71 +31,7 @@ async function goHome(): Promise<void> {
       </div>
       <p class="error-page__footer">AI 模拟面试与能力提升平台 · 404 Not Found</p>
     </GlassPanel>
-  </div>
+  </main>
 </template>
 
-<style scoped>
-.error-page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 100vh;
-  padding: var(--space-5);
-  background: transparent;
-}
-
-.error-page__card {
-  width: 100%;
-  max-width: 560px;
-  padding: var(--space-7) var(--space-6);
-  text-align: center;
-}
-
-.error-page__icon {
-  display: grid;
-  place-items: center;
-  width: 68px;
-  height: 68px;
-  margin: 0 auto var(--space-4);
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  border-radius: 20px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(14, 165, 233, 0.1));
-  box-shadow:
-    0 10px 26px rgba(37, 99, 235, 0.14),
-    0 1px 0 rgba(255, 255, 255, 0.8) inset;
-  color: var(--color-primary);
-}
-
-.error-page__code {
-  color: var(--color-text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
-  letter-spacing: 0.22em;
-}
-
-.error-page__title {
-  margin-top: var(--space-2);
-  font-size: var(--font-size-xl);
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.error-page__description {
-  margin-top: var(--space-3);
-  color: var(--color-text-secondary);
-}
-
-.error-page__actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
-}
-
-.error-page__footer {
-  margin-top: var(--space-6);
-  color: var(--color-text-secondary);
-  font-size: 11px;
-}
-</style>
+<style scoped src="./error-page.css"></style>

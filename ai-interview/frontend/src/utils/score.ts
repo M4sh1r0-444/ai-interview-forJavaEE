@@ -45,17 +45,4 @@ export function dimensionLabel(key: DimensionKey): string {
   return DIMENSION_LABELS[key] ?? key
 }
 
-/** 图表色板（7 技能） */
-export const CHART_COLORS = [
-  '#2563eb',
-  '#0ea5e9',
-  '#14b8a6',
-  '#22c55e',
-  '#f59e0b',
-  '#f97316',
-  '#8b5cf6',
-] as const
-
-export function chartColor(index: number): string {
-  return CHART_COLORS[index % CHART_COLORS.length]
-}
+export { CHART_COLORS, chartColor } from '@/utils/chartTheme'
