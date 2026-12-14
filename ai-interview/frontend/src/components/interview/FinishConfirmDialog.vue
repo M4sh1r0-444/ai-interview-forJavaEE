@@ -9,6 +9,7 @@ const props = withDefaults(
     modelValue: boolean
     mode?: 'finish' | 'abort'
     loading?: boolean
+    error?: string
     answeredRounds: number
     currentRound: number
     plannedRounds: number
@@ -56,6 +57,7 @@ function confirm(): void {
     :title="title"
     width="440px"
     align-center
+    append-to-body
     :close-on-click-modal="!loading"
     :close-on-press-escape="!loading"
     :show-close="!loading"
@@ -82,6 +84,7 @@ function confirm(): void {
           <dd>{{ remainText }}</dd>
         </div>
       </dl>
+      <p v-if="error" class="text-danger" role="alert">{{ error }}</p>
     </div>
 
     <template #footer>
@@ -112,15 +115,15 @@ function confirm(): void {
   place-items: center;
   width: 46px;
   height: 46px;
-  border: 1px solid rgba(217, 119, 6, 0.28);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: rgba(255, 247, 237, 0.82);
+  background: var(--color-warning-light);
   color: var(--color-warning);
 }
 
 .finish-dialog__icon--danger {
-  border-color: rgba(220, 38, 38, 0.28);
-  background: rgba(254, 242, 242, 0.86);
+  border-color: var(--color-border);
+  background: var(--color-danger-light);
   color: var(--color-danger);
 }
 
@@ -135,9 +138,9 @@ function confirm(): void {
   gap: var(--space-2);
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: var(--glass-bg-subtle);
+  background: var(--color-cream);
 }
 
 .finish-dialog__summary div {
@@ -163,9 +166,19 @@ function confirm(): void {
 .finish-dialog__footer {
   display: flex;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: var(--space-3);
 }
 
+.finish-dialog__footer :deep(.el-button) {
+  margin: 0;
+}
+@media (max-width: 420px) {
+  .finish-dialog__footer {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
 @media (max-width: 520px) {
   .finish-dialog__summary {
     grid-template-columns: 1fr;

@@ -55,15 +55,11 @@ const stateClass = computed(() => {
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-subtle);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset;
+  background: var(--color-cream);
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
-  transition: all var(--transition-base);
 }
 
 .timer-badge__label {
@@ -83,8 +79,8 @@ const stateClass = computed(() => {
 }
 
 .timer-badge--warning {
-  border-color: rgba(217, 119, 6, 0.42);
-  background: rgba(255, 247, 237, 0.76);
+  border-color: var(--color-warning);
+  background: var(--color-warning-light);
   color: var(--color-warning);
 }
 
@@ -94,33 +90,13 @@ const stateClass = computed(() => {
 }
 
 .timer-badge--expired {
-  border-color: rgba(220, 38, 38, 0.42);
-  background: rgba(254, 242, 242, 0.8);
+  border-color: var(--color-danger);
+  background: var(--color-danger-light);
   color: var(--color-danger);
 }
 
 .timer-badge--expired .timer-badge__label,
 .timer-badge--expired .timer-badge__hint {
   color: var(--color-danger);
-}
-
-.timer-badge--warning .timer-badge__value {
-  animation: timer-pulse 1.2s ease-in-out infinite;
-}
-
-@keyframes timer-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.55;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .timer-badge--warning .timer-badge__value {
-    animation: none;
-  }
 }
 </style>

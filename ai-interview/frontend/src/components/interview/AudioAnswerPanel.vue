@@ -70,6 +70,7 @@ const fileSummary = computed(() => {
 const disabledHint = computed(() => {
   if (props.submitting) return '正在上传语音回答…'
   if (props.disabled) return '当前不可作答'
+  if (recording.value) return '停止录音后可提交'
   if (!audioBlob.value) return '请先录制一段语音'
   if (!transcript.value.trim()) return '请填写或确认转写文本'
   return ''
@@ -164,6 +165,7 @@ defineExpose({ reset, isRecording, stopRecording: stopRecordingNow })
 <template>
   <div class="audio-answer" data-testid="audio-answer-panel">
     <AudioRecorder
+      ref="recorderRef"
       :disabled="disabled || submitting"
       @started="handleRecordingStarted"
       @stopped="handleRecordingStopped"
@@ -183,7 +185,7 @@ defineExpose({ reset, isRecording, stopRecording: stopRecordingNow })
     <div class="audio-answer__submit">
       <div class="audio-answer__summary">
         <p v-if="fileSummary">录音：{{ fileSummary }}</p>
-        <p v-else>录制完成后可试听并提交；提交后不可再修改本轮回答。</p>
+        <p v-else>提交后不可修改本轮回答。</p>
         <p v-if="disabledHint" class="audio-answer__hint">{{ disabledHint }}</p>
       </div>
       <el-button
@@ -226,15 +228,17 @@ defineExpose({ reset, isRecording, stopRecording: stopRecordingNow })
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.34);
+  background: var(--color-cream);
 }
 
 .audio-answer__summary {
   min-width: 0;
+  flex: 1 1 120px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -250,9 +254,9 @@ defineExpose({ reset, isRecording, stopRecording: stopRecordingNow })
   align-items: flex-start;
   gap: 6px;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(220, 38, 38, 0.24);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.74);
+  background: var(--color-danger-light);
   color: var(--color-danger);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -260,7 +264,7 @@ defineExpose({ reset, isRecording, stopRecording: stopRecordingNow })
 
 .audio-answer__privacy {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 
@@ -270,6 +274,9 @@ defineExpose({ reset, isRecording, stopRecording: stopRecordingNow })
     align-items: stretch;
   }
 
+  .audio-answer__summary {
+    flex: auto;
+  }
   .audio-answer__submit :deep(.el-button) {
     width: 100%;
   }

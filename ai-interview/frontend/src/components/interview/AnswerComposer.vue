@@ -40,7 +40,7 @@ const canSubmit = computed(
 const hint = computed(() => {
   if (props.disabled && props.disabledHint) return props.disabledHint
   if (props.submitting) return '提交中，请稍候…'
-  return 'Ctrl / Cmd + Enter 提交，Enter 换行；草稿会自动保存'
+  return 'Ctrl/Cmd + Enter 提交，Enter 换行。草稿自动保存'
 })
 
 function submit(): void {
@@ -68,6 +68,7 @@ defineExpose({ focus })
   <div class="answer-composer">
     <div class="answer-composer__header">
       <span class="answer-composer__title">我的回答</span>
+      <span class="answer-composer__count">{{ modelValue.length }} / {{ maxLength }}</span>
     </div>
 
     <el-input
@@ -76,7 +77,8 @@ defineExpose({ focus })
       type="textarea"
       :rows="6"
       :maxlength="maxLength"
-      show-word-limit
+      aria-label="我的回答"
+      aria-describedby="answer-hint"
       resize="none"
       :disabled="disabled || submitting"
       :placeholder="placeholder"
@@ -88,7 +90,12 @@ defineExpose({ focus })
     />
 
     <div class="answer-composer__footer">
-      <p class="answer-composer__hint" :class="{ 'answer-composer__hint--warn': disabled }">
+      <p
+        id="answer-hint"
+        role="status"
+        class="answer-composer__hint"
+        :class="{ 'answer-composer__hint--warn': disabled }"
+      >
         {{ hint }}
       </p>
       <el-button
@@ -121,15 +128,22 @@ defineExpose({ focus })
   gap: var(--space-3);
 }
 
+.answer-composer__count {
+  font-size: var(--font-size-sm);
+  color: var(--color-info);
+  font-variant-numeric: tabular-nums;
+}
 .answer-composer__title {
   color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: 700;
+  font-size: var(--font-size-md);
+  font-weight: 600;
 }
 
 .answer-composer__input :deep(.el-textarea__inner) {
-  min-height: 132px !important;
-  border-radius: var(--radius-lg);
+  scroll-margin-block: 12px;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-md);
   line-height: 1.7;
 }
 
@@ -141,6 +155,7 @@ defineExpose({ focus })
 }
 
 .answer-composer__hint {
+  text-wrap: balance;
   min-width: 0;
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);

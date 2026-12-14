@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import {
   ArrowRight,
   Headset,
+  EditPen,
   InfoFilled,
   Microphone,
   Refresh,
@@ -126,6 +127,18 @@ const queryDifficulty = computed(() => {
 function clampRounds(value: number): number {
   const safe = Number.isFinite(value) ? Math.round(value) : INTERVIEW_LIMITS.minRounds
   return Math.min(INTERVIEW_LIMITS.maxRounds, Math.max(INTERVIEW_LIMITS.minRounds, safe))
+}
+
+const textMode = ref<HTMLButtonElement | null>(null)
+const audioMode = ref<HTMLButtonElement | null>(null)
+
+function moveMode(event: KeyboardEvent): void {
+  if (!['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(event.key)) return
+  event.preventDefault()
+  if (audioDisabled.value) return
+  selectMode(form.mode === 'TEXT' ? 'AUDIO' : 'TEXT')
+  const target = form.mode === 'TEXT' ? textMode : audioMode
+  target.value?.focus()
 }
 
 function selectMode(mode: InterviewMode): void {
@@ -446,10 +459,10 @@ onBeforeUnmount(() => {
   <div class="setup">
     <header class="setup__header">
       <div>
-        <p class="setup__eyebrow">INTERVIEW SETUP</p>
+        <p class="setup__eyebrow">面试准备</p>
         <h1 class="setup__title">配置本场面试</h1>
         <p class="setup__subtitle">
-          选择作答方式、难度、轮次与时长。创建后会立即进入房间并自动开始，中途刷新可恢复。
+          选择岗位和作答方式，确认难度、轮次与时长。进入房间后自动开始，刷新可恢复进度。
         </p>
       </div>
       <el-button :icon="Refresh" :loading="loading || positionLoading" @click="retry">
@@ -495,6 +508,8 @@ onBeforeUnmount(() => {
               size="large"
               :loading="positionLoading"
               class="position-select__select"
+              fit-input-width
+              aria-label="面试岗位"
               data-testid="setup-position"
               @change="handlePositionChange"
             >
@@ -546,13 +561,14 @@ onBeforeUnmount(() => {
               active-text="开启"
               inactive-text="关闭"
               inline-prompt
+              aria-label="个性化面试"
               data-testid="setup-personalized-switch"
               @change="handlePersonalizedToggle"
             />
           </header>
 
           <p v-if="!personalizedEnabled" class="personalized__off">
-            默认关闭：按岗位能力模型通用组卷，创建请求不携带简历信息。
+            关闭时按岗位能力模型出题，不使用简历。
           </p>
 
           <div v-else class="personalized">
@@ -589,6 +605,8 @@ onBeforeUnmount(() => {
                   placeholder="选择一份已分析简历"
                   size="large"
                   class="personalized__select"
+                  fit-input-width
+                  aria-label="已分析简历"
                   data-testid="setup-resume-select"
                   @change="handleResumeChange"
                 >
@@ -684,19 +702,24 @@ onBeforeUnmount(() => {
             </div>
           </header>
 
-          <div class="mode-grid" role="radiogroup" aria-label="作答方式">
+          <div class="mode-grid" role="radiogroup" @keydown="moveMode" aria-label="作答方式">
             <button
               type="button"
               class="mode-card"
               :class="{ 'mode-card--active': form.mode === 'TEXT' }"
               role="radio"
               :aria-checked="form.mode === 'TEXT'"
+              :tabindex="form.mode === 'TEXT' ? 0 : -1"
+              ref="textMode"
               data-testid="mode-text"
               @click="selectMode('TEXT')"
             >
-              <span class="mode-card__icon"
-                ><el-icon :size="20"><InfoFilled /></el-icon
+              <span class="mode-card__icon" aria-hidden="true"
+                ><el-icon :size="20"><EditPen /></el-icon
               ></span>
+              <span v-if="form.mode === 'TEXT'" class="mode-card__selected" aria-hidden="true"
+                >✓ 已选</span
+              >
               <strong>文字面试</strong>
               <span>键盘作答，稳定可复制，支持草稿与快捷键提交。</span>
               <em>推荐</em>
@@ -711,13 +734,18 @@ onBeforeUnmount(() => {
               }"
               role="radio"
               :aria-checked="form.mode === 'AUDIO'"
+              :tabindex="form.mode === 'AUDIO' ? 0 : -1"
               :aria-disabled="audioDisabled"
+              ref="audioMode"
               data-testid="mode-audio"
               @click="selectMode('AUDIO')"
             >
-              <span class="mode-card__icon"
+              <span class="mode-card__icon" aria-hidden="true"
                 ><el-icon :size="20"><Microphone /></el-icon
               ></span>
+              <span v-if="form.mode === 'AUDIO'" class="mode-card__selected" aria-hidden="true"
+                >✓ 已选</span
+              >
               <strong>语音面试</strong>
               <span>
                 {{
@@ -741,11 +769,11 @@ onBeforeUnmount(() => {
             class="capability-note capability-note--info"
           >
             <el-icon><InfoFilled /></el-icon>
-            <span>{{ capabilities.speechHint }}。录音与语音作答界面将在 F4 完整接入。</span>
+            <span>{{ capabilities.speechHint }}。</span>
           </p>
           <p v-else class="capability-note capability-note--success">
             <el-icon><Headset /></el-icon>
-            <span>{{ capabilities.speechHint }}。录音与语音作答界面将在 F4 完整接入。</span>
+            <span>{{ capabilities.speechHint }}。</span>
           </p>
         </GlassPanel>
 
@@ -771,6 +799,7 @@ onBeforeUnmount(() => {
               :step="1"
               show-stops
               :marks="difficultyMarks"
+              aria-label="难度档位"
               data-testid="setup-difficulty"
             />
           </div>
@@ -781,7 +810,12 @@ onBeforeUnmount(() => {
                 <label>主问题轮次</label>
                 <strong>{{ form.rounds }} 轮</strong>
               </div>
-              <el-radio-group v-model="form.rounds" class="option-group" data-testid="setup-rounds">
+              <el-radio-group
+                v-model="form.rounds"
+                class="option-group"
+                aria-label="主问题轮次"
+                data-testid="setup-rounds"
+              >
                 <el-radio-button
                   v-for="round in roundOptions"
                   :key="round"
@@ -806,6 +840,7 @@ onBeforeUnmount(() => {
               <el-radio-group
                 v-model="form.durationMinutes"
                 class="option-group"
+                aria-label="面试时长"
                 data-testid="setup-duration"
               >
                 <el-radio-button
@@ -904,7 +939,8 @@ onBeforeUnmount(() => {
 .setup {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  overflow-wrap: anywhere;
+  gap: var(--space-5);
   padding-bottom: var(--space-6);
 }
 
@@ -916,16 +952,14 @@ onBeforeUnmount(() => {
 }
 
 .setup__eyebrow {
-  color: var(--color-primary);
+  color: var(--color-success);
   font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.16em;
 }
 
 .setup__title {
   margin-top: var(--space-2);
-  font-size: var(--font-size-2xl);
-  font-weight: 700;
+  font: 500 var(--font-size-page)/1.3 var(--font-serif);
 }
 
 .setup__subtitle {
@@ -937,10 +971,14 @@ onBeforeUnmount(() => {
 .setup__layout {
   display: grid;
   grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.75fr);
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-items: start;
 }
 
+.setup__main,
+.setup__aside {
+  min-width: 0;
+}
 .setup__main {
   display: flex;
   flex-direction: column;
@@ -958,20 +996,17 @@ onBeforeUnmount(() => {
   display: grid;
   flex: none;
   place-items: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
-  border-radius: 11px;
-  background: rgba(37, 99, 235, 0.1);
-  color: var(--color-primary);
-  font-family: var(--font-mono);
-  font-size: 11px;
-  font-weight: 700;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-md);
+  background: var(--color-success);
+  color: var(--color-cream);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .section__title {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .section__subtitle {
@@ -986,6 +1021,7 @@ onBeforeUnmount(() => {
   font-size: var(--font-size-sm);
 }
 
+.personalized__error,
 .section__error {
   display: flex;
   flex-wrap: wrap;
@@ -993,15 +1029,15 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid rgba(220, 38, 38, 0.22);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.72);
+  background: var(--color-danger-light);
   color: var(--color-danger);
   font-size: var(--font-size-sm);
 }
 
 .section__header--with-switch {
-  align-items: center;
+  align-items: flex-start;
 }
 
 .section__heading {
@@ -1022,9 +1058,9 @@ onBeforeUnmount(() => {
 
 .personalized__off {
   padding: var(--space-3);
-  border: 1px dashed var(--glass-border-strong);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--color-cream);
 }
 
 .personalized__picker {
@@ -1035,21 +1071,8 @@ onBeforeUnmount(() => {
 }
 
 .personalized__select {
-  width: min(440px, 100%);
-}
-
-.personalized__error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding: var(--space-3);
-  border: 1px solid rgba(220, 38, 38, 0.22);
-  border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.72);
-  color: var(--color-danger);
-  font-size: var(--font-size-sm);
+  flex: 1 1 260px;
+  min-width: 0;
 }
 
 .personalized__empty {
@@ -1058,9 +1081,9 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   gap: var(--space-2);
   padding: var(--space-4);
-  border: 1px dashed var(--glass-border-strong);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--color-cream);
 }
 
 .personalized__empty-title {
@@ -1102,9 +1125,9 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
   margin-top: var(--space-4);
   padding: var(--space-4);
-  border: 1px solid rgba(37, 99, 235, 0.16);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(239, 246, 255, 0.5);
+  background: var(--color-cream);
 }
 
 .focus__head {
@@ -1116,11 +1139,11 @@ onBeforeUnmount(() => {
 }
 
 .focus__head strong {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
 .focus__ratio {
-  color: var(--color-primary);
+  color: var(--color-success);
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
@@ -1134,17 +1157,16 @@ onBeforeUnmount(() => {
 
 .focus__notice {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(37, 99, 235, 0.16);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.42);
+  background: var(--color-cream);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 
 .focus__notice--warning {
-  border-color: rgba(217, 119, 6, 0.28);
-  background: rgba(255, 247, 237, 0.72);
+  background: var(--color-warning-light);
   color: var(--color-warning);
 }
 
@@ -1162,50 +1184,16 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
-.focus-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.focus-chips li {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  padding: 4px 9px;
-  border: 1px solid rgba(37, 99, 235, 0.16);
-  border-radius: var(--radius-pill);
-  background: rgba(37, 99, 235, 0.07);
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
-
-.focus-chips li small {
-  color: var(--color-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.focus-chips--gap li {
-  border-color: rgba(148, 163, 184, 0.28);
-  background: rgba(255, 255, 255, 0.32);
-  color: var(--color-text-tertiary);
-}
-
-.focus-chips--gap li small {
-  color: var(--color-text-tertiary);
-}
-
 .position-select {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
 }
 
 .position-select__select {
-  width: min(360px, 100%);
+  min-width: 0;
+  flex: 1 1 230px;
 }
 
 .position-meta {
@@ -1216,8 +1204,7 @@ onBeforeUnmount(() => {
 }
 
 .position-meta__desc {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  color: var(--color-text);
   line-height: 1.7;
 }
 
@@ -1228,14 +1215,15 @@ onBeforeUnmount(() => {
 }
 
 .position-meta__chips span {
-  padding: 3px 9px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.38);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-sm);
+  font-variant-numeric: tabular-nums;
 }
-
+.position-meta__chips span + span {
+  border-left: 1px solid var(--color-border);
+  padding-left: 8px;
+}
+.focus-chips,
 .skill-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1245,23 +1233,37 @@ onBeforeUnmount(() => {
   list-style: none;
 }
 
+.focus-chips li,
 .skill-chips li {
+  max-width: 100%;
+  flex-wrap: wrap;
   display: inline-flex;
   align-items: baseline;
   gap: 4px;
   padding: 4px 9px;
-  border: 1px solid rgba(37, 99, 235, 0.16);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: rgba(37, 99, 235, 0.07);
-  color: var(--color-text-secondary);
+  background: var(--color-cream);
+  color: var(--color-text);
   font-size: var(--font-size-xs);
 }
 
-.skill-chips small {
-  color: var(--color-primary);
+.focus-chips li {
+  color: var(--color-success);
+  background: var(--color-success-light);
+}
+.focus-chips--gap li {
+  color: var(--color-warning);
+  background: var(--color-warning-light);
+}
+.skill-chips small,
+.focus-chips small {
+  font-size: inherit;
   font-variant-numeric: tabular-nums;
 }
-
+.skill-chips small {
+  color: var(--color-text-secondary);
+}
 .mode-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1275,64 +1277,65 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   gap: 6px;
   padding: var(--space-4);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--glass-radius);
-  background: rgba(255, 255, 255, 0.34);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
+  background: var(--color-cream);
   color: var(--color-text);
   text-align: left;
   cursor: pointer;
   transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    transform var(--transition-fast);
+    background-color var(--transition-fast),
+    border-color var(--transition-fast);
 }
-
-.mode-card:hover:not(.mode-card--disabled) {
-  transform: translateY(-1px);
-  border-color: rgba(37, 99, 235, 0.32);
+.mode-card:hover:not(.mode-card--disabled, .mode-card--active) {
+  background: var(--color-paper);
+  border-color: var(--color-focus);
 }
-
 .mode-card--active {
-  border-color: rgba(37, 99, 235, 0.52);
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.12), rgba(14, 165, 233, 0.05));
-  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.16) inset;
+  border-color: var(--color-success);
+  background: var(--color-success-light);
+  box-shadow: inset 0 0 0 1px var(--color-success);
 }
-
 .mode-card--disabled {
   cursor: not-allowed;
-  opacity: 0.62;
+  background: var(--color-disabled-bg);
 }
-
 .mode-card__icon {
   display: grid;
   place-items: center;
   width: 36px;
   height: 36px;
-  border-radius: 11px;
-  background: rgba(37, 99, 235, 0.12);
-  color: var(--color-primary);
+  border-radius: var(--radius-md);
+  background: var(--color-linen);
 }
-
+.mode-card--active .mode-card__icon {
+  background: var(--color-success);
+  color: var(--color-cream);
+}
 .mode-card strong {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
-
-.mode-card span:not(.mode-card__icon) {
+.mode-card span:not([class]),
+.mode-card em {
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   line-height: 1.6;
 }
-
 .mode-card em {
-  margin-top: 2px;
-  color: var(--color-primary);
-  font-size: 11px;
+  margin-top: auto;
   font-style: normal;
   font-weight: 600;
 }
-
 .mode-card--disabled em {
   color: var(--color-warning);
+}
+.mode-card__selected {
+  position: absolute;
+  right: 16px;
+  top: 20px;
+  color: var(--color-success);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
 }
 
 .capability-note {
@@ -1341,26 +1344,24 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
   margin-top: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.52);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 
 .capability-note--warning {
-  border-color: rgba(217, 119, 6, 0.3);
-  background: rgba(255, 247, 237, 0.7);
+  background: var(--color-warning-light);
   color: var(--color-warning);
 }
 
 .capability-note--info {
-  background: rgba(239, 246, 255, 0.64);
+  background: var(--color-cream);
   color: var(--color-text-secondary);
 }
 
 .capability-note--success {
-  border-color: rgba(22, 163, 74, 0.24);
-  background: rgba(240, 253, 244, 0.64);
+  background: var(--color-success-light);
   color: var(--color-success);
 }
 
@@ -1370,15 +1371,21 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
 }
 
-.field + .field,
-.field-grid {
-  margin-top: var(--space-4);
+.field :deep(.el-slider) {
+  padding-inline: 18px;
+  margin-bottom: 24px;
+}
+.field :deep(.el-slider__marks-text) {
+  white-space: nowrap;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
 }
 
 .field-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-4);
+  margin-top: var(--space-5);
 }
 
 .field__head {
@@ -1406,11 +1413,25 @@ onBeforeUnmount(() => {
 }
 
 .option-group {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-
+.option-group :deep(.el-radio-button__inner) {
+  width: 100%;
+  padding: 12px 0;
+}
+.option-group :deep(.el-radio-button.is-active .el-radio-button__inner) {
+  background: var(--color-success-light);
+  color: var(--color-success);
+  font-weight: 700;
+  border-color: var(--color-success);
+  box-shadow: inset 0 0 0 1px var(--color-success);
+}
 .setup__aside {
   position: sticky;
+  max-height: var(--content-viewport-height);
+  overflow-y: auto;
+  scroll-padding: 8px;
   /* 滚动发生在 AppShell 的 .content 内：top 相对内容盒顶部，0 即与内容区上留白对齐。 */
   top: 0;
   display: flex;
@@ -1418,23 +1439,24 @@ onBeforeUnmount(() => {
   gap: var(--space-4);
 }
 
+.setup__aside > * {
+  flex: none;
+}
 .summary__header h2 {
   margin-top: var(--space-1);
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .summary__header p {
   color: var(--color-text-tertiary);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .summary__eyebrow {
   color: var(--color-primary);
   font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.12em;
 }
 
 .summary__list {
@@ -1450,7 +1472,7 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--space-3);
   padding: 9px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .summary__list dt {
@@ -1472,9 +1494,9 @@ onBeforeUnmount(() => {
 
 .summary__error {
   padding: var(--space-3);
-  border: 1px solid rgba(220, 38, 38, 0.24);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.72);
+  background: var(--color-danger-light);
   color: var(--color-danger);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -1483,7 +1505,7 @@ onBeforeUnmount(() => {
 .summary__trace {
   margin-top: 6px;
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   word-break: break-all;
 }
 
@@ -1495,7 +1517,7 @@ onBeforeUnmount(() => {
 .summary__note {
   margin-top: var(--space-3);
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 
@@ -1517,31 +1539,59 @@ onBeforeUnmount(() => {
 
 @media (max-width: 1080px) {
   .setup__layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .setup__aside {
     position: static;
+    max-height: none;
+    overflow: visible;
   }
 }
 
 @media (max-width: 720px) {
   .setup__header {
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2);
+  }
+  .setup__header > div {
+    display: contents;
+  }
+  .setup__header .el-button {
+    grid-column: 2;
+    grid-row: 1/3;
+    align-self: center;
+  }
+  .setup__subtitle {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .setup__title {
+    margin: 0;
   }
 
   .mode-grid,
   .field-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .section__header--with-switch {
-    flex-wrap: wrap;
-    align-items: flex-start;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
   }
-
-  .section__switch {
-    margin-left: 46px;
+  .section__heading {
+    display: contents;
+  }
+  .section__heading p {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .section__title {
+    align-self: center;
+  }
+  .position-select__select {
+    flex-basis: 180px;
   }
 }
 </style>

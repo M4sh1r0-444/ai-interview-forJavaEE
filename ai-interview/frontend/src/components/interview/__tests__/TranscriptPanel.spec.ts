@@ -37,6 +37,15 @@ describe('TranscriptPanel', () => {
     expect(wrapper.get('[data-testid="transcript-error"]').text()).toContain('需要网络')
   })
 
+  it('支持识别但识别中断时提示手工转写并保留已有文本', () => {
+    const wrapper = mount(TranscriptPanel, {
+      props: { modelValue: '已录入部分', supported: true, speechError: '识别服务暂时不可用' },
+    })
+    expect(wrapper.text()).toContain('手工转写')
+    expect(wrapper.text()).not.toContain('自动转写已就绪')
+    expect(wrapper.get('textarea').element.value).toBe('已录入部分')
+  })
+
   it('空态提示可重录或手工填写', () => {
     const wrapper = mount(TranscriptPanel, { props: { modelValue: '' } })
     expect(wrapper.text()).toContain('尚未识别到内容')

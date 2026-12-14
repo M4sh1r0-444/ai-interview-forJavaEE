@@ -43,7 +43,8 @@ const showEmpty = computed(
 )
 const badge = computed(() => {
   if (!props.supported) return { label: '手工转写', type: 'info' as const }
-  if (props.listening) return { label: '识别中', type: 'danger' as const }
+  if (props.speechError) return { label: '手工转写', type: 'warning' as const }
+  if (props.listening) return { label: '识别中', type: 'success' as const }
   return { label: '自动转写已就绪', type: 'success' as const }
 })
 </script>
@@ -56,8 +57,8 @@ const badge = computed(() => {
           <el-icon><EditPen /></el-icon>
           转写文本
         </h3>
-        <p v-if="supported">识别结果会自动填入；停止录音后可修正错别字，再提交语音回答。</p>
-        <p v-else>本浏览器不支持自动转写，请在录音后手工填写完整回答。</p>
+        <p v-if="supported && !speechError">停止录音后，请核对并修正识别结果。</p>
+        <p v-else-if="!supported">本浏览器不支持自动转写，请在录音后手工填写完整回答。</p>
       </div>
       <el-tag :type="badge.type" effect="plain" round size="small">{{ badge.label }}</el-tag>
     </header>
@@ -69,7 +70,8 @@ const badge = computed(() => {
       :maxlength="maxLength"
       resize="none"
       :disabled="disabled"
-      placeholder="录音开始后会自动显示转写；也可以直接在此手工填写/修正回答内容"
+      aria-label="转写文本"
+      placeholder="请在录音后填写或修正回答内容"
       class="transcript__input"
       data-testid="transcript-input"
     />
@@ -92,7 +94,7 @@ const badge = computed(() => {
       <span :class="{ 'transcript__count--over': overLimit }" class="transcript__count">
         {{ modelValue.length }} / {{ maxLength }}
       </span>
-      <span class="transcript__hint"> 提交时以当前文本为准（后端使用它计算语音指标与评分）。 </span>
+      <span class="transcript__hint"> 评分以提交时的文本为准。 </span>
     </div>
   </section>
 </template>
@@ -103,14 +105,15 @@ const badge = computed(() => {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4);
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  background: var(--glass-bg-subtle);
+  background: var(--color-cream);
 }
 
 .transcript__head {
   display: flex;
   align-items: flex-start;
+  flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-3);
 }
@@ -131,8 +134,9 @@ const badge = computed(() => {
 }
 
 .transcript__input :deep(.el-textarea__inner) {
-  min-height: 112px !important;
-  border-radius: var(--radius-md);
+  padding: 12px;
+  overflow-wrap: anywhere;
+  font-size: var(--font-size-md);
   line-height: 1.7;
 }
 
@@ -142,7 +146,7 @@ const badge = computed(() => {
   gap: 5px;
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
-  font-style: italic;
+  overflow-wrap: anywhere;
   line-height: 1.6;
 }
 
@@ -156,9 +160,9 @@ const badge = computed(() => {
   align-items: flex-start;
   gap: 6px;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(217, 119, 6, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 247, 237, 0.72);
+  background: var(--color-warning-light);
   color: var(--color-warning);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -185,12 +189,14 @@ const badge = computed(() => {
 
 .transcript__hint {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
-@media (max-width: 640px) {
-  .transcript__head {
-    flex-direction: column;
-  }
+.transcript__head > div {
+  display: contents;
+}
+.transcript__head p {
+  order: 1;
+  flex-basis: 100%;
 }
 </style>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import {
   ArrowDown,
@@ -24,6 +24,7 @@ import WsStatusBadge from '@/components/interview/WsStatusBadge.vue'
 import { useAudioReplay } from '@/composables/useAudioReplay'
 import { useInterviewCapabilities } from '@/composables/useInterviewCapabilities'
 import { useInterviewRoom } from '@/composables/useInterviewRoom'
+import { useUiStore } from '@/stores/ui'
 import { useInterviewStore } from '@/stores/interview'
 import { INTERVIEW_MODE_LABELS } from '@/utils/constants'
 import { formatDateTime, formatScore } from '@/utils/format'
@@ -32,6 +33,7 @@ import { scoreTone } from '@/utils/score'
 const route = useRoute()
 const router = useRouter()
 const store = useInterviewStore()
+const ui = useUiStore()
 
 const sessionId = computed(() => {
   const parsed = Number(route.params.id)
@@ -96,6 +98,19 @@ const showRestartEntry = computed(() => detailStatus.value === 'ABORTED')
 const isAudioMode = computed(() => store.detail?.mode === 'AUDIO')
 const audioReady = computed(() => capabilities.audioSupported)
 
+// 部分移动浏览器弹出键盘后仅缩短可视视口，给外层滚动区留出被遮挡的高度。
+const viewportInset = ref(0)
+function syncViewport(): void {
+  const viewport = window.visualViewport
+  viewportInset.value =
+    viewport && viewport.scale === 1 ? Math.max(0, window.innerHeight - viewport.height) : 0
+}
+
+onMounted(() => {
+  syncViewport()
+  window.visualViewport?.addEventListener('resize', syncViewport)
+})
+
 function updateNearBottom(): void {
   const el = chatList.value
   if (!el) return
@@ -106,7 +121,8 @@ function updateNearBottom(): void {
 function scrollToBottom(behavior: ScrollBehavior = 'smooth'): void {
   const el = chatList.value
   if (!el) return
-  el.scrollTo({ top: el.scrollHeight, behavior })
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  el.scrollTo({ top: el.scrollHeight, behavior: reduceMotion ? 'auto' : behavior })
   nearBottom.value = true
   hasNewMessages.value = false
 }
@@ -251,7 +267,7 @@ watch(
 )
 
 watch(
-  () => [bubbles.value.length, store.aiThinking, aiSlow.value],
+  [() => bubbles.value.length, () => bubbles.value.at(-1)?.id, () => store.aiThinking, aiSlow],
   async () => {
     await nextTick()
     if (nearBottom.value) scrollToBottom('smooth')
@@ -290,6 +306,7 @@ watch(
 )
 
 onBeforeUnmount(() => {
+  window.visualViewport?.removeEventListener('resize', syncViewport)
   stopAudioReplay()
   store.reset()
 })
@@ -308,7 +325,7 @@ onBeforeUnmount(() => {
     </ErrorState>
   </div>
 
-  <div v-else class="room">
+  <div v-else class="room" :style="{ '--viewport-inset': viewportInset + 'px' }">
     <div
       v-if="!store.detail && !store.loadError && (store.loading || !store.loaded)"
       class="room-loading"
@@ -334,12 +351,11 @@ onBeforeUnmount(() => {
       <header class="room-header">
         <div class="room-header__main">
           <div class="room-header__title-row">
-            <span class="room-header__eyebrow">INTERVIEW ROOM</span>
+            <h1 class="room-header__title">
+              {{ store.detail.positionName || `岗位 #${store.detail.positionId}` }}
+            </h1>
             <StatusTag v-if="detailStatus" :status="detailStatus" size="small" />
           </div>
-          <h1 class="room-header__title">
-            {{ store.detail.positionName || `岗位 #${store.detail.positionId}` }}
-          </h1>
           <div class="room-header__tags">
             <el-tag effect="plain" size="small" round>{{ modeLabel }}</el-tag>
             <el-tag effect="plain" size="small" round>难度 {{ store.detail.difficulty }}</el-tag>
@@ -353,7 +369,12 @@ onBeforeUnmount(() => {
             >
               个性化面试
             </el-tag>
-            <span v-if="personalized" class="room-header__source" data-testid="room-resume-source">
+            <span
+              v-if="personalized"
+              class="room-header__source"
+              :title="resumeSourceLabel"
+              data-testid="room-resume-source"
+            >
               {{ resumeSourceLabel }}
             </span>
             <span class="room-header__round">
@@ -382,11 +403,11 @@ onBeforeUnmount(() => {
       </header>
 
       <div class="room-grid">
-        <GlassPanel class="chat" :padded="false">
+        <GlassPanel class="chat" tone="strong" :padded="false">
           <header class="chat__header">
             <div>
               <h2>面试对话</h2>
-              <p>主问题与追问会实时推送；断线时自动切换轮询对账。</p>
+              <p>主问题和追问按时间排列，追问不计入轮次。</p>
             </div>
             <span class="chat__count">{{ store.messages.length }} 条</span>
           </header>
@@ -399,6 +420,9 @@ onBeforeUnmount(() => {
           <div
             ref="chatList"
             class="chat__list"
+            role="log"
+            aria-label="面试消息"
+            tabindex="0"
             aria-live="polite"
             aria-relevant="additions"
             @scroll="updateNearBottom"
@@ -456,6 +480,7 @@ onBeforeUnmount(() => {
               :planned="store.detail.plannedRounds"
               :followup="store.followupCount"
               :finished="store.isTerminal"
+              :answered="store.answeredRounds"
             />
             <StatusTag v-if="detailStatus" :status="detailStatus" size="small" />
           </div>
@@ -475,7 +500,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
 
-          <div v-else-if="store.isTerminal" class="state-panel">
+          <div v-else-if="store.isTerminal" class="state-panel" role="status">
             <div
               class="state-panel__icon"
               :class="{ 'state-panel__icon--danger': showRestartEntry }"
@@ -485,7 +510,7 @@ onBeforeUnmount(() => {
                 <WarningFilled v-else />
               </el-icon>
             </div>
-            <p class="state-panel__eyebrow">INTERVIEW TERMINAL</p>
+
             <h2>{{ terminalTitle }}</h2>
             <p class="state-panel__description">{{ terminalDescription }}</p>
 
@@ -507,14 +532,21 @@ onBeforeUnmount(() => {
               <el-button v-if="showRestartEntry" type="primary" @click="startAgain">
                 重新开始
               </el-button>
-              <el-button type="primary" @click="goHistory">返回面试历史</el-button>
+              <el-button @click="goHistory">返回面试历史</el-button>
             </div>
           </div>
 
           <div v-else class="answer-panel__body">
-            <p v-if="wsState !== 'open'" class="sync-notice">
-              实时连接不可用，正在用轮询同步状态；你仍然可以正常{{
-                isAudioMode ? '录音并提交语音' : '提交文字'
+            <p v-if="ui.globalOffline" class="sync-notice" role="alert">
+              网络已断开，请在恢复连接后再提交回答。面试仍在计时。
+            </p>
+            <p
+              v-else-if="wsState === 'closed' || wsState === 'reconnecting'"
+              class="sync-notice"
+              role="status"
+            >
+              实时连接中断，已切换为轮询同步。网络正常时仍可提交{{
+                isAudioMode ? '语音' : '文字'
               }}回答。
             </p>
 
@@ -550,9 +582,15 @@ onBeforeUnmount(() => {
 
             <p v-if="submitError" class="submit-error" role="alert">
               <el-icon><WarningFilled /></el-icon>
-              {{ submitError }}
+              <span
+                >{{ submitError }}<template v-if="canAnswer"> 可修改后重新提交。</template></span
+              >
             </p>
-            <p v-if="actionError" class="submit-error" role="alert">
+            <p
+              v-if="actionError && !finishDialogOpen && !abortDialogOpen"
+              class="submit-error"
+              role="alert"
+            >
               <el-icon><WarningFilled /></el-icon>
               {{ actionError }}
             </p>
@@ -579,7 +617,7 @@ onBeforeUnmount(() => {
             </div>
 
             <p class="answer-panel__hint">
-              结束后生成报告；中止不生成报告。离开页面不会自动中止，服务端会继续计时。
+              结束后生成报告，中止不生成报告。退出房间后面试仍会计时。
             </p>
           </div>
         </GlassPanel>
@@ -589,6 +627,7 @@ onBeforeUnmount(() => {
         v-model="finishDialogOpen"
         mode="finish"
         :loading="store.finishing"
+        :error="actionError"
         :answered-rounds="store.answeredRounds"
         :current-round="store.displayRound"
         :planned-rounds="store.detail.plannedRounds"
@@ -599,6 +638,7 @@ onBeforeUnmount(() => {
         v-model="abortDialogOpen"
         mode="abort"
         :loading="store.aborting"
+        :error="actionError"
         :answered-rounds="store.answeredRounds"
         :current-round="store.displayRound"
         :planned-rounds="store.detail.plannedRounds"
@@ -616,6 +656,7 @@ onBeforeUnmount(() => {
   /* 内容区独立滚动后，用 AppShell 提供的可视高度；外层兜底兼容独立挂载。 */
   height: var(--content-viewport-height, calc(100vh - var(--topbar-height) - 48px));
   min-height: 600px;
+  overflow-wrap: anywhere;
   gap: var(--space-3);
 }
 
@@ -640,7 +681,7 @@ onBeforeUnmount(() => {
   height: 10px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.2);
+  background: var(--color-linen);
 }
 
 .room-loading__bar::after {
@@ -648,7 +689,7 @@ onBeforeUnmount(() => {
   width: 40%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  background: var(--color-success);
   content: '';
   animation: room-loading 1.2s ease-in-out infinite;
 }
@@ -669,16 +710,15 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--space-4);
   padding: 14px var(--space-5);
-  border: 1px solid var(--glass-border);
-  border-radius: var(--glass-radius);
-  background: var(--glass-bg-strong);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-2xl);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
 }
 
 .room-header__main {
   min-width: 0;
+  flex: 1;
 }
 
 .room-header__title-row {
@@ -687,22 +727,13 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
 }
 
-.room-header__eyebrow {
-  color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
 .room-header__title {
+  min-width: 0;
   overflow: hidden;
-  margin-top: 2px;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
+  font: 500 var(--font-size-2xl)/1.4 var(--font-serif);
 }
-
 .room-header__tags {
   display: flex;
   flex-wrap: wrap;
@@ -717,7 +748,7 @@ onBeforeUnmount(() => {
 }
 
 .room-header__source {
-  max-width: 240px;
+  max-width: min(240px, 100%);
   overflow: hidden;
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
@@ -727,6 +758,7 @@ onBeforeUnmount(() => {
 
 .room-header__side {
   display: flex;
+  max-width: 100%;
   flex: none;
   flex-wrap: wrap;
   align-items: center;
@@ -742,8 +774,9 @@ onBeforeUnmount(() => {
 .room-grid {
   display: grid;
   flex: 1;
+  grid-template-rows: minmax(0, 1fr);
   grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.85fr);
-  gap: var(--space-3);
+  gap: var(--space-4);
   min-height: 0;
 }
 
@@ -759,12 +792,11 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .chat__header h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .chat__header p {
@@ -784,8 +816,8 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   gap: 6px;
   padding: var(--space-2) var(--space-5);
-  border-bottom: 1px solid rgba(220, 38, 38, 0.18);
-  background: rgba(254, 242, 242, 0.68);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-danger-light);
   color: var(--color-danger);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -799,7 +831,7 @@ onBeforeUnmount(() => {
   min-height: 0;
   padding: var(--space-4) var(--space-5);
   overflow-y: auto;
-  scroll-behavior: smooth;
+  outline-offset: -4px;
 }
 
 .chat__empty {
@@ -809,7 +841,7 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: center;
   gap: var(--space-3);
-  min-height: 200px;
+  min-height: 120px;
   color: var(--color-text-secondary);
 }
 
@@ -818,9 +850,9 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 58px;
   height: 58px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--color-border);
   border-radius: 18px;
-  background: rgba(37, 99, 235, 0.12);
+  background: var(--color-primary-light);
   color: var(--color-primary);
   font-size: var(--font-size-lg);
   font-weight: 800;
@@ -833,10 +865,10 @@ onBeforeUnmount(() => {
   gap: 4px;
   margin-bottom: var(--space-3);
   padding: 6px 14px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-strong);
-  box-shadow: var(--glass-shadow);
+  background: var(--color-paper);
+  box-shadow: var(--shadow-card);
   color: var(--color-primary);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -848,9 +880,9 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   gap: 6px;
   padding: var(--space-3);
-  border: 1px solid rgba(217, 119, 6, 0.3);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 247, 237, 0.72);
+  background: var(--color-warning-light);
   color: var(--color-warning);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -869,23 +901,20 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
   border-radius: 12px;
-  background: rgba(37, 99, 235, 0.14);
-  color: var(--color-primary);
-  font-size: 11px;
-  font-weight: 800;
+  background: var(--color-bark);
+  color: var(--color-cream);
+  font-size: var(--font-size-sm);
+  font-weight: 700;
 }
-
 .typing__body {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   padding: 10px 14px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: 16px 16px 16px 6px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
+  background: var(--color-cream);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
@@ -900,32 +929,10 @@ onBeforeUnmount(() => {
   height: 5px;
   border-radius: 50%;
   background: var(--color-primary);
-  animation: typing-bounce 1.2s ease-in-out infinite;
-}
-
-.typing__dots i:nth-child(2) {
-  animation-delay: 0.15s;
-}
-
-.typing__dots i:nth-child(3) {
-  animation-delay: 0.3s;
-}
-
-@keyframes typing-bounce {
-  0%,
-  60%,
-  100% {
-    transform: translateY(0);
-    opacity: 0.5;
-  }
-  30% {
-    transform: translateY(-4px);
-    opacity: 1;
-  }
 }
 
 /* ===== 作答面板 ===== */
-.answer-panel {
+.room-grid .answer-panel {
   display: flex;
   flex-direction: column;
   min-height: 0;
@@ -937,10 +944,15 @@ onBeforeUnmount(() => {
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: var(--space-5) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border);
 }
 
+.answer-panel__head,
+.answer-panel__body,
+.state-panel {
+  flex: none;
+}
 .answer-panel__body {
   display: flex;
   flex-direction: column;
@@ -950,23 +962,31 @@ onBeforeUnmount(() => {
 
 .answer-panel__actions {
   display: flex;
+  flex-wrap: wrap;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
 }
 
+.answer-panel__actions :deep(.el-button),
+.state-panel__actions :deep(.el-button) {
+  margin: 0;
+}
 .answer-panel__hint {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
+  text-wrap: pretty;
   line-height: 1.6;
 }
 
 .mode-notice,
 .sync-notice {
   padding: var(--space-3);
-  border: 1px solid rgba(217, 119, 6, 0.28);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 247, 237, 0.68);
+  background: var(--color-warning-light);
   color: var(--color-warning);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -987,21 +1007,14 @@ onBeforeUnmount(() => {
 .mode-notice :deep(.el-button) {
   align-self: flex-start;
 }
-
-.sync-notice {
-  border-color: rgba(37, 99, 235, 0.2);
-  background: rgba(239, 246, 255, 0.7);
-  color: var(--color-primary);
-}
-
 .submit-error {
   display: flex;
   align-items: flex-start;
   gap: 6px;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(220, 38, 38, 0.24);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.74);
+  background: var(--color-danger-light);
   color: var(--color-danger);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -1022,44 +1035,28 @@ onBeforeUnmount(() => {
   width: 50px;
   height: 50px;
   margin-bottom: var(--space-2);
-  border: 1px solid rgba(22, 163, 74, 0.26);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
-  background: rgba(240, 253, 244, 0.82);
+  background: var(--color-success-light);
   color: var(--color-success);
 }
 
+.state-panel--error .state-panel__icon,
 .state-panel__icon--danger {
-  border-color: rgba(220, 38, 38, 0.26);
-  background: rgba(254, 242, 242, 0.86);
+  border-color: var(--color-border);
+  background: var(--color-danger-light);
   color: var(--color-danger);
 }
 
-.state-panel__eyebrow {
-  color: var(--color-text-tertiary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
 .state-panel h2 {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  line-height: 1.4;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
-
 .state-panel__description,
 .state-panel p {
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: 1.7;
 }
-
-.state-panel--error .state-panel__icon {
-  border-color: rgba(220, 38, 38, 0.26);
-  background: rgba(254, 242, 242, 0.86);
-  color: var(--color-danger);
-}
-
 .state-panel__meta {
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
@@ -1078,9 +1075,9 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
   margin-top: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid rgba(255, 255, 255, 0.52);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.34);
+  background: var(--color-cream);
 }
 
 .terminal-score span {
@@ -1098,65 +1095,95 @@ onBeforeUnmount(() => {
   .room-grid {
     grid-template-columns: minmax(0, 1.2fr) minmax(320px, 0.9fr);
   }
+  .answer-panel__head,
+  .answer-panel__body,
+  .chat__header,
+  .chat__list,
+  .state-panel {
+    padding: var(--space-4);
+  }
+  .room-header {
+    padding: var(--space-3) var(--space-4);
+  }
+  .room-header__title {
+    font-size: var(--font-size-section);
+  }
 }
 
+@media (min-width: 901px) and (max-height: 800px) {
+  .answer-panel__body,
+  .answer-panel__head {
+    padding-block: 12px;
+    gap: 8px;
+  }
+  .answer-panel__actions {
+    padding-top: 8px;
+  }
+}
 @media (max-width: 900px) {
   .room {
     height: auto;
     min-height: 0;
+    padding-bottom: var(--viewport-inset, 0px);
   }
-
   .room-header {
     flex-direction: column;
-    align-items: flex-start;
+    align-items: stretch;
+    gap: 8px;
   }
-
   .room-header__side {
     justify-content: flex-start;
   }
-
+  .room-header__leave {
+    margin-left: auto;
+  }
   .room-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto;
   }
-
   .chat {
-    min-height: 46vh;
+    height: clamp(300px, 52vh, 540px);
   }
-
-  .chat__list {
-    max-height: 52vh;
-  }
-
-  .answer-panel {
+  .room-grid .answer-panel {
     overflow: visible;
   }
 }
 
 @media (max-width: 640px) {
-  .room-header {
-    padding: var(--space-4);
+  .chat {
+    height: clamp(300px, 48vh, 440px);
   }
-
-  .chat__header,
+  .chat__header p {
+    display: none;
+  }
+  .chat__header {
+    align-items: center;
+    padding-block: 12px;
+  }
+  .chat__list {
+    padding: 12px;
+  }
+  .room-header__side {
+    gap: 6px;
+  }
+  .room-header__leave {
+    padding-inline: 4px;
+  }
   .answer-panel__head {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
+    gap: 8px;
+    align-items: baseline;
   }
-
-  .chat__list,
-  .answer-panel__body {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
-  }
-
-  .answer-panel__actions {
+}
+@media (max-width: 360px) {
+  .answer-panel__head {
     flex-direction: column;
     align-items: stretch;
   }
+  .answer-panel__head .status-tag {
+    align-self: flex-start;
+  }
 }
-
 @media (prefers-reduced-motion: reduce) {
-  .typing__dots i,
   .room-loading__bar::after {
     animation: none;
   }

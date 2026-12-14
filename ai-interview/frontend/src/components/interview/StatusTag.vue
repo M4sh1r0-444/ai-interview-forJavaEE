@@ -49,7 +49,8 @@ const label = computed(() => INTERVIEW_STATUS_LABELS[props.status] ?? props.stat
 <style scoped>
 .status-tag {
   --el-tag-border-radius: var(--radius-pill);
-  gap: 4px;
+  flex: none;
+  font-size: var(--font-size-sm);
 }
 
 .status-tag__dot {

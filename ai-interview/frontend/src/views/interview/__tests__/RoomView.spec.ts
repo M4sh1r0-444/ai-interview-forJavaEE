@@ -124,3 +124,15 @@ describe('RoomView 个性化来源标识', () => {
     expect(wrapper.text()).toContain('难度 3')
   })
 })
+
+describe('RoomView 终态恢复', () => {
+  it('重新打开已中止的面试时不显示完成或继续作答', async () => {
+    const wrapper = await mountPage({ status: 'ABORTED' })
+    const progress = wrapper.get('[data-testid="round-progress"]')
+    expect(wrapper.get('[data-testid="status-tag"]').text()).toContain('已中止')
+    expect(progress.text()).toContain('已作答 0 题')
+    expect(progress.text()).not.toContain('已完成')
+    expect(wrapper.find('[data-testid="answer-input"]').exists()).toBe(false)
+    expect(wrapper.find('[data-testid="timer-badge"]').exists()).toBe(false)
+  })
+})

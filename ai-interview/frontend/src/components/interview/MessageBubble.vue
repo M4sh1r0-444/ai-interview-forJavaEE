@@ -28,7 +28,7 @@ const aiLabel = computed(() => {
   if (!isAi.value) return '我'
   const index = props.message.followupIndex
   if (index == null) return 'AI 面试官'
-  return index > 0 ? `追问 ${index}` : '主问题'
+  return index > 0 ? `AI 面试官 · 追问 ${index}` : 'AI 面试官 · 主问题'
 })
 
 const statusText = computed(() => {
@@ -91,7 +91,12 @@ const statusText = computed(() => {
         </el-button>
       </div>
 
-      <p v-if="statusText" class="bubble__status" :class="`bubble__status--${optimisticState}`">
+      <p
+        role="status"
+        v-if="statusText"
+        class="bubble__status"
+        :class="`bubble__status--${optimisticState}`"
+      >
         {{ statusText }}
       </p>
     </div>
@@ -103,7 +108,9 @@ const statusText = computed(() => {
   display: flex;
   align-items: flex-start;
   gap: var(--space-3);
+  flex: none;
   max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .bubble--user {
@@ -117,47 +124,43 @@ const statusText = computed(() => {
   width: 34px;
   height: 34px;
   margin-top: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(14, 165, 233, 0.1));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
-  color: var(--color-primary);
-  font-size: 11px;
+  background: var(--color-bark);
+  color: var(--color-cream);
+  font-size: var(--font-size-xs);
   font-weight: 700;
 }
 
 .bubble__avatar-text {
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 800;
   letter-spacing: 0.02em;
 }
 
 .bubble--user .bubble__avatar {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.08), rgba(37, 99, 235, 0.12));
-  color: var(--color-text-secondary);
+  background: var(--color-success);
+  color: var(--color-cream);
 }
 
 .bubble__body {
-  position: relative;
+  min-width: 0;
   max-width: min(680px, calc(100% - 46px));
   padding: 12px 14px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: 16px 16px 16px 6px;
-  background: var(--glass-bg);
-  box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  background: var(--color-cream);
 }
 
 .bubble--user .bubble__body {
-  border-color: rgba(37, 99, 235, 0.24);
+  border-color: var(--color-border);
   border-radius: 16px 16px 6px 16px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.14), rgba(14, 165, 233, 0.08));
+  background: var(--color-success-light);
 }
 
 .bubble--failed .bubble__body {
-  border-color: rgba(220, 38, 38, 0.38);
-  background: rgba(254, 242, 242, 0.74);
+  border-color: var(--color-danger);
+  background: var(--color-danger-light);
 }
 
 .bubble__meta {
@@ -180,8 +183,8 @@ const statusText = computed(() => {
   gap: 3px;
   padding: 1px 7px;
   border-radius: var(--radius-pill);
-  background: rgba(14, 165, 233, 0.12);
-  color: #0369a1;
+  background: var(--color-success-light);
+  color: var(--color-success);
   font-weight: 600;
 }
 
@@ -235,7 +238,14 @@ const statusText = computed(() => {
 }
 
 @media (max-width: 640px) {
+  .bubble {
+    gap: 8px;
+  }
+  .bubble__meta {
+    gap: 2px 8px;
+  }
   .bubble__body {
+    padding: 10px 12px;
     max-width: calc(100% - 42px);
   }
 }

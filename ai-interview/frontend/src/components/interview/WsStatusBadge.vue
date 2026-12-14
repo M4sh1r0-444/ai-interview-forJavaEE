@@ -80,14 +80,12 @@ const canReconnect = computed(() => props.state === 'reconnecting' || props.stat
   align-items: center;
   gap: 6px;
   padding: 5px 10px;
-  border: 1px solid var(--glass-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: var(--glass-bg-subtle);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.72) inset;
+  background: var(--color-cream);
   font-size: var(--font-size-xs);
-  white-space: nowrap;
-  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
+  min-height: 40px;
+  flex-wrap: wrap;
 }
 
 .ws-badge__text {
@@ -95,20 +93,20 @@ const canReconnect = computed(() => props.state === 'reconnecting' || props.stat
 }
 
 .ws-badge__retry {
-  height: auto;
-  padding: 0 2px;
+  min-height: 30px;
+  padding: 0 6px;
   font-size: var(--font-size-xs);
 }
 
 .ws-badge--success {
-  border-color: rgba(22, 163, 74, 0.32);
-  background: rgba(240, 253, 244, 0.76);
+  border-color: var(--color-border);
+  background: var(--color-success-light);
   color: var(--color-success);
 }
 
 .ws-badge--warning {
-  border-color: rgba(217, 119, 6, 0.38);
-  background: rgba(255, 247, 237, 0.8);
+  border-color: var(--color-border);
+  background: var(--color-warning-light);
   color: var(--color-warning);
 }
 
