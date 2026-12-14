@@ -39,7 +39,7 @@ const showScore = computed(
 const roundedScore = computed(() =>
   props.resume.overallScore == null ? '—' : String(Math.round(props.resume.overallScore)),
 )
-const toneClass = computed(() => `resume-card__score--${scoreTone(props.resume.overallScore)}`)
+const toneClass = computed(() => `score--${scoreTone(props.resume.overallScore)}`)
 const actionsDisabled = computed(() => props.disabled || props.pendingAction != null)
 const positionText = computed(
   () =>
@@ -48,7 +48,7 @@ const positionText = computed(
 )
 const failureHint = computed(() => {
   if (props.resume.status !== 'FAILED') return ''
-  return '解析或分析失败，可重新上传或重新分析'
+  return '解析或分析失败，请查看详情了解原因'
 })
 </script>
 
@@ -77,7 +77,7 @@ const failureHint = computed(() => {
 
         <p class="resume-card__meta">
           <span>{{ positionText }}</span>
-          <span class="resume-card__dot" aria-hidden="true">·</span>
+          <span aria-hidden="true">·</span>
           <span>{{ formatDateTime(resume.createdAt) }}</span>
         </p>
 
@@ -87,7 +87,9 @@ const failureHint = computed(() => {
           <span class="resume-card__progress" aria-hidden="true">
             <span class="resume-card__progress-bar" />
           </span>
-          <span>正在分析，列表会自动刷新</span>
+          <span>{{
+            resume.status === 'PENDING' ? '正在排队，列表会自动刷新' : '正在分析，列表会自动刷新'
+          }}</span>
         </div>
       </div>
 
@@ -173,17 +175,12 @@ const failureHint = computed(() => {
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-lg);
   background: var(--glass-bg-subtle);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset;
-  transition:
-    transform var(--transition-fast),
-    box-shadow var(--transition-fast);
+  transition: background-color var(--transition-fast);
 }
-
-.resume-card:hover {
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-card);
+.resume-card:hover,
+.resume-card:focus-within {
+  background: var(--color-paper);
 }
-
 .resume-card__main {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -201,7 +198,7 @@ const failureHint = computed(() => {
   border-radius: var(--radius-md);
   background: var(--color-primary-light);
   color: var(--color-primary);
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: 800;
   letter-spacing: 0.04em;
 }
@@ -222,18 +219,13 @@ const failureHint = computed(() => {
 }
 
 .resume-card__name {
-  display: -webkit-box;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
   color: var(--color-text);
   font-size: var(--font-size-md);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.4;
   overflow-wrap: anywhere;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
 }
 
 .resume-card__status {
@@ -250,10 +242,6 @@ const failureHint = computed(() => {
   font-size: var(--font-size-xs);
 }
 
-.resume-card__dot {
-  color: var(--color-border-strong);
-}
-
 .resume-card__failure {
   color: var(--color-danger);
   font-size: var(--font-size-xs);
@@ -261,6 +249,7 @@ const failureHint = computed(() => {
 }
 
 .resume-card__analyzing {
+  flex-wrap: wrap;
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -273,10 +262,10 @@ const failureHint = computed(() => {
   display: block;
   flex: none;
   overflow: hidden;
-  width: 92px;
+  width: 64px;
   height: 5px;
   border-radius: var(--radius-pill);
-  background: rgba(217, 119, 6, 0.16);
+  background: var(--color-warning-light);
 }
 
 .resume-card__progress-bar {
@@ -291,29 +280,15 @@ const failureHint = computed(() => {
 }
 
 .resume-card__score {
-  --score-color: var(--color-danger);
   display: flex;
   flex: none;
   align-items: baseline;
   gap: 2px;
-  color: var(--score-color);
   font-variant-numeric: tabular-nums;
 }
 
-.resume-card__score--warning {
-  --score-color: var(--color-warning);
-}
-
-.resume-card__score--primary {
-  --score-color: var(--color-primary);
-}
-
-.resume-card__score--success {
-  --score-color: var(--color-success);
-}
-
 .resume-card__score strong {
-  font-size: 26px;
+  font-size: var(--font-size-xl);
   font-weight: 800;
   letter-spacing: -0.02em;
 }
@@ -329,15 +304,13 @@ const failureHint = computed(() => {
   justify-content: flex-end;
   gap: var(--space-1);
   padding-top: var(--space-2);
-  border-top: 1px solid rgba(255, 255, 255, 0.5);
+  border-top: 1px solid var(--color-border);
 }
 
-.resume-card__actions :deep(.el-button.is-disabled),
-.resume-card__actions :deep(.el-button.is-disabled:hover) {
-  color: var(--color-text-tertiary);
-  opacity: 0.65;
+.resume-card__actions :deep(.el-button) {
+  margin: 0;
+  min-height: 36px;
 }
-
 @keyframes resume-progress {
   0% {
     transform: translateX(-60%);
@@ -349,27 +322,28 @@ const failureHint = computed(() => {
 
 @media (max-width: 640px) {
   .resume-card__main {
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
   }
 
-  .resume-card__score {
-    grid-column: 1 / -1;
-    justify-content: flex-end;
+  .resume-card__body {
+    grid-row: 2;
+    grid-column: 1/-1;
+  }
+  .resume-card__type {
+    width: auto;
+    justify-self: start;
+    height: 30px;
+    padding-inline: var(--space-3);
   }
 
   .resume-card__actions {
-    justify-content: flex-start;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .resume-card,
-  .resume-card:hover {
-    transform: none;
-    transition: none;
-  }
-
   .resume-card__progress-bar {
     animation: none;
     width: 100%;

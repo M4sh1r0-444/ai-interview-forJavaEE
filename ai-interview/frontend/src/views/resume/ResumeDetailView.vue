@@ -16,6 +16,7 @@ import AppPageHeader from '@/components/common/AppPageHeader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import GlassPanel from '@/components/common/GlassPanel.vue'
+import ResumeNotice from '@/components/resume/ResumeNotice.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import ResumeAnalysisProgress from '@/components/resume/ResumeAnalysisProgress.vue'
 import ResumeRadarChart from '@/components/resume/ResumeRadarChart.vue'
@@ -109,12 +110,12 @@ const failureTitle = computed(() => {
 })
 const failureHint = computed(() => {
   if (failureKind.value === 'PARSE') {
-    return '解析类失败通常与文件本身有关：优先重新上传文本型文件；仍要重试时可发起重新分析。'
+    return '请先检查文件能否选中并复制文字。建议重新上传文本型文件，也可以重试分析。'
   }
   if (failureKind.value === 'AI') {
-    return '分析类失败可先重新分析；若仍失败，再考虑更换或重新上传简历文件。'
+    return '请先重新分析。如果仍然失败，可以更换文件或重新上传简历。'
   }
-  return '未能识别失败类型，可先重新分析；若仍失败，再重新上传简历文件。'
+  return '未能识别失败类型。可先重新分析，若仍失败再重新上传文件。'
 })
 const primaryIsReanalyze = computed(() => failureKind.value !== 'PARSE')
 
@@ -581,21 +582,19 @@ onBeforeUnmount(() => {
 
     <template v-else-if="detail">
       <div v-if="syncError || actionError" class="resume-detail__notices">
-        <el-alert v-if="syncError" type="error" title="同步失败" show-icon :closable="false">
-          <div class="resume-detail__notice-line">
+        <ResumeNotice v-if="syncError" type="error" title="同步失败" :closable="false">
+          <span class="resume-detail__notice-line">
             <span>{{ syncError }}</span>
             <el-button link type="primary" size="small" :loading="refreshing" @click="reload()">
               立即重试
             </el-button>
-          </div>
-        </el-alert>
-        <el-alert
+          </span>
+        </ResumeNotice>
+        <ResumeNotice
           v-if="actionError"
           type="error"
           :title="actionError"
           :description="actionErrorTrace ? `traceId：${actionErrorTrace}` : ''"
-          show-icon
-          closable
           @close="actionError = ''"
         />
       </div>
@@ -608,7 +607,6 @@ onBeforeUnmount(() => {
       >
         <div class="resume-hero__main">
           <div class="resume-hero__meta">
-            <p class="resume-hero__eyebrow">RESUME ANALYSIS</p>
             <h2 class="resume-hero__title" :title="detail.fileName">{{ detail.fileName }}</h2>
             <div class="resume-hero__tags">
               <span data-testid="resume-detail-status">
@@ -686,7 +684,12 @@ onBeforeUnmount(() => {
       </template>
 
       <template v-else-if="isFailed">
-        <GlassPanel class="resume-failure" :padded="false" data-testid="resume-failure">
+        <GlassPanel
+          class="resume-failure"
+          :class="{ 'resume-failure--ai': failureKind === 'AI' }"
+          :padded="false"
+          data-testid="resume-failure"
+        >
           <header class="panel-head">
             <div>
               <h2>{{ failureTitle }}</h2>
@@ -736,6 +739,7 @@ onBeforeUnmount(() => {
 
       <template v-else-if="isAnalyzed && analysis">
         <div class="resume-analysis-grid">
+          <ResumeScorePanel :analysis="analysis" />
           <GlassPanel
             class="resume-analysis-panel"
             :padded="false"
@@ -751,8 +755,6 @@ onBeforeUnmount(() => {
               <ResumeRadarChart :scores="analysis.dimensionScores" />
             </div>
           </GlassPanel>
-
-          <ResumeScorePanel :analysis="analysis" />
         </div>
 
         <GlassPanel class="resume-analysis-panel" :padded="false" data-testid="resume-strengths">
@@ -785,7 +787,7 @@ onBeforeUnmount(() => {
           </header>
           <div class="panel-body">
             <p v-if="!hasDigest" class="panel-empty">摘要暂不可用。</p>
-            <el-collapse v-else v-model="digestOpen" class="digest__collapse">
+            <el-collapse v-else v-model="digestOpen" class="analysis-collapse">
               <el-collapse-item name="digest">
                 <template #title>
                   <span class="digest__toggle">查看解析摘要（技能 / 项目 / 教育 / 经历）</span>
@@ -860,11 +862,8 @@ onBeforeUnmount(() => {
 
         <GlassPanel class="resume-next-step" data-testid="resume-next-step">
           <div class="resume-next-step__copy">
-            <h2>建议按本简历准备个性化面试</h2>
-            <p>
-              在面试设置页开启“基于简历个性化出题”后，系统会优先考察本简历中的技能与项目；
-              这里不会自动创建面试，避免缺少岗位上下文。
-            </p>
+            <h2>用这份简历准备个性化面试</h2>
+            <p>进入面试设置，选择岗位并开启“基于简历个性化出题”，优先练习简历中的技能与项目。</p>
           </div>
           <div class="resume-next-step__actions">
             <el-button type="primary" :icon="ArrowRight" @click="goSetup">去面试设置</el-button>
@@ -876,7 +875,6 @@ onBeforeUnmount(() => {
         <GlassPanel :padded="false" data-testid="resume-analysis-pending">
           <div class="analysis-fallback">
             <template v-if="analysisLoading">
-              <p class="analysis-fallback__eyebrow">ANALYSIS RESULT</p>
               <h2>正在获取分析结果</h2>
               <p class="analysis-fallback__desc">
                 简历已分析完成，正在读取六维评分、亮点与改进建议。
@@ -884,7 +882,6 @@ onBeforeUnmount(() => {
               <LoadingSkeleton type="card" :rows="2" />
             </template>
             <template v-else>
-              <p class="analysis-fallback__eyebrow">ANALYSIS RESULT</p>
               <h2>{{ analysisWarning ? '分析结果暂不可用' : '分析结果尚未就绪' }}</h2>
               <p class="analysis-fallback__desc">{{ analysisFallbackText }}</p>
               <div class="analysis-fallback__actions">
@@ -907,11 +904,13 @@ onBeforeUnmount(() => {
   </div>
 </template>
 
+<style scoped src="@/components/resume/analysis-section.css"></style>
 <style scoped>
 .resume-detail-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
   padding-bottom: var(--space-6);
 }
 
@@ -950,18 +949,12 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-.resume-hero__eyebrow {
-  color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
 .resume-hero__title {
   margin-top: 2px;
   color: var(--color-text);
-  font-size: var(--font-size-2xl);
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
   line-height: 1.3;
   overflow-wrap: anywhere;
 }
@@ -995,50 +988,17 @@ onBeforeUnmount(() => {
 
 .resume-analysis-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  align-items: start;
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: var(--space-5);
 }
 
 .resume-analysis-panel {
   min-width: 0;
 }
 
-.panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
-}
-
-.panel-head h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
-}
-
-.panel-head p {
-  margin-top: 2px;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  line-height: 1.55;
-}
-
-.panel-count {
-  flex: none;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.panel-body {
-  padding: var(--space-4) var(--space-5) var(--space-5);
-}
-
 .panel-empty {
   color: var(--color-text-tertiary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.65;
 }
 
@@ -1049,7 +1009,7 @@ onBeforeUnmount(() => {
   margin: 0;
   padding-left: 22px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.7;
 }
 
@@ -1058,6 +1018,10 @@ onBeforeUnmount(() => {
   font-weight: 700;
 }
 
+.resume-failure--ai {
+  --failure-ink: var(--color-warning);
+  --failure-bg: var(--color-warning-light);
+}
 .resume-failure__body {
   display: flex;
   flex-direction: column;
@@ -1067,11 +1031,11 @@ onBeforeUnmount(() => {
 
 .resume-failure__reason {
   padding: var(--space-3);
-  border-left: 3px solid var(--color-danger);
+  border-left: 3px solid var(--failure-ink, var(--color-danger));
   border-radius: var(--radius-sm);
-  background: var(--color-danger-light);
+  background: var(--failure-bg, var(--color-danger-light));
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.75;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -1084,39 +1048,9 @@ onBeforeUnmount(() => {
   gap: var(--space-2);
 }
 
-.digest__collapse {
-  --el-collapse-border-color: rgba(148, 163, 184, 0.22);
-  --el-collapse-header-bg-color: transparent;
-  --el-collapse-content-bg-color: transparent;
-  border: none;
-}
-
-.digest__collapse :deep(.el-collapse-item) {
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.digest__collapse :deep(.el-collapse-item__header) {
-  height: auto;
-  min-height: 48px;
-  padding: 10px var(--space-4);
-  border-bottom: none;
-  background: transparent;
-}
-
-.digest__collapse :deep(.el-collapse-item__wrap) {
-  border-bottom: none;
-  background: transparent;
-}
-
-.digest__collapse :deep(.el-collapse-item__content) {
-  padding: 0 var(--space-4) var(--space-4);
-}
-
 .digest__toggle {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 600;
 }
 
@@ -1131,7 +1065,6 @@ onBeforeUnmount(() => {
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
 }
 
 .digest__chips {
@@ -1145,9 +1078,9 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
 }
 
 .digest__project + .digest__project {
@@ -1156,7 +1089,7 @@ onBeforeUnmount(() => {
 
 .digest__project h4 {
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 700;
   overflow-wrap: anywhere;
 }
@@ -1188,8 +1121,9 @@ onBeforeUnmount(() => {
 }
 
 .resume-next-step__copy h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
 }
 
 .resume-next-step__copy p {
@@ -1211,21 +1145,15 @@ onBeforeUnmount(() => {
   padding: var(--space-5);
 }
 
-.analysis-fallback__eyebrow {
-  color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
 .analysis-fallback h2 {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
 }
 
 .analysis-fallback__desc {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.7;
 }
 
@@ -1257,14 +1185,6 @@ onBeforeUnmount(() => {
     font-size: var(--font-size-xl);
   }
 
-  .panel-head {
-    padding: var(--space-3) var(--space-4) var(--space-2);
-  }
-
-  .panel-body {
-    padding: var(--space-3) var(--space-4) var(--space-4);
-  }
-
   .resume-failure__body {
     padding: var(--space-3) var(--space-4) var(--space-4);
   }
@@ -1277,5 +1197,25 @@ onBeforeUnmount(() => {
   .analysis-fallback {
     padding: var(--space-4);
   }
+}
+.resume-detail-page :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+.resume-hero__tags :deep(.el-tag),
+.digest__chips :deep(.el-tag) {
+  max-width: 100%;
+  height: auto;
+  min-height: 24px;
+  white-space: normal;
+  line-height: 1.5;
+  padding-block: 2px;
+}
+.resume-hero__tags :deep(.el-tag__content),
+.digest__chips :deep(.el-tag__content) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.page-header {
+  margin-bottom: 0;
 }
 </style>

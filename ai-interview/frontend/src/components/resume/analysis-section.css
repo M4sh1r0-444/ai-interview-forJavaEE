@@ -1,0 +1,95 @@
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.panel-head h2 {
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
+}
+
+.panel-head p {
+  margin-top: 2px;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  line-height: 1.55;
+}
+
+.panel-count {
+  flex: none;
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-body {
+  padding: var(--space-4) var(--space-5) var(--space-5);
+}
+
+.analysis-collapse {
+  --el-collapse-border-color: var(--color-border);
+  --el-collapse-header-bg-color: transparent;
+  --el-collapse-content-bg-color: transparent;
+  border: none;
+}
+
+.analysis-collapse :deep(.el-collapse-item) {
+  margin-bottom: var(--space-3);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
+}
+
+.analysis-collapse :deep(.el-collapse-item:last-child) {
+  margin-bottom: 0;
+}
+
+.analysis-collapse :deep(.el-collapse-item__header) {
+  height: auto;
+  min-height: 50px;
+  padding: 10px var(--space-4);
+  border-bottom: none;
+  background: transparent;
+  line-height: 1.55;
+}
+
+.analysis-collapse :deep(.el-collapse-item__wrap) {
+  border-bottom: none;
+  background: transparent;
+}
+
+.analysis-collapse :deep(.el-collapse-item__content) {
+  padding: 0 var(--space-4) var(--space-4);
+}
+
+.analysis-collapse :deep(.el-collapse-item__header:hover) {
+  background: var(--color-primary-light);
+}
+.analysis-collapse :deep(.el-collapse-item__header:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -3px;
+  border-radius: var(--radius-lg);
+}
+.analysis-collapse :deep(.el-collapse-item__title) {
+  min-width: 0;
+}
+@media (max-width: 768px) {
+  .panel-head {
+    padding: var(--space-4) var(--space-4) var(--space-3);
+  }
+  .panel-body {
+    padding: var(--space-4);
+  }
+  .analysis-collapse :deep(.el-collapse-item__header) {
+    padding-inline: var(--space-3);
+  }
+  .analysis-collapse :deep(.el-collapse-item__content) {
+    padding: 0 var(--space-2) var(--space-2);
+  }
+}

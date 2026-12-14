@@ -40,15 +40,13 @@ const title = computed(() =>
 <template>
   <GlassPanel tone="strong" class="analysis-progress" data-testid="resume-analysis-progress">
     <div class="analysis-progress__head">
-      <span class="analysis-progress__pulse" aria-hidden="true" />
       <div class="analysis-progress__copy">
-        <p class="analysis-progress__eyebrow">RESUME ANALYSIS</p>
-        <h2 class="analysis-progress__title">{{ title }}</h2>
+        <h2 class="analysis-progress__title" aria-live="polite">{{ title }}</h2>
         <p class="analysis-progress__desc">
-          先做 PII 脱敏与结构化抽取，再进行六维评分与建议生成；mock 环境下通常几秒内完成。
+          系统会先隐藏个人敏感信息，提取简历内容，再生成六维评分和改进建议。
         </p>
       </div>
-      <el-tag type="warning" effect="light" round class="analysis-progress__tag">
+      <el-tag :type="meta.tagType" effect="light" round class="analysis-progress__tag">
         {{ meta.label }}
       </el-tag>
     </div>
@@ -61,13 +59,13 @@ const title = computed(() =>
       <span />
     </div>
 
-    <div class="analysis-progress__meta" aria-live="polite">
+    <div class="analysis-progress__meta">
       <span>
         已等待
         <strong>{{ elapsedSeconds }}</strong>
         秒
       </span>
-      <span v-if="timeout">已超过 60 秒仍未完成，可稍后刷新查看结果。</span>
+      <span v-if="timeout" role="status">已超过 60 秒仍未完成，可稍后刷新查看结果。</span>
       <span v-else>页面每 2 秒自动刷新一次，最长等待 60 秒。</span>
     </div>
 
@@ -94,47 +92,21 @@ const title = computed(() =>
   gap: var(--space-3);
 }
 
-.analysis-progress__pulse {
-  position: relative;
-  flex: none;
-  width: 12px;
-  height: 12px;
-  margin-top: 6px;
-  border-radius: 50%;
-  background: var(--color-warning);
-}
-
-.analysis-progress__pulse::after {
-  position: absolute;
-  inset: -6px;
-  border: 1px solid var(--color-warning);
-  border-radius: 50%;
-  content: '';
-  animation: analysis-progress-pulse 1.6s ease-out infinite;
-}
-
 .analysis-progress__copy {
   min-width: 0;
 }
 
-.analysis-progress__eyebrow {
-  color: var(--color-warning);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
 .analysis-progress__title {
   margin-top: 2px;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
   line-height: 1.35;
 }
 
 .analysis-progress__desc {
-  margin-top: 2px;
+  margin-top: var(--space-2);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
   line-height: 1.65;
 }
 
@@ -148,7 +120,7 @@ const title = computed(() =>
   overflow: hidden;
   height: 8px;
   border-radius: var(--radius-pill);
-  background: rgba(217, 119, 6, 0.14);
+  background: var(--color-warning-light);
 }
 
 .analysis-progress__bar span {
@@ -158,18 +130,18 @@ const title = computed(() =>
   width: 36%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, rgba(217, 119, 6, 0.45), var(--color-warning));
+  background: var(--color-warning);
   animation: analysis-progress-slide 1.5s ease-in-out infinite;
 }
 
 .analysis-progress__bar--timeout {
-  background: rgba(100, 116, 139, 0.18);
+  background: var(--color-linen);
 }
 
 .analysis-progress__bar--timeout span {
   width: 100%;
   background: var(--color-text-tertiary);
-  opacity: 0.45;
+
   animation: none;
 }
 
@@ -210,18 +182,6 @@ const title = computed(() =>
   }
 }
 
-@keyframes analysis-progress-pulse {
-  0% {
-    opacity: 0.7;
-    transform: scale(0.6);
-  }
-
-  100% {
-    opacity: 0;
-    transform: scale(1.25);
-  }
-}
-
 @media (max-width: 640px) {
   .analysis-progress__head {
     flex-wrap: wrap;
@@ -233,14 +193,9 @@ const title = computed(() =>
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .analysis-progress__bar span,
-  .analysis-progress__pulse::after {
-    animation: none;
-  }
-
   .analysis-progress__bar span {
+    animation: none;
     width: 100%;
-    opacity: 0.55;
   }
 }
 </style>

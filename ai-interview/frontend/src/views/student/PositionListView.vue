@@ -84,7 +84,6 @@ onMounted(() => {
           :key="position.id"
           hoverable
           class="position-card"
-          :padded="false"
           :data-testid="`position-card-${position.id}`"
         >
           <div class="position-card__header">
@@ -105,9 +104,12 @@ onMounted(() => {
           </p>
 
           <ul class="position-card__facts">
+            <li v-if="position.skillCount != null">
+              <span>能力模型</span><strong>{{ position.skillCount }} 项技能</strong>
+            </li>
             <li>
               <span>面试轮次</span>
-              <strong>5 ~ 8 轮（默认 {{ position.defaultRounds }}）</strong>
+              <strong>5 ~ 8 轮</strong>
             </li>
             <li>
               <span>题型覆盖</span>
@@ -153,21 +155,21 @@ onMounted(() => {
 .position-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
   padding-bottom: var(--space-6);
 }
 
 .position-list__grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .position-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-5);
+  gap: var(--space-4);
 }
 
 .position-card__header {
@@ -182,11 +184,10 @@ onMounted(() => {
   place-items: center;
   width: 42px;
   height: 42px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--color-border);
   border-radius: 13px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.18), rgba(14, 165, 233, 0.1));
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
-  color: var(--color-primary);
+  background: var(--color-success);
+  color: var(--color-cream);
 }
 
 .position-card__title {
@@ -196,21 +197,22 @@ onMounted(() => {
 
 .position-card__title h2 {
   margin-top: 2px;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
   line-height: 1.35;
 }
 
 .position-card__code {
   color: var(--color-text-tertiary);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   letter-spacing: 0.08em;
 }
 
 .position-card__description {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.72;
 }
 
@@ -218,11 +220,11 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   gap: 6px;
-  margin: 0;
-  padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.52);
+  margin: auto 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
   list-style: none;
 }
 
@@ -231,10 +233,11 @@ onMounted(() => {
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-base);
 }
 
 .position-card__facts span {
+  flex: none;
   color: var(--color-text-tertiary);
 }
 
@@ -249,24 +252,46 @@ onMounted(() => {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
-  margin-top: auto;
+  flex-wrap: wrap;
   padding-top: var(--space-2);
 }
 
 .position-list__note {
   padding: var(--space-4);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--glass-radius);
-  background: rgba(255, 255, 255, 0.22);
+  border-top: 1px solid var(--color-border);
+
   color: var(--color-text-secondary);
   font-size: var(--font-size-sm);
   line-height: 1.7;
   text-align: center;
 }
 
+.position-card:focus-within {
+  background-color: var(--color-card-hover);
+}
+.position-card__actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+@media (max-width: 480px) {
+  .position-card__header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-3);
+  }
+  .position-card__header :deep(.el-tag) {
+    grid-column: 2;
+    justify-self: start;
+  }
+  .position-card__facts li {
+    font-size: var(--font-size-sm);
+  }
+}
 @media (max-width: 900px) {
   .position-list__grid {
     grid-template-columns: 1fr;
   }
+}
+.page-header {
+  margin-bottom: 0;
 }
 </style>

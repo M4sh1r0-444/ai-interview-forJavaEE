@@ -38,9 +38,9 @@ watch(
     <div v-show="hasEnoughDimensions" ref="el" class="resume-radar__canvas" />
 
     <p v-if="!hasEnoughDimensions" class="resume-radar__empty">
-      有效维度不足 3 个，暂不渲染雷达图；右侧维度条仍会展示已有分数。
+      有效维度不足 3 个，暂不渲染雷达图；维度条仍会展示已有分数。
     </p>
-    <p v-else class="resume-radar__note">按后端实际返回的维度绘制，缺失维度不补 0 分。</p>
+    <p v-else class="resume-radar__note">雷达图只展示有得分的维度，缺失维度不补 0 分。</p>
   </div>
 </template>
 
@@ -65,7 +65,7 @@ watch(
 
 .resume-radar__empty {
   padding: var(--space-6) var(--space-4);
-  border: 1px dashed rgba(148, 163, 184, 0.4);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   text-align: center;
 }

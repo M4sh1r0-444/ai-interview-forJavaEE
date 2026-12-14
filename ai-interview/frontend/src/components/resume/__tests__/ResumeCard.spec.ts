@@ -66,6 +66,16 @@ describe('ResumeCard', () => {
     wrapper.unmount()
   })
 
+  it('排队时不提前显示正在分析或历史分数', () => {
+    const wrapper = mount(ResumeCard, {
+      props: { resume: { ...analyzing, status: 'PENDING', overallScore: 85 } },
+    })
+    expect(wrapper.text()).toContain('排队中')
+    expect(wrapper.text()).not.toContain('正在分析')
+    expect(wrapper.find('[data-testid="resume-score"]').exists()).toBe(false)
+    wrapper.unmount()
+  })
+
   it('分析中卡片展示进度、不展示分数与设默认/重分析', () => {
     const wrapper = mount(ResumeCard, { props: { resume: analyzing } })
     expect(wrapper.get('[data-testid="resume-status"]').text()).toContain('分析中')

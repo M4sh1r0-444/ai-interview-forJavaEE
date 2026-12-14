@@ -30,7 +30,7 @@ function rowTone(value: number | null): string {
   <GlassPanel tone="strong" class="score-panel" :padded="false" data-testid="resume-score-panel">
     <div class="score-panel__hero">
       <div class="score-panel__copy">
-        <p class="score-panel__eyebrow">SCORE &amp; SUMMARY</p>
+        <h2>总分与总评</h2>
         <div class="score-panel__provider">
           <el-tag
             size="small"
@@ -103,13 +103,6 @@ function rowTone(value: number | null): string {
   min-width: 0;
 }
 
-.score-panel__eyebrow {
-  color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
-}
-
 .score-panel__provider {
   display: flex;
   flex-wrap: wrap;
@@ -126,11 +119,11 @@ function rowTone(value: number | null): string {
 .score-panel__summary {
   margin-top: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.34);
+  background: var(--color-cream);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.75;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -146,13 +139,13 @@ function rowTone(value: number | null): string {
 
 .score-panel__ring-hint {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .score-panel__dimensions {
   padding: var(--space-4) var(--space-5) var(--space-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.46);
+  border-top: 1px solid var(--color-border);
 }
 
 .score-panel__dimensions-head {
@@ -164,9 +157,11 @@ function rowTone(value: number | null): string {
   margin-bottom: var(--space-3);
 }
 
+.score-panel__copy h2,
 .score-panel__dimensions-head h3 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
 }
 
 .score-panel__dimensions-head span {
@@ -181,7 +176,7 @@ function rowTone(value: number | null): string {
 }
 
 .dimension-row {
-  --bar-color: var(--color-danger);
+  --bar-color: var(--score-danger);
   display: grid;
   grid-template-columns: 86px minmax(0, 1fr) 48px;
   align-items: center;
@@ -189,15 +184,15 @@ function rowTone(value: number | null): string {
 }
 
 .dimension-row--warning {
-  --bar-color: var(--color-warning);
+  --bar-color: var(--score-warning);
 }
 
 .dimension-row--primary {
-  --bar-color: var(--color-primary);
+  --bar-color: var(--score-primary);
 }
 
 .dimension-row--success {
-  --bar-color: var(--color-success);
+  --bar-color: var(--score-success);
 }
 
 .dimension-row--empty {
@@ -214,7 +209,7 @@ function rowTone(value: number | null): string {
   overflow: hidden;
   height: 9px;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.18);
+  background: var(--color-linen);
 }
 
 .dimension-row__fill {
@@ -222,17 +217,11 @@ function rowTone(value: number | null): string {
   height: 100%;
   border-radius: inherit;
   background-color: var(--bar-color);
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--bar-color) 62%, #fff),
-    var(--bar-color)
-  );
-  transition: width 500ms ease;
 }
 
 .dimension-row__value {
   color: var(--bar-color);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-variant-numeric: tabular-nums;
   text-align: right;
 }
@@ -268,9 +257,22 @@ function rowTone(value: number | null): string {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dimension-row__fill {
-    transition: none;
-  }
+/* 报告总分环在 NG5 统一迁移。在此只处理简历中的实例。 */
+.score-panel__ring :deep(.score-ring) {
+  --color-primary: var(--score-primary);
+  --color-warning: var(--score-warning);
+  --color-success: var(--score-success);
+  --color-danger: var(--score-danger);
+}
+.score-panel__ring :deep(.score-ring__track) {
+  stroke: var(--color-linen);
+}
+.score-panel__ring :deep(.score-ring__value) {
+  filter: none;
+  transition: none;
+}
+.score-panel__ring :deep(.score-ring__label),
+.score-panel__ring :deep(.score-ring__level) {
+  font-size: var(--font-size-xs);
 }
 </style>

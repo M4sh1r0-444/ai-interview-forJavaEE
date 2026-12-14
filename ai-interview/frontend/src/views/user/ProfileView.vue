@@ -15,7 +15,7 @@ import { formatNumber } from '@/utils/format'
 /**
  * 个人中心（F4-6，计划 §5.12）：
  * 展示脱敏账号信息 + 修改 realName/major + 退出登录。
- * 不展示密码散列；用户名/角色只读；保存成功后同步 auth store 与 localStorage。
+ * 不展示密码散列。用户名/角色只读。保存成功后同步 auth store 与 localStorage。
  */
 const router = useRouter()
 const auth = useAuthStore()
@@ -107,7 +107,7 @@ watch(user, syncForm, { immediate: true })
   <div class="profile-page" data-testid="profile-page">
     <AppPageHeader
       title="个人中心"
-      description="查看账号信息、维护个人资料；用户名与角色由管理员维护，密码修改暂未开放。"
+      description="你可以修改姓名和专业。用户名和角色由管理员维护，暂不支持修改密码。"
     >
       <template #actions>
         <el-button :icon="Refresh" :disabled="saving" data-testid="profile-reset" @click="reset">
@@ -186,22 +186,27 @@ watch(user, syncForm, { immediate: true })
 
         <p class="account-card__privacy">
           <el-icon><Lock /></el-icon>
-          页面只展示脱敏账号信息，不会展示密码或密码散列。
+          此处仅展示脱敏后的账号信息。
         </p>
       </GlassPanel>
 
       <GlassPanel class="profile-form-card" :padded="false">
-        <header class="profile-panel-head">
+        <header class="settings-head">
           <div>
             <h2>编辑资料</h2>
-            <p>真实姓名最多 50 字，专业最多 100 字；留空表示不填写。</p>
+            <p>真实姓名最多 50 字，专业最多 100 字。留空表示不填写。</p>
           </div>
-          <span class="profile-panel-head__state" :class="{ 'is-dirty': dirty }">
+          <span class="profile-panel-head__state" role="status" :class="{ 'is-dirty': dirty }">
             {{ dirty ? '有未保存修改' : '资料已同步' }}
           </span>
         </header>
 
-        <el-form class="profile-form" label-width="88px" data-testid="profile-form" @submit.prevent>
+        <el-form
+          class="settings-form"
+          label-position="top"
+          data-testid="profile-form"
+          @submit.prevent
+        >
           <el-form-item label="用户名">
             <el-input
               :model-value="user?.username ?? ''"
@@ -236,13 +241,13 @@ watch(user, syncForm, { immediate: true })
             <el-input :model-value="roleLabel" disabled aria-label="角色（不可修改）" />
           </el-form-item>
 
-          <p v-if="error" class="profile-form__error" role="alert">
+          <p v-if="error" class="settings-feedback" role="alert">
             <el-icon><User /></el-icon>
             {{ error }}
-            <span v-if="errorTrace" class="profile-form__trace">traceId: {{ errorTrace }}</span>
+            <span v-if="errorTrace" class="settings-trace">traceId: {{ errorTrace }}</span>
           </p>
 
-          <div class="profile-form__actions">
+          <div class="settings-actions">
             <el-button
               type="primary"
               :loading="saving"
@@ -253,14 +258,14 @@ watch(user, syncForm, { immediate: true })
               保存资料
             </el-button>
             <el-button :disabled="!dirty || saving" @click="reset">放弃修改</el-button>
-            <span class="profile-form__hint">保存成功后右上角与账号卡会立即更新。</span>
+            <span class="settings-hint">保存成功后右上角与账号卡会立即更新。</span>
           </div>
         </el-form>
 
-        <footer class="profile-danger">
+        <footer class="settings-footer">
           <div>
             <h3>退出登录</h3>
-            <p>退出后本机 token 立即清除，需要重新登录才能继续使用。</p>
+            <p>退出后会清除本机登录状态，下次使用时需要重新登录。</p>
           </div>
           <el-button type="danger" plain data-testid="profile-logout" @click="logout">
             退出登录
@@ -271,15 +276,18 @@ watch(user, syncForm, { immediate: true })
   </div>
 </template>
 
+<style scoped src="@/components/user/settings.css"></style>
 <style scoped>
 .profile-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
   padding-bottom: var(--space-6);
 }
 
 .profile-ai-entry {
+  border-radius: var(--radius-2xl);
   text-decoration: none;
   color: inherit;
 }
@@ -298,8 +306,8 @@ watch(user, syncForm, { immediate: true })
   width: 40px;
   height: 40px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #7c3aed, #2563eb);
-  color: #fff;
+  background: var(--color-success);
+  color: var(--color-cream);
   font-size: 18px;
 }
 
@@ -311,7 +319,7 @@ watch(user, syncForm, { immediate: true })
 }
 
 .profile-ai-entry__body strong {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 700;
 }
 
@@ -329,14 +337,14 @@ watch(user, syncForm, { immediate: true })
 .profile-grid {
   display: grid;
   grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
-  gap: var(--space-4);
+  gap: var(--space-5);
   align-items: start;
 }
 
 .account-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
   padding: var(--space-5);
 }
 
@@ -352,18 +360,19 @@ watch(user, syncForm, { immediate: true })
   place-items: center;
   width: 58px;
   height: 58px;
-  border: 1px solid rgba(255, 255, 255, 0.78);
-  border-radius: 18px;
-  background: linear-gradient(135deg, #2563eb, #38bdf8);
-  box-shadow: 0 10px 24px rgba(37, 99, 235, 0.22);
-  color: #fff;
-  font-size: var(--font-size-xl);
-  font-weight: 800;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-success);
+  color: var(--color-cream);
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
 }
 
 .account-card__identity h2 {
-  font-size: var(--font-size-lg);
-  font-weight: 800;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
   line-height: 1.3;
 }
 
@@ -386,10 +395,11 @@ watch(user, syncForm, { immediate: true })
   justify-content: space-between;
   gap: var(--space-3);
   padding-bottom: var(--space-2);
-  border-bottom: 1px dashed rgba(148, 163, 184, 0.24);
+  border-bottom: 1px dashed var(--color-border);
 }
 
 .account-card__facts dt {
+  flex: none;
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
 }
@@ -397,7 +407,7 @@ watch(user, syncForm, { immediate: true })
 .account-card__facts dd {
   margin: 0;
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 600;
   text-align: right;
 }
@@ -407,31 +417,6 @@ watch(user, syncForm, { immediate: true })
   align-items: flex-start;
   gap: 6px;
   color: var(--color-text-tertiary);
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.profile-form-card {
-  min-width: 0;
-}
-
-.profile-panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
-}
-
-.profile-panel-head h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
-}
-
-.profile-panel-head p {
-  margin-top: 2px;
-  color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
   line-height: 1.6;
 }
@@ -440,94 +425,28 @@ watch(user, syncForm, { immediate: true })
   flex: none;
   padding: 3px 10px;
   border-radius: var(--radius-pill);
-  background: rgba(22, 163, 74, 0.1);
+  background: var(--color-success-light);
   color: var(--color-success);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 
 .profile-panel-head__state.is-dirty {
-  background: rgba(217, 119, 6, 0.12);
+  background: var(--color-warning-light);
   color: var(--color-warning);
 }
 
-.profile-form {
-  padding: var(--space-4) var(--space-5);
+.page-header {
+  margin-bottom: 0;
 }
-
-.profile-form__error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(220, 38, 38, 0.24);
-  border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.74);
-  color: var(--color-danger);
-  font-size: var(--font-size-xs);
-  line-height: 1.6;
-}
-
-.profile-form__trace {
-  color: var(--color-text-tertiary);
-}
-
-.profile-form__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.profile-form__hint {
-  color: var(--color-text-tertiary);
-  font-size: 11px;
-}
-
-.profile-danger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.46);
-  background: rgba(254, 242, 242, 0.32);
-}
-
-.profile-danger h3 {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.profile-danger p {
-  margin-top: 2px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
-
 @media (max-width: 980px) {
   .profile-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
-
 @media (max-width: 640px) {
-  .profile-panel-head,
-  .profile-form,
-  .profile-danger {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
-  }
-
-  .profile-form {
-    --el-form-label-width: 76px;
-  }
-
-  .profile-danger {
-    flex-direction: column;
-    align-items: flex-start;
+  .account-card {
+    padding: var(--space-4);
   }
 }
 </style>

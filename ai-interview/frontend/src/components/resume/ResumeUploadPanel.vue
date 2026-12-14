@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { Document, UploadFilled } from '@element-plus/icons-vue'
 
 import GlassPanel from '@/components/common/GlassPanel.vue'
+import ResumeNotice from '@/components/resume/ResumeNotice.vue'
 import type { PositionVO } from '@/types/position'
 import {
   RESUME_ACCEPT,
@@ -146,7 +147,7 @@ defineExpose({
   },
   /** 失败简历“重新上传”时滚动并聚焦上传区 */
   focus(): void {
-    dropZone.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    dropZone.value?.scrollIntoView({ block: 'center' })
     dropZone.value?.focus({ preventScroll: true })
   },
 })
@@ -155,9 +156,8 @@ defineExpose({
 <template>
   <GlassPanel tone="strong" class="upload-panel" data-testid="resume-upload">
     <header class="upload-panel__head">
-      <p class="upload-panel__eyebrow">UPLOAD RESUME</p>
       <h2 class="upload-panel__title">上传简历</h2>
-      <p class="upload-panel__subtitle">上传后自动进行脱敏解析与六维分析，解析失败也可重新上传。</p>
+      <p class="upload-panel__subtitle">系统会先隐藏联系方式，再解析简历并生成六维分析。</p>
     </header>
 
     <div class="upload-panel__field">
@@ -180,7 +180,7 @@ defineExpose({
           :value="position.id"
         />
       </el-select>
-      <p class="upload-panel__hint">不选岗位时按通用技能词典分析；岗位只影响技能匹配维度。</p>
+      <p class="upload-panel__hint">不选岗位时使用通用技能词典。所选岗位只影响技能匹配得分。</p>
       <p v-if="positionsError" class="upload-panel__warn" role="alert">
         岗位列表加载失败：{{ positionsError }}
         <el-button link type="primary" size="small" @click="$emit('retry-positions')">
@@ -194,7 +194,7 @@ defineExpose({
       class="drop-zone"
       :class="{ 'drop-zone--dragging': dragging, 'drop-zone--disabled': submitting }"
       role="button"
-      tabindex="0"
+      :tabindex="submitting ? -1 : 0"
       :aria-disabled="submitting"
       aria-label="拖拽或点击选择简历文件"
       @click="openPicker"
@@ -212,12 +212,14 @@ defineExpose({
         :accept="RESUME_ACCEPT"
         :disabled="submitting"
         data-testid="resume-upload-input"
+        @click.stop
         @change="handleInputChange"
       />
       <span class="drop-zone__icon" aria-hidden="true">
         <el-icon :size="28"><UploadFilled /></el-icon>
       </span>
-      <p class="drop-zone__title"><strong>拖拽简历到这里</strong>，或点击选择文件</p>
+      <p v-if="dragging" class="drop-zone__title"><strong>松开即可选择文件</strong></p>
+      <p v-else class="drop-zone__title"><strong>拖拽简历到这里</strong>，或点击选择文件</p>
       <p class="drop-zone__hint">
         支持 PDF / DOCX / MD / TXT，单个文件 ≤ {{ maxSizeLabel }}；扫描件/图片型 PDF 无法解析
       </p>
@@ -239,20 +241,18 @@ defineExpose({
       {{ fileError }}
     </p>
 
-    <el-alert
+    <ResumeNotice
       v-if="errorText"
-      class="upload-panel__alert"
       :type="quotaExceeded ? 'warning' : 'error'"
       :title="errorText"
       :closable="!submitting"
-      show-icon
       :data-testid="quotaExceeded ? 'resume-quota-error' : 'resume-upload-error'"
       @close="$emit('clear-error')"
     >
-      <p v-if="errorCode != null" class="upload-panel__error-meta">错误码：{{ errorCode }}</p>
-      <p v-if="traceId" class="upload-panel__error-meta">
+      <span v-if="errorCode != null" class="upload-panel__error-meta">错误码：{{ errorCode }}</span>
+      <span v-if="traceId" class="upload-panel__error-meta">
         traceId：<code>{{ traceId }}</code>
-      </p>
+      </span>
       <el-button
         v-if="quotaExceeded"
         link
@@ -263,10 +263,15 @@ defineExpose({
       >
         去清理旧简历
       </el-button>
-    </el-alert>
+    </ResumeNotice>
 
-    <div v-if="submitting" class="upload-panel__progress">
-      <el-progress :percentage="progressValue" :stroke-width="8" :show-text="false" />
+    <div v-if="submitting" class="upload-panel__progress" role="status">
+      <el-progress
+        aria-label="简历上传进度"
+        :percentage="progressValue"
+        :stroke-width="8"
+        :show-text="false"
+      />
       <p>正在上传并校验文件，请勿重复提交。</p>
     </div>
 
@@ -283,7 +288,7 @@ defineExpose({
     </el-button>
 
     <p class="upload-panel__policy">
-      每个账号有保留数量与每日上传次数上限；删除旧简历可释放保留额度。
+      每个账号的简历保留数量和每日上传次数均有限制。删除旧简历可释放保留额度。
     </p>
   </GlassPanel>
 </template>
@@ -301,22 +306,16 @@ defineExpose({
   gap: var(--space-1);
 }
 
-.upload-panel__eyebrow {
-  color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: 0.14em;
-}
-
 .upload-panel__title {
-  font-size: var(--font-size-xl);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
   color: var(--color-text);
 }
 
 .upload-panel__subtitle {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.6;
 }
 
@@ -328,7 +327,7 @@ defineExpose({
 
 .upload-panel__label {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 600;
 }
 
@@ -356,34 +355,34 @@ defineExpose({
   flex-direction: column;
   align-items: center;
   gap: var(--space-2);
-  padding: var(--space-6) var(--space-4);
-  border: 1px dashed var(--color-border-strong);
+  padding: var(--space-5) var(--space-4);
+  border: 2px dashed var(--color-border-strong);
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--color-cream);
   text-align: center;
   cursor: pointer;
   transition:
     border-color var(--transition-fast),
-    background var(--transition-fast),
-    transform var(--transition-fast);
+    background-color var(--transition-fast);
 }
 
-.drop-zone:hover,
+.drop-zone:not(.drop-zone--disabled):hover,
 .drop-zone:focus-visible {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
-  outline: none;
 }
 
 .drop-zone--dragging {
   border-color: var(--color-primary);
   background: var(--color-primary-soft);
-  transform: scale(1.01);
+  border-style: solid;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .drop-zone--disabled {
   cursor: not-allowed;
-  opacity: 0.72;
+  background: var(--color-disabled-bg);
 }
 
 .drop-zone__input {
@@ -395,15 +394,14 @@ defineExpose({
   place-items: center;
   width: 52px;
   height: 52px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
-  color: var(--color-primary);
+  border-radius: var(--radius-lg);
+  background: var(--color-success-light);
+  color: var(--color-success);
 }
 
 .drop-zone__title {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
 .drop-zone__title strong {
@@ -424,7 +422,7 @@ defineExpose({
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.56);
+  background: var(--color-cream);
 }
 
 .file-chip__icon {
@@ -436,12 +434,10 @@ defineExpose({
 .file-chip__name {
   flex: 1;
   min-width: 0;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .file-chip__size {
@@ -453,15 +449,12 @@ defineExpose({
 
 .upload-panel__error {
   color: var(--color-danger);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.6;
 }
 
-.upload-panel__alert {
-  --el-alert-padding: 10px 12px;
-}
-
 .upload-panel__error-meta {
+  display: block;
   margin-top: 2px;
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
@@ -483,10 +476,6 @@ defineExpose({
   width: 100%;
 }
 
-.upload-panel__submit.is-disabled {
-  opacity: 0.55;
-}
-
 .upload-panel__policy {
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
@@ -505,14 +494,6 @@ defineExpose({
 
   .file-chip__name {
     flex-basis: calc(100% - 28px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .drop-zone,
-  .drop-zone--dragging {
-    transform: none;
-    transition: none;
   }
 }
 </style>

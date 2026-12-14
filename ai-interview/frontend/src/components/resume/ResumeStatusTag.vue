@@ -37,7 +37,7 @@ const meta = computed(() => resumeStatusMeta(props.status))
 <style scoped>
 .resume-status-tag {
   --el-tag-border-radius: var(--radius-pill);
-  gap: 4px;
+  font-weight: 600;
 }
 
 .resume-status-tag__dot {
@@ -58,11 +58,9 @@ const meta = computed(() => resumeStatusMeta(props.status))
   0%,
   100% {
     opacity: 1;
-    transform: scale(1);
   }
   50% {
-    opacity: 0.45;
-    transform: scale(0.8);
+    opacity: 0.8;
   }
 }
 

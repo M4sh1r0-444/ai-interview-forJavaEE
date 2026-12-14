@@ -112,12 +112,7 @@ watch(
 
 <template>
   <div class="position-detail">
-    <AppPageHeader
-      :title="position?.name || '岗位详情'"
-      :description="position?.description || '查看岗位能力模型、技能权重与本场面试入口。'"
-      show-back
-      back-to="/positions"
-    >
+    <AppPageHeader :title="position?.name || '岗位详情'" show-back back-to="/positions">
       <template #actions>
         <el-button :icon="Refresh" :loading="loading" @click="load">刷新</el-button>
         <el-button v-if="canStart" type="primary" data-testid="detail-start" @click="goSetup">
@@ -153,11 +148,11 @@ watch(
         <el-button text type="primary" @click="load">重试</el-button>
       </div>
 
-      <div class="position-detail__summary">
+      <div class="position-detail__grid">
         <GlassPanel class="summary-card" tone="strong">
           <div class="summary-card__main">
             <span class="summary-card__code">{{ position.code }}</span>
-            <h2 class="summary-card__title">{{ position.name }}</h2>
+            <h2 class="summary-card__title">岗位概览</h2>
             <p class="summary-card__desc">
               {{ position.description || '该岗位暂未填写描述。' }}
             </p>
@@ -181,10 +176,7 @@ watch(
 
           <div class="summary-card__tip">
             <strong>面试准备建议</strong>
-            <p>
-              准备 1~2 个可量化的项目案例；回答尽量按「结论 → 依据 → 取舍」展开，
-              更容易被评分引擎识别为有效证据。
-            </p>
+            <p>准备一两个有量化结果的项目案例。回答时先说结论，再说明依据和取舍。</p>
           </div>
         </GlassPanel>
 
@@ -192,9 +184,7 @@ watch(
           <header class="weight-card__header">
             <div>
               <h2 class="weight-card__title">能力模型</h2>
-              <p class="weight-card__subtitle">
-                技能权重用于组卷覆盖与评分加权；条形长度表示该技能的要求等级。
-              </p>
+              <p class="weight-card__subtitle">权重用于组卷和评分。条形表示岗位要求等级。</p>
             </div>
             <el-tag :type="weightValid ? 'success' : 'danger'" effect="light" round size="small">
               {{ weightValid ? '权重校验通过' : '权重合计异常' }}
@@ -239,9 +229,7 @@ watch(
             </li>
           </ul>
         </GlassPanel>
-      </div>
 
-      <div class="position-detail__grid">
         <GlassPanel class="rules-card">
           <header class="rules-card__header">
             <span class="rules-card__icon" aria-hidden="true">
@@ -249,7 +237,7 @@ watch(
             </span>
             <div>
               <h2>评分口径</h2>
-              <p>默认总分权重；岗位可在管理端覆盖为自定义权重。</p>
+              <p>这里展示默认权重，管理员可按岗位调整。</p>
             </div>
           </header>
           <ul class="rules-list">
@@ -309,7 +297,8 @@ watch(
 .position-detail {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
   padding-bottom: var(--space-6);
 }
 
@@ -320,24 +309,17 @@ watch(
   justify-content: space-between;
   gap: var(--space-2);
   padding: var(--space-3) var(--space-4);
-  border: 1px solid rgba(220, 38, 38, 0.22);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.72);
+  background: var(--color-danger-light);
   color: var(--color-danger);
-  font-size: var(--font-size-sm);
-}
-
-.position-detail__summary {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.4fr);
-  gap: var(--space-4);
-  align-items: start;
+  font-size: var(--font-size-base);
 }
 
 .summary-card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .summary-card__main {
@@ -347,22 +329,23 @@ watch(
 .summary-card__code {
   color: var(--color-primary);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
   letter-spacing: 0.12em;
 }
 
 .summary-card__title {
   margin-top: var(--space-2);
-  font-size: var(--font-size-xl);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
   line-height: 1.35;
 }
 
 .summary-card__desc {
   margin-top: var(--space-2);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.7;
 }
 
@@ -372,7 +355,7 @@ watch(
   gap: var(--space-2);
   margin: 0;
   padding-top: var(--space-3);
-  border-top: 1px solid rgba(255, 255, 255, 0.52);
+  border-top: 1px solid var(--color-border);
 }
 
 .summary-card__facts div {
@@ -388,16 +371,16 @@ watch(
 
 .summary-card__facts dd {
   margin: 0;
-  font-size: var(--font-size-xl);
-  font-weight: 700;
+  font-size: var(--font-size-section);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .summary-card__tip {
   padding: var(--space-3);
-  border: 1px dashed rgba(37, 99, 235, 0.24);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(37, 99, 235, 0.05);
+  background: var(--color-success-light);
 }
 
 .summary-card__tip strong {
@@ -415,6 +398,7 @@ watch(
 }
 
 .weight-card__header {
+  flex-wrap: wrap;
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
@@ -423,14 +407,15 @@ watch(
 }
 
 .weight-card__title {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
 }
 
 .weight-card__subtitle {
   margin-top: 2px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
 .weight-card__empty {
@@ -438,14 +423,14 @@ watch(
   align-items: flex-start;
   gap: var(--space-3);
   padding: var(--space-4);
-  border: 1px dashed rgba(217, 119, 6, 0.4);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 247, 237, 0.64);
+  background: var(--color-warning-light);
   color: var(--color-warning);
 }
 
 .weight-card__empty strong {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
 .weight-card__empty p {
@@ -468,9 +453,9 @@ watch(
   flex-direction: column;
   gap: 6px;
   padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
 }
 
 .skill-row__head {
@@ -484,7 +469,7 @@ watch(
   width: 24px;
   color: var(--color-text-tertiary);
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .skill-row__name {
@@ -497,21 +482,22 @@ watch(
 }
 
 .skill-row__name strong {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
 .skill-row__name code {
+  overflow-wrap: anywhere;
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .skill-row__weight {
   flex: none;
   padding: 2px 8px;
-  border: 1px solid rgba(37, 99, 235, 0.14);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: rgba(37, 99, 235, 0.07);
-  color: var(--color-primary);
+  background: var(--color-success-light);
+  color: var(--color-success);
   font-size: var(--font-size-xs);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -527,25 +513,26 @@ watch(
   height: 7px;
   overflow: hidden;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.2);
+  background: var(--color-linen);
 }
 
 .skill-row__bar-fill {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  background: var(--color-success);
 }
 
 .skill-row__level {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .position-detail__grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+  gap: var(--space-5);
+  grid-template-rows: auto auto 1fr;
   align-items: start;
 }
 
@@ -562,21 +549,22 @@ watch(
   place-items: center;
   width: 38px;
   height: 38px;
-  border: 1px solid rgba(255, 255, 255, 0.7);
+  border: 1px solid var(--color-border);
   border-radius: 12px;
-  background: rgba(37, 99, 235, 0.12);
+  background: var(--color-success-light);
   color: var(--color-primary);
 }
 
 .rules-card__header h2 {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
 }
 
 .rules-card__header p {
   margin-top: 2px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
 .rules-list {
@@ -590,9 +578,9 @@ watch(
 
 .rules-list li {
   padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
 }
 
 .rules-list__head {
@@ -608,7 +596,7 @@ watch(
 
 .rules-list__head span {
   color: var(--color-primary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 700;
 }
 
@@ -620,8 +608,9 @@ watch(
 }
 
 .explain-card h2 {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
 }
 
 .explain-list {
@@ -631,7 +620,7 @@ watch(
   margin: var(--space-4) 0 0;
   padding: 0 0 0 18px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
 .explain-list li {
@@ -641,7 +630,7 @@ watch(
 .explain-list strong {
   display: block;
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
 .explain-list span {
@@ -659,17 +648,38 @@ watch(
   justify-content: flex-start;
 }
 
-@media (max-width: 1024px) {
-  .position-detail__summary,
-  .position-detail__grid {
-    grid-template-columns: 1fr;
-  }
+.weight-card {
+  grid-column: 2;
+  grid-row: 1 / span 3;
+}
+.weight-card__header > div {
+  flex: 1 1 15rem;
 }
 
+.page-header {
+  margin-bottom: 0;
+}
+@media (max-width: 1024px) {
+  .position-detail__grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+  }
+  .weight-card {
+    grid-area: auto;
+  }
+}
 @media (max-width: 640px) {
-  .summary-card__facts,
   .rules-list {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .skill-row__head {
+    gap: var(--space-2);
+  }
+  .skill-row__index {
+    width: auto;
+  }
+  .summary-card__facts dd {
+    font-size: var(--font-size-lg);
   }
 }
 </style>

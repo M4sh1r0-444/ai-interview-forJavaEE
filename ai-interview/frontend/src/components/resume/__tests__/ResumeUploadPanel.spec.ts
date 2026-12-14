@@ -1,6 +1,6 @@
 import { mount } from '@vue/test-utils'
 import { nextTick } from 'vue'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
 import ResumeUploadPanel from '@/components/resume/ResumeUploadPanel.vue'
 
@@ -85,6 +85,25 @@ describe('ResumeUploadPanel', () => {
     await remove?.trigger('click')
     expect(wrapper.find('[data-testid="resume-selected-file"]').exists()).toBe(false)
     expect(wrapper.get('[data-testid="resume-upload-submit"]').attributes('disabled')).toBeDefined()
+    wrapper.unmount()
+  })
+
+  it('键盘可以打开选择框，上传期间键盘与拖放均不能替换文件', async () => {
+    const wrapper = mountPanel()
+    const zone = wrapper.get('[role="button"][aria-label="拖拽或点击选择简历文件"]')
+    const picker = vi.spyOn(wrapper.get('input[type=file]').element as HTMLInputElement, 'click')
+    await zone.trigger('keydown.enter')
+    await zone.trigger('keydown.space')
+    expect(picker).toHaveBeenCalledTimes(2)
+    await chooseFile(wrapper, makeFile('original.md'))
+    await wrapper.setProps({ submitting: true })
+    expect(zone.attributes('aria-disabled')).toBe('true')
+    expect(zone.attributes('tabindex')).toBe('-1')
+    await zone.trigger('keydown.enter')
+    await zone.trigger('drop', { dataTransfer: { files: [makeFile('second.md')] } })
+    expect(picker).toHaveBeenCalledTimes(2)
+    expect(wrapper.get('[data-testid="resume-selected-file"]').text()).toContain('original.md')
+    picker.mockRestore()
     wrapper.unmount()
   })
 

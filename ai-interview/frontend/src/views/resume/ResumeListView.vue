@@ -17,6 +17,7 @@ import AppPageHeader from '@/components/common/AppPageHeader.vue'
 import EmptyState from '@/components/common/EmptyState.vue'
 import ErrorState from '@/components/common/ErrorState.vue'
 import GlassPanel from '@/components/common/GlassPanel.vue'
+import ResumeNotice from '@/components/resume/ResumeNotice.vue'
 import LoadingSkeleton from '@/components/common/LoadingSkeleton.vue'
 import PaginationBar from '@/components/common/PaginationBar.vue'
 import ResumeCard from '@/components/resume/ResumeCard.vue'
@@ -237,7 +238,7 @@ function focusUpload(): void {
 }
 
 function scrollToResumes(): void {
-  listColumn.value?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  listColumn.value?.scrollIntoView({ block: 'start' })
 }
 
 function handleUploadResult(result: UploadResumeVO): void {
@@ -457,7 +458,7 @@ watch(
   <div class="resume-page" data-testid="resume-page">
     <AppPageHeader
       title="简历管理"
-      description="上传简历后自动完成脱敏解析与六维分析；支持 PDF / DOCX / MD / TXT，单个文件不超过 10MB。"
+      description="上传简历，查看分析结果，或选择一份默认简历用于个性化面试。"
     >
       <template #actions>
         <el-button :icon="Refresh" :loading="loading" @click="handleRefresh">刷新</el-button>
@@ -483,14 +484,11 @@ watch(
           @clear-error="clearUploadError"
         />
 
-        <el-alert
+        <ResumeNotice
           v-if="uploadNotice"
-          class="resume-notice"
           :type="uploadNotice.type"
           :title="uploadNotice.title"
           :description="uploadNotice.description"
-          show-icon
-          closable
           data-testid="resume-upload-notice"
           @close="uploadNotice = null"
         />
@@ -507,7 +505,7 @@ watch(
                 <span>共 {{ total }} 份</span>
               </h2>
               <p class="resume-list-head__subtitle">
-                按上传时间倒序；分析中的简历每 2 秒自动刷新，最长 60 秒。
+                最近上传的排在前面。分析时每 2 秒刷新一次，最长 60 秒。
               </p>
             </div>
             <el-tag
@@ -518,40 +516,28 @@ watch(
               class="resume-list-head__tag"
               aria-live="polite"
             >
-              {{ processingCount }} 份分析中
-            </el-tag>
-            <el-tag
-              v-else-if="total > 0"
-              type="info"
-              effect="plain"
-              round
-              class="resume-list-head__tag"
-            >
-              共 {{ total }} 份
+              {{ processingCount }} 份处理中
             </el-tag>
           </header>
 
           <div class="resume-list-notices">
-            <el-alert
+            <ResumeNotice
               v-if="pollTimeout"
               type="warning"
               title="分析仍在进行"
               description="已等待超过 60 秒，可稍后点击刷新查看结果。"
-              show-icon
               @close="pollTimeout = false"
             />
-            <el-alert v-if="pollError" type="error" :title="pollError" show-icon :closable="false">
+            <ResumeNotice v-if="pollError" type="error" :title="pollError" :closable="false">
               <el-button link type="primary" size="small" @click="handleRefresh">
                 重新加载
               </el-button>
-            </el-alert>
-            <el-alert
+            </ResumeNotice>
+            <ResumeNotice
               v-if="actionError"
               type="error"
               :title="actionError"
               :description="actionErrorTrace ? `traceId：${actionErrorTrace}` : ''"
-              show-icon
-              closable
               @close="actionError = ''"
             />
           </div>
@@ -618,15 +604,16 @@ watch(
 .resume-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
   padding-bottom: var(--space-6);
 }
 
 .resume-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.8fr);
+  grid-template-columns: minmax(340px, 2fr) minmax(0, 3fr);
   align-items: start;
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .resume-layout__aside {
@@ -638,10 +625,6 @@ watch(
 
 .resume-layout__main {
   min-width: 0;
-}
-
-.resume-notice {
-  --el-alert-padding: 10px 12px;
 }
 
 .resume-policy {
@@ -656,16 +639,21 @@ watch(
 
 .resume-list-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
+.resume-list-head > div {
+  flex: 1 1 14rem;
+}
 .resume-list-head__title {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-size: var(--font-size-section);
+  font-weight: 500;
   color: var(--color-text);
 }
 
@@ -710,7 +698,7 @@ watch(
 }
 
 .resume-pagination {
-  border-top: 1px solid rgba(255, 255, 255, 0.46);
+  border-top: 1px solid var(--color-border);
 }
 
 @media (max-width: 1024px) {
@@ -731,5 +719,8 @@ watch(
   .resume-cards {
     padding: var(--space-3) var(--space-4);
   }
+}
+.page-header {
+  margin-bottom: 0;
 }
 </style>

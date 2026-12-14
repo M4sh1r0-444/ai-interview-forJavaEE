@@ -66,6 +66,7 @@ declare module 'vue' {
     ResumeAnalysisProgress: typeof import('./components/resume/ResumeAnalysisProgress.vue')['default']
     ResumeCard: typeof import('./components/resume/ResumeCard.vue')['default']
     ResumeComparisonCard: typeof import('./components/report/ResumeComparisonCard.vue')['default']
+    ResumeNotice: typeof import('./components/resume/ResumeNotice.vue')['default']
     ResumeRadarChart: typeof import('./components/resume/ResumeRadarChart.vue')['default']
     ResumeScorePanel: typeof import('./components/resume/ResumeScorePanel.vue')['default']
     ResumeStatusTag: typeof import('./components/resume/ResumeStatusTag.vue')['default']

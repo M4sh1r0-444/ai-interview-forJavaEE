@@ -14,10 +14,11 @@ import type { AiConfigTestVO, AiConfigVO } from '@/types/aiConfig'
 /**
  * 个人中心 · AI 服务配置（V9）：
  * 用户保存自己的 OpenAI 兼容服务（接口地址 / API Key / 模型名），保存后
- * 面试的出题/追问/评分/报告即时走个人服务；未配置或密钥不可用时回退平台默认。
+ * 面试的出题/追问/评分/报告即时走个人服务。未配置或密钥不可用时回退平台默认。
  * API Key 只回掩码，更新时留空即保留已保存值。
  */
 const loading = ref(true)
+const loadFailed = ref(false)
 const auth = useAuthStore()
 const saving = ref(false)
 const testing = ref(false)
@@ -59,6 +60,9 @@ const canTest = computed(
 )
 
 const statusTag = computed(() => {
+  if (loadFailed.value && !hasSaved.value) {
+    return { type: 'danger' as const, text: '加载失败，请刷新重试' }
+  }
   if (!hasSaved.value) {
     return { type: 'info' as const, text: '未配置 · 使用平台默认服务' }
   }
@@ -81,6 +85,7 @@ async function load(): Promise<void> {
     config.value = (await getAiConfig()) ?? null
     syncForm()
   } catch (cause) {
+    loadFailed.value = true
     error.value = errorMessage(cause, 'AI 配置加载失败，请刷新重试')
     errorTrace.value = isBizError(cause) ? (cause.traceId ?? '') : ''
   } finally {
@@ -101,6 +106,7 @@ async function save(): Promise<void> {
       apiKey: form.apiKey.trim() || undefined,
     })
     form.apiKey = ''
+    loadFailed.value = false
     ElMessage.success('AI 服务配置已保存，面试将即时使用')
   } catch (cause) {
     error.value = errorMessage(cause, '保存失败，请稍后重试')
@@ -169,7 +175,7 @@ onMounted(load)
   <div class="ai-config-page" data-testid="ai-config-page">
     <AppPageHeader
       title="AI 服务配置"
-      description="配置你自己的 OpenAI 兼容大模型服务；保存后面试的出题、追问、评分与报告即时改用该服务，未配置时使用平台默认。"
+      description="你可以为面试配置个人聊天模型。未配置时使用平台默认服务。"
       back-to="/profile"
       show-back
     >
@@ -195,12 +201,13 @@ onMounted(load)
     </AppPageHeader>
 
     <GlassPanel class="ai-config-card" :padded="false" v-loading="loading">
-      <header class="ai-config-head">
+      <header class="settings-head">
         <div>
           <h2>个人 AI 服务</h2>
-          <p>OpenAI 兼容接口（如通义千问兼容模式、DeepSeek、本地 Ollama 网关等）。</p>
+          <p>填写兼容 OpenAI 的聊天接口。保存后，出题、追问、评分和报告将使用这个模型。</p>
         </div>
         <el-tag
+          v-if="!loading"
           :type="statusTag.type"
           effect="plain"
           round
@@ -233,14 +240,16 @@ onMounted(load)
       </dl>
 
       <el-form
-        class="ai-config-form"
-        label-width="88px"
+        class="settings-form"
+        label-position="top"
         data-testid="ai-config-form"
         @submit.prevent
       >
         <el-form-item
           label="接口地址"
-          :error="apiUrlValid ? '' : '需为 http(s):// 开头的完整接口地址'"
+          :error="
+            (!form.apiUrl && !hasSaved) || apiUrlValid ? '' : '需为 http(s):// 开头的完整接口地址'
+          "
         >
           <el-input
             v-model="form.apiUrl"
@@ -255,14 +264,21 @@ onMounted(load)
           <el-input
             v-model="form.apiKey"
             type="password"
-            show-password
             autocomplete="new-password"
-            :placeholder="config?.hasApiKey ? '已保存，留空则不修改' : 'sk-xxxxxxxxxxxxxxxx'"
+            :placeholder="
+              config?.hasApiKey && !keyBroken ? '已保存，留空则不修改' : '请输入 API Key'
+            "
             data-testid="ai-config-key"
           />
+          <span v-if="!config?.hasApiKey || keyBroken" class="settings-hint"
+            >首次配置或密钥不可用时，请填写 API Key。</span
+          >
         </el-form-item>
 
-        <el-form-item label="模型名称" :error="modelValid ? '' : '模型名不能为空且不超过 100 字符'">
+        <el-form-item
+          label="模型名称"
+          :error="(!form.model && !hasSaved) || modelValid ? '' : '模型名不能为空且不超过 100 字符'"
+        >
           <el-input
             v-model="form.model"
             maxlength="100"
@@ -272,9 +288,10 @@ onMounted(load)
           />
         </el-form-item>
 
+        <p v-if="testing" role="status" class="settings-hint">正在测试个人 AI 服务…</p>
         <p
-          v-if="testResult"
-          class="ai-config-test-result"
+          v-else-if="testResult"
+          class="settings-feedback"
           :class="testResult.ok ? 'is-ok' : 'is-fail'"
           role="status"
           data-testid="ai-config-test-result"
@@ -286,13 +303,13 @@ onMounted(load)
           }}
         </p>
 
-        <p v-if="error" class="ai-config-form__error" role="alert">
+        <p v-if="error" class="settings-feedback" role="alert">
           <el-icon><Warning /></el-icon>
           {{ error }}
-          <span v-if="errorTrace" class="ai-config-form__trace">traceId: {{ errorTrace }}</span>
+          <span v-if="errorTrace" class="settings-trace">traceId: {{ errorTrace }}</span>
         </p>
 
-        <div class="ai-config-form__actions">
+        <div class="settings-actions">
           <el-button
             type="primary"
             :loading="saving"
@@ -305,13 +322,11 @@ onMounted(load)
           <el-button :disabled="!dirty || saving" data-testid="ai-config-reset" @click="reset">
             放弃修改
           </el-button>
-          <span class="ai-config-form__hint"
-            >保存后即时生效；个人服务故障时自动降级，不会中断面试。</span
-          >
+          <span class="settings-hint">保存后即时生效。个人服务故障时自动降级，不会中断面试。</span>
         </div>
       </el-form>
 
-      <footer v-if="hasSaved" class="ai-config-danger">
+      <footer v-if="hasSaved" class="settings-footer">
         <div>
           <h3>清除配置</h3>
           <p>删除已保存的接口地址、API Key 与模型信息，面试恢复使用平台默认 AI 服务。</p>
@@ -325,46 +340,26 @@ onMounted(load)
   </div>
 </template>
 
+<style scoped src="@/components/user/settings.css"></style>
 <style scoped>
 .ai-config-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
+  overflow-wrap: anywhere;
   padding-bottom: var(--space-6);
-  max-width: 860px;
-}
-
-.ai-config-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
-}
-
-.ai-config-head h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
-}
-
-.ai-config-head p {
-  margin-top: 2px;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  line-height: 1.6;
+  max-width: 920px;
+  margin-inline: auto;
 }
 
 .ai-config-summary {
   display: grid;
   grid-template-columns: minmax(120px, 0.5fr) minmax(140px, 0.5fr);
   gap: var(--space-2) var(--space-4);
-  margin: 0;
-  padding: var(--space-3) var(--space-5) 0;
-}
-
-.ai-config-summary__url {
-  grid-column: 1 / -1;
+  padding: var(--space-4);
+  margin: var(--space-5) var(--space-5) 0;
+  background: var(--color-cream);
+  border-radius: var(--radius-lg);
 }
 
 .ai-config-summary > div {
@@ -372,7 +367,7 @@ onMounted(load)
   align-items: baseline;
   gap: var(--space-2);
   padding-bottom: var(--space-2);
-  border-bottom: 1px dashed rgba(148, 163, 184, 0.24);
+  border-bottom: 1px dashed var(--color-border);
 }
 
 .ai-config-summary dt {
@@ -386,7 +381,8 @@ onMounted(load)
   color: var(--color-text);
   font-size: var(--font-size-sm);
   font-weight: 600;
-  word-break: break-all;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
 }
 
 .ai-config-summary__warn {
@@ -395,102 +391,18 @@ onMounted(load)
   margin-right: 4px;
 }
 
-.ai-config-form {
-  padding: var(--space-4) var(--space-5);
+.ai-config-summary > .ai-config-summary__url {
+  grid-column: 1 / -1;
+  border-bottom: none;
+  padding-bottom: 0;
 }
-
-.ai-config-test-result {
-  margin: 0 0 var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  font-size: var(--font-size-xs);
-  line-height: 1.6;
+.page-header {
+  margin-bottom: 0;
 }
-
-.ai-config-test-result.is-ok {
-  border: 1px solid rgba(22, 163, 74, 0.24);
-  background: rgba(236, 253, 245, 0.8);
-  color: var(--color-success);
-}
-
-.ai-config-test-result.is-fail {
-  border: 1px solid rgba(220, 38, 38, 0.24);
-  background: rgba(254, 242, 242, 0.74);
-  color: var(--color-danger);
-}
-
-.ai-config-form__error {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(220, 38, 38, 0.24);
-  border-radius: var(--radius-md);
-  background: rgba(254, 242, 242, 0.74);
-  color: var(--color-danger);
-  font-size: var(--font-size-xs);
-  line-height: 1.6;
-}
-
-.ai-config-form__trace {
-  color: var(--color-text-tertiary);
-}
-
-.ai-config-form__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.ai-config-form__hint {
-  color: var(--color-text-tertiary);
-  font-size: 11px;
-}
-
-.ai-config-danger {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.46);
-  background: rgba(254, 242, 242, 0.32);
-}
-
-.ai-config-danger h3 {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
-}
-
-.ai-config-danger p {
-  margin-top: 2px;
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-}
-
 @media (max-width: 640px) {
-  .ai-config-head,
-  .ai-config-summary,
-  .ai-config-form,
-  .ai-config-danger {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
-  }
-
-  .ai-config-form {
-    --el-form-label-width: 76px;
-  }
-
   .ai-config-summary {
-    grid-template-columns: 1fr;
-  }
-
-  .ai-config-danger {
-    flex-direction: column;
-    align-items: flex-start;
+    grid-template-columns: minmax(0, 1fr);
+    margin: var(--space-4) var(--space-4) 0;
   }
 }
 </style>

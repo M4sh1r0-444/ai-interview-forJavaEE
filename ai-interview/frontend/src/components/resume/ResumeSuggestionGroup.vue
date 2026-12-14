@@ -46,12 +46,12 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
     <header class="panel-head">
       <div>
         <h2>改进建议</h2>
-        <p>按风险从高到低分组，组内保持后端顺序；高风险与中风险默认展开。</p>
+        <p>按风险从高到低排列，默认展开高风险和中风险建议。</p>
       </div>
       <span class="panel-count">{{ total }} 条</span>
     </header>
 
-    <div class="suggestions__body">
+    <div class="panel-body">
       <p
         v-if="groups.length === 0"
         class="suggestions__empty"
@@ -60,7 +60,7 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
         暂无改进建议。重新分析或补充项目细节后，这里会给出按风险分级的修改建议。
       </p>
 
-      <el-collapse v-else v-model="openPanels" class="suggestions__collapse">
+      <el-collapse v-else v-model="openPanels" class="analysis-collapse">
         <el-collapse-item
           v-for="group in groups"
           :key="group.riskLevel"
@@ -117,89 +117,21 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
   </GlassPanel>
 </template>
 
+<style scoped src="@/components/resume/analysis-section.css"></style>
 <style scoped>
 .suggestions {
   display: flex;
   flex-direction: column;
 }
 
-.panel-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
-}
-
-.panel-head h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
-}
-
-.panel-head p {
-  margin-top: 2px;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  line-height: 1.55;
-}
-
-.panel-count {
-  flex: none;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.suggestions__body {
-  padding: var(--space-4) var(--space-5) var(--space-5);
-}
-
 .suggestions__empty {
   padding: var(--space-5);
-  border: 1px dashed rgba(148, 163, 184, 0.4);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-tertiary);
   font-size: var(--font-size-sm);
   line-height: 1.65;
   text-align: center;
-}
-
-.suggestions__collapse {
-  --el-collapse-border-color: rgba(148, 163, 184, 0.22);
-  --el-collapse-header-bg-color: transparent;
-  --el-collapse-content-bg-color: transparent;
-  border: none;
-}
-
-.suggestions__collapse :deep(.el-collapse-item) {
-  margin-bottom: var(--space-3);
-  overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.22);
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
-}
-
-.suggestions__collapse :deep(.el-collapse-item:last-child) {
-  margin-bottom: 0;
-}
-
-.suggestions__collapse :deep(.el-collapse-item__header) {
-  height: auto;
-  min-height: 50px;
-  padding: 10px var(--space-4);
-  border-bottom: none;
-  background: transparent;
-  line-height: 1.4;
-}
-
-.suggestions__collapse :deep(.el-collapse-item__wrap) {
-  border-bottom: none;
-  background: transparent;
-}
-
-.suggestions__collapse :deep(.el-collapse-item__content) {
-  padding: 0 var(--space-4) var(--space-4);
 }
 
 .risk-title {
@@ -233,9 +165,9 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.34);
+  background: var(--color-paper);
 }
 
 .suggestion__head {
@@ -248,7 +180,7 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
 
 .suggestion__title {
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
   font-weight: 700;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -256,7 +188,8 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
 
 .suggestion__issue {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-base);
+  white-space: pre-wrap;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -266,23 +199,23 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
   flex-direction: column;
   gap: 2px;
   padding: var(--space-2) var(--space-3);
-  border-left: 3px solid var(--color-primary);
+  border-left: 3px solid var(--color-success);
   border-radius: var(--radius-sm);
-  background: var(--color-primary-light);
+  background: var(--color-success-light);
 }
 
 .suggestion__action p {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-base);
+  white-space: pre-wrap;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
 
 .suggestion__label {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.06em;
 }
 
 .suggestion__evidence {
@@ -290,7 +223,8 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
   flex-wrap: wrap;
   gap: var(--space-2);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-base);
+  white-space: pre-wrap;
   line-height: 1.7;
   overflow-wrap: anywhere;
 }
@@ -300,14 +234,6 @@ function dimensionLabel(dimension: ResumeSuggestionVO['dimension']): string {
 }
 
 @media (max-width: 640px) {
-  .panel-head {
-    padding: var(--space-3) var(--space-4) var(--space-2);
-  }
-
-  .suggestions__body {
-    padding: var(--space-3) var(--space-4) var(--space-4);
-  }
-
   .risk-title__count {
     margin-left: 0;
   }

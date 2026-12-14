@@ -1,0 +1,89 @@
+.settings-head,
+.settings-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+}
+.settings-head {
+  border-bottom: 1px solid var(--color-border);
+}
+.settings-head > div,
+.settings-footer > div {
+  flex: 1 1 16rem;
+}
+.settings-head h2 {
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
+}
+.settings-head p,
+.settings-footer p,
+.settings-hint {
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: 1.6;
+}
+.settings-form {
+  padding: var(--space-5);
+}
+.settings-form :deep(.el-form-item__error) {
+  position: static;
+  line-height: 1.6;
+}
+.settings-form :deep(.el-input) {
+  --el-input-height: 40px;
+}
+.settings-form :deep(.el-input__inner) {
+  font-size: var(--font-size-base);
+}
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.settings-actions :deep(.el-button + .el-button) {
+  margin-left: 0;
+}
+.settings-hint {
+  flex-basis: 100%;
+}
+.settings-feedback {
+  margin-top: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-base);
+  color: var(--color-danger);
+  background: var(--color-danger-light);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.settings-feedback.is-ok {
+  color: var(--color-success);
+  background: var(--color-success-light);
+}
+.settings-trace {
+  display: block;
+  font: var(--font-size-xs)/1.6 var(--font-mono);
+  color: var(--color-text-secondary);
+}
+.settings-footer {
+  border-top: 1px solid var(--color-border);
+  background: var(--color-cream);
+}
+.settings-footer h3 {
+  color: var(--color-danger);
+  font-size: var(--font-size-md);
+}
+@media (max-width: 640px) {
+  .settings-head,
+  .settings-form,
+  .settings-footer {
+    padding: var(--space-4);
+  }
+  .settings-actions :deep(.el-button) {
+    flex: 1 1 auto;
+  }
+}

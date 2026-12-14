@@ -154,21 +154,22 @@ onMounted(load)
 <template>
   <GlassPanel
     class="embedding-config"
+    tone="strong"
     :padded="false"
     v-loading="loading"
     data-testid="embedding-config"
   >
-    <header class="embedding-config__header">
+    <header class="settings-head">
       <div>
         <h2>Embedding 向量服务</h2>
-        <p>全平台知识库共用，用于知识索引和面试检索，由管理员维护。</p>
+        <p>全平台知识库共用。仅管理员可以修改，变更会影响知识索引和面试检索。</p>
       </div>
       <el-tag v-if="config" :type="keyBroken ? 'warning' : 'info'" effect="plain" round>
         {{ statusText }}
       </el-tag>
     </header>
 
-    <el-form v-if="config" label-width="88px" class="embedding-config__form" @submit.prevent>
+    <el-form v-if="config" label-position="top" class="settings-form" @submit.prevent>
       <el-form-item label="接口地址">
         <el-input
           v-model="form.apiUrl"
@@ -177,14 +178,17 @@ onMounted(load)
           placeholder="https://服务商地址/compatible-mode/v1/embeddings"
           data-testid="embedding-url"
         />
-        <span class="embedding-config__hint">填写以 /embeddings 结尾的完整接口地址。</span>
+        <span
+          class="embedding-config__hint"
+          :class="{ 'embedding-config__error': form.apiUrl && !validUrl }"
+          >填写以 /embeddings 结尾的完整接口地址。</span
+        >
       </el-form-item>
       <el-form-item label="API Key">
         <el-input
           v-model="form.apiKey"
           :disabled="busy"
           type="password"
-          show-password
           autocomplete="new-password"
           maxlength="200"
           :placeholder="
@@ -221,18 +225,20 @@ onMounted(load)
       </el-form-item>
 
       <p class="embedding-config__notice">
-        模型或维度变化后，需要重建并切换匹配的向量索引；索引不匹配期间面试检索会回退全文。
+        模型或维度变化后，需要重建并切换匹配的向量索引。索引不匹配期间面试检索会回退全文。
       </p>
+      <p v-if="testing" role="status" class="settings-hint">正在测试 Embedding 服务与向量维度…</p>
       <p
-        v-if="testResult"
+        v-else-if="testResult"
         role="status"
         data-testid="embedding-test-result"
-        :class="testResult.ok ? 'embedding-config__success' : 'embedding-config__error'"
+        class="settings-feedback"
+        :class="{ 'is-ok': testResult.ok }"
       >
         {{ testResult.message
         }}{{ testResult.ok ? `，耗时 ${testResult.latencyMs ?? '—'} ms` : '' }}
       </p>
-      <div class="embedding-config__actions">
+      <div class="settings-actions">
         <el-button
           type="primary"
           :loading="saving"
@@ -265,64 +271,29 @@ onMounted(load)
   </GlassPanel>
 </template>
 
+<style scoped src="@/components/user/settings.css"></style>
 <style scoped>
-.embedding-config__header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+.embedding-config {
+  overflow-wrap: anywhere;
 }
-.embedding-config__header h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
-}
-.embedding-config__header p,
 .embedding-config__hint {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
+  margin-top: var(--space-1);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
   line-height: 1.6;
 }
-.embedding-config__form,
-.embedding-config__load-error {
-  padding: var(--space-4) var(--space-5);
-}
-.embedding-config__hint {
-  display: block;
-  width: 100%;
-  margin-top: 4px;
-}
 .embedding-config__notice {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: 1.7;
-  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-sm);
+}
+.embedding-config__load-error {
+  padding: var(--space-4);
 }
 .embedding-config__error {
   color: var(--color-danger);
-  font-size: var(--font-size-xs);
-}
-.embedding-config__success {
-  color: var(--color-success);
-  font-size: var(--font-size-xs);
-}
-.embedding-config__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-top: var(--space-3);
-}
-.embedding-config__actions :deep(.el-button + .el-button) {
-  margin-left: 0;
-}
-@media (max-width: 640px) {
-  .embedding-config__header,
-  .embedding-config__form,
-  .embedding-config__load-error {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
-  }
+  font-size: var(--font-size-sm);
 }
 </style>
