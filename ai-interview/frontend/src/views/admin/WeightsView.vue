@@ -141,6 +141,7 @@ watch(
 <style scoped>
 .weights-page {
   min-width: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .weights-page__note-icon {

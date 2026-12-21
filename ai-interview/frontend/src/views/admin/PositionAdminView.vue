@@ -370,9 +370,10 @@ watch(
             <el-table
               :data="records"
               row-key="id"
-              class="admin-table admin-table--positions"
+              class="admin-table"
               data-testid="position-table"
-              :header-cell-style="{ background: 'transparent' }"
+              :scrollbar-tabindex="0"
+              scrollbar-always-on
             >
               <el-table-column prop="id" label="ID" width="64" />
 
@@ -433,13 +434,13 @@ watch(
                 </template>
               </el-table-column>
 
-              <el-table-column label="更新时间" width="150">
+              <el-table-column label="更新时间" width="142">
                 <template #default="{ row }">
                   <span class="admin-muted">{{ formatDateTime(toPosition(row).updatedAt) }}</span>
                 </template>
               </el-table-column>
 
-              <el-table-column label="操作" width="230" fixed="right">
+              <el-table-column label="操作" width="228" fixed="right">
                 <template #default="{ row }">
                   <div class="admin-row-actions">
                     <el-button
@@ -662,7 +663,7 @@ watch(
             {{ formatDateTime(viewPosition.updatedAt) }}
           </el-descriptions-item>
         </el-descriptions>
-        <el-table :data="viewPosition.skills" size="small" class="position-view__table">
+        <el-table :data="viewPosition.skills" :scrollbar-tabindex="0" scrollbar-always-on>
           <el-table-column prop="skillCode" label="skillCode" width="150" />
           <el-table-column prop="skillName" label="技能名称" min-width="160" />
           <el-table-column prop="weight" label="权重" width="80" align="center" />
@@ -681,7 +682,7 @@ watch(
 
 .position-tabs-wrap {
   padding: 0 var(--space-5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .position-tabs :deep(.el-tabs__header) {
@@ -716,10 +717,14 @@ watch(
   line-height: 1.7;
 }
 
-.position-view__table {
-  --el-table-header-bg-color: transparent;
-  --el-table-bg-color: transparent;
-  --el-table-tr-bg-color: transparent;
+.position-view :deep(.el-descriptions__table) {
+  table-layout: fixed;
+}
+
+.position-view :deep(.el-descriptions__cell),
+.position-view :deep(.el-table) {
+  font-size: var(--font-size-sm);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 768px) {

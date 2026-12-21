@@ -556,9 +556,10 @@ watch(
           <el-table
             :data="records"
             row-key="id"
-            class="admin-table admin-table--resources"
+            class="admin-table"
             data-testid="resource-table"
-            :header-cell-style="{ background: 'transparent' }"
+            :scrollbar-tabindex="0"
+            scrollbar-always-on
           >
             <el-table-column prop="id" label="ID" width="64" />
 
@@ -622,7 +623,7 @@ watch(
               </template>
             </el-table-column>
 
-            <el-table-column label="操作" width="148" fixed="right">
+            <el-table-column label="操作" width="156" fixed="right">
               <template #default="{ row }">
                 <div class="admin-row-actions">
                   <el-button
@@ -638,7 +639,7 @@ watch(
                   <el-button
                     v-if="toResource(row).enabled === 1"
                     text
-                    type="danger"
+                    type="warning"
                     size="small"
                     :icon="Delete"
                     :data-testid="`resource-delete-${toResource(row).id}`"

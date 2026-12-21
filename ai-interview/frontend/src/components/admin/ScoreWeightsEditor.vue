@@ -150,9 +150,9 @@ function resetToDefault(): void {
 
 .score-weight-group {
   padding: var(--space-4);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
 }
 
 .score-weight-group__head {
@@ -172,16 +172,16 @@ function resetToDefault(): void {
 .score-weight-group__head p {
   margin-top: 2px;
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 
 .score-weight-group__sum {
-  flex: none;
+  max-width: 100%;
   padding: 2px 10px;
-  border: 1px solid rgba(22, 163, 74, 0.24);
+  border: 1px solid var(--color-success);
   border-radius: var(--radius-pill);
-  background: rgba(240, 253, 244, 0.72);
+  background: var(--color-success-light);
   color: var(--color-success);
   font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
@@ -193,18 +193,17 @@ function resetToDefault(): void {
 
 .score-weight-group__sum span {
   margin-left: 4px;
-  opacity: 0.85;
 }
 
 .score-weight-group__sum.is-invalid {
-  border-color: rgba(220, 38, 38, 0.24);
-  background: rgba(254, 242, 242, 0.8);
+  border-color: var(--color-danger);
+  background: var(--color-danger-light);
   color: var(--color-danger);
 }
 
 .score-weight-group__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
   gap: var(--space-3);
 }
 
@@ -227,14 +226,14 @@ function resetToDefault(): void {
 
 .score-weight-field__hint {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.5;
 }
 
 .score-weight-group__error {
   margin-top: var(--space-2);
   color: var(--color-danger);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 

@@ -289,7 +289,7 @@ async function save(): Promise<void> {
   padding: var(--space-3) var(--space-4);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--color-cream);
 }
 
 .weights-panel__selector-label {
@@ -348,7 +348,7 @@ async function save(): Promise<void> {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .weights-panel__head h3 {
@@ -373,7 +373,7 @@ async function save(): Promise<void> {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.46);
+  border-top: 1px solid var(--color-border);
 }
 
 .weights-panel__actions {
@@ -389,7 +389,6 @@ async function save(): Promise<void> {
 
 .weights-panel__trace {
   margin-left: 6px;
-  opacity: 0.8;
 }
 
 .weights-panel__dirty {

@@ -272,9 +272,10 @@ watch(
           <el-table
             :data="records"
             row-key="id"
-            class="admin-table admin-table--users"
+            class="admin-table"
             data-testid="user-table"
-            :header-cell-style="{ background: 'transparent' }"
+            :scrollbar-tabindex="0"
+            scrollbar-always-on
           >
             <el-table-column prop="id" label="ID" width="70" />
 
@@ -340,6 +341,7 @@ watch(
                 >
                   <span class="user-switch">
                     <el-switch
+                      :aria-label="`账号 ${toUser(row).username} 的启用状态`"
                       :model-value="toUser(row).status === 1"
                       :loading="updatingId === toUser(row).id"
                       :disabled="isSelf(row) || updatingId !== null"
@@ -435,11 +437,12 @@ watch(
 
 @media (max-width: 768px) {
   .user-search {
+    flex-wrap: wrap;
     width: 100%;
   }
 
   .user-search__input {
-    flex: 1;
+    flex: 1 1 150px;
     width: auto;
   }
 }

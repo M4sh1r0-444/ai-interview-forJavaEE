@@ -81,3 +81,25 @@ it('shows 10012 conflicts inline without losing the task', async () => {
   expect(w.text()).toContain('已有全量构建正在运行')
   expect(w.text()).toContain('任务 #7')
 })
+
+it('排队、扫描中断与查无任务不误报为正在扫描', async () => {
+  job.value.status = 'QUEUED'
+  const w = panel()
+  expect(w.text()).toContain('任务已排队')
+  expect(w.text()).not.toContain('正在扫描')
+  job.value.status = 'FAILED'
+  await flushPromises()
+  expect(w.text()).toContain('扫描未完成')
+  expect(w.text()).not.toContain('%')
+  const original = job.value
+  try {
+    Object.assign(job, { value: null })
+    error.value = '索引任务不存在'
+    await flushPromises()
+    expect(w.text()).toContain('查询失败')
+    expect(w.text()).toContain('索引任务不存在')
+    expect(w.text()).not.toContain('等待索引')
+  } finally {
+    job.value = original
+  }
+})

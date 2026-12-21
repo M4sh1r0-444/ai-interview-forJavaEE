@@ -71,7 +71,6 @@ const path = computed(() => route.fullPath)
   align-items: flex-start;
   gap: var(--space-5);
   padding: var(--space-6);
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.06), transparent 45%), var(--color-card);
   border: 1px dashed var(--color-border-strong);
   border-radius: var(--radius-md);
 }
@@ -82,12 +81,9 @@ const path = computed(() => route.fullPath)
   place-items: center;
   width: 58px;
   height: 58px;
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  border-radius: 18px;
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.2), rgba(14, 165, 233, 0.1));
-  box-shadow:
-    0 8px 20px rgba(37, 99, 235, 0.14),
-    0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
 }
 
@@ -122,12 +118,10 @@ const path = computed(() => route.fullPath)
 
 .placeholder__path code {
   padding: 2px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.65);
+  border: 1px solid var(--color-border);
   border-radius: 7px;
-  background: rgba(255, 255, 255, 0.5);
+  background: var(--color-cream);
   color: var(--color-text);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
 }
 
 .placeholder__tips {
@@ -145,8 +139,6 @@ const path = computed(() => route.fullPath)
   border-radius: var(--glass-radius);
   background: var(--glass-bg-subtle);
   box-shadow: var(--glass-shadow);
-  backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
-  -webkit-backdrop-filter: blur(var(--glass-blur-subtle)) saturate(var(--glass-saturate));
 }
 
 .placeholder__tip strong {

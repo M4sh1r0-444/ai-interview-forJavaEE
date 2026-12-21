@@ -1,6 +1,6 @@
 # AI 模拟面试与能力提升平台 · 前端（Vue 3 + TypeScript）
 
-学生端支持岗位选择、文字与语音面试、评分报告、成长记录和学习推荐。管理端提供岗位、题库、知识库、资源与用户管理。
+前端采用自然有机风。24 个挂载页面共用暖米画布、亚麻面板与深棕文字，学生端覆盖面试练习和成长复盘，管理端保留七页密集数据工具。
 简历页支持上传与分析，用户可以在面试设置中选择简历，在报告中对照简历自述与实际表现。
 后端启动与 API 说明见[后端 README](../backend/README.md)。
 
@@ -12,16 +12,16 @@
 支持连通性/维度测试、密钥留空保留和恢复环境配置。保存后用于知识索引和面试检索；
 更换模型或维度后需要重建并切换匹配索引。后端首次启动会执行 V11 配置表迁移。
 
-| 层        | 选型                                                                     |
-| --------- | ------------------------------------------------------------------------ |
-| 框架      | Vue 3.5 + TypeScript（strict）+ Vite 5                                   |
-| UI        | Element Plus（按需组件）+ 自研液态玻璃令牌（`AppBackdrop`/`GlassPanel`） |
-| 状态/路由 | Pinia + Vue Router（角色守卫、懒加载）                                   |
-| 请求      | Axios（统一 `code` 解包、401/403 事件、BizError、Blob 回放）             |
-| 图表      | ECharts 5（雷达/柱线/成长曲线，按需注册）                                |
-| 实时      | 原生 WebSocket + REST 对账（断线退避重连 + 轮询兜底）                    |
-| 语音      | MediaRecorder（webm/opus）+ Web Speech API（失败可手工转写）             |
-| 测试      | Vitest + @vue/test-utils + Playwright（系统 Chrome）                     |
+| 层        | 选型                                                                   |
+| --------- | ---------------------------------------------------------------------- |
+| 框架      | Vue 3.5 + TypeScript（strict）+ Vite 5                                 |
+| UI        | Element Plus（按需组件）+ 自然色设计变量（`AppBackdrop`/`GlassPanel`） |
+| 状态/路由 | Pinia + Vue Router（角色守卫、懒加载）                                 |
+| 请求      | Axios（统一 `code` 解包、401/403 事件、BizError、Blob 回放）           |
+| 图表      | ECharts 5（雷达/柱线/成长曲线，按需注册）                              |
+| 实时      | 原生 WebSocket + REST 对账（断线退避重连 + 轮询兜底）                  |
+| 语音      | MediaRecorder（webm/opus）+ Web Speech API（失败可手工转写）           |
+| 测试      | Vitest + @vue/test-utils + Playwright（系统 Chrome）                   |
 
 页面：登录/注册/首页/岗位列表/岗位详情/面试设置/面试房间/面试报告/历史/成长/推荐/个人中心/**简历管理/简历分析**；管理端看板/岗位/评分权重/题库/知识库/学习资源/用户；403/404。
 
@@ -77,7 +77,7 @@ curl http://127.0.0.1:18080/actuator/health             # {"status":"UP"}
 | `npm run format:check`                                        | Prettier 校验                              | 全部通过                   |
 | `npm run test:unit`                                           | Vitest 单测/组件测试                       | 全绿                       |
 | `npm run test:coverage`                                       | 覆盖率 + 阈值                              | 核心目录行 ≥70%、分支 ≥60% |
-| `npm run test:e2e`                                            | Playwright 全量 E2E（含简历 3 条）         | 全绿，当前 27 条           |
+| `npm run test:e2e`                                            | Playwright 全量 E2E（含简历 3 条）         | 常规全绿，向量另验         |
 | `npm run check`                                               | lint + type-check + coverage + build       | 全绿                       |
 | `npm run verify`                                              | `check` + E2E                              | 全绿                       |
 | `npm run test:contract`（=`node scripts/contract-check.mjs`） | REST + 简历接口契约检查                    | 39/39 + 15/15 + 7/7        |
@@ -195,7 +195,7 @@ frontend/
 | `useAudioRecorder`       | 能力/权限检测、webm/opus、600s/10MB 上限、MediaStream 释放              |
 | `useSpeechRecognition`   | final/interim、错误映射、onend 重启上限、手工转写兜底                   |
 | `useResumePolling`       | 简历列表/详情 2s 串行轮询、60s 上限、隐藏暂停、错误上限、40401 致命停止 |
-| `GlassPanel/AppBackdrop` | 液态玻璃基座；`@supports`、`prefers-reduced-transparency`、打印白底降级 |
+| `GlassPanel/AppBackdrop` | 保留原接口，实色纸面、静态纸纹、减少动态效果与白底打印                  |
 
 ---
 
@@ -274,6 +274,11 @@ Nginx 已启用静态 gzip、`index.html` no-cache、`/assets/` 长缓存；`/ap
 ---
 
 ## 10. 文档索引
+
+- [NG6 复验脚本](scripts/ng6/)在前端目录运行。用 `python3 scripts/ng6/audit.py` 检查主题残留，用 `node scripts/ng6/browser.mjs` 检查管理页，使用本机 Chrome。运行 `bash scripts/ng6/review.sh` 可复查前序页面和打印效果，打印检查需要 Python 的 pypdf 和 Poppler 的 pdftoppm。
+- 开发计划和验收材料仅保留在本地。已有材料的工作区可查看 `docs/organic/最终验收.md`、`docs/screenshots/organic/ng6/README.md` 和 `docs/screenshots/organic/ng6/ng5/report-a4.pdf`。
+- 主题入口为 `src/styles/tokens.css`、`element-overrides.scss` 和 `admin.scss`。图表使用 `src/utils/chartTheme.ts` 中对应的实色。评分颜色独立于操作色，缺失分数保留断点。管理表格在手机上横滑查看操作，键盘可以聚焦滚动区后用方向键浏览。
+- F1～F6、RF 和各增量的原版截图、统计及验收结论按当时版本保留。
 
 - 后端契约：[`../backend/README.md`](../backend/README.md)、[`../backend/api.http`](../backend/api.http)
 

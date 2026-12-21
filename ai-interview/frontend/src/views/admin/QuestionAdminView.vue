@@ -549,13 +549,14 @@ watch(
           <el-table
             :data="records"
             row-key="id"
-            class="admin-table admin-table--questions"
+            class="admin-table"
             data-testid="question-table"
-            :header-cell-style="{ background: 'transparent' }"
+            :scrollbar-tabindex="0"
+            scrollbar-always-on
           >
             <el-table-column prop="id" label="ID" width="64" />
 
-            <el-table-column label="岗位" min-width="150">
+            <el-table-column label="岗位" min-width="132">
               <template #default="{ row }">
                 <div class="admin-cell-stack">
                   <span class="admin-cell-title">{{
@@ -574,7 +575,7 @@ watch(
               </template>
             </el-table-column>
 
-            <el-table-column label="题干" min-width="240" show-overflow-tooltip>
+            <el-table-column label="题干" min-width="220" show-overflow-tooltip>
               <template #default="{ row }">
                 <span class="admin-cell-clamp">{{ toQuestion(row).content }}</span>
               </template>
@@ -592,7 +593,7 @@ watch(
               </template>
             </el-table-column>
 
-            <el-table-column label="技能标签" min-width="140">
+            <el-table-column label="技能标签" min-width="116">
               <template #default="{ row }">
                 <div class="admin-tag-list">
                   <el-tag
@@ -640,7 +641,7 @@ watch(
               </template>
             </el-table-column>
 
-            <el-table-column label="操作" width="136" fixed="right">
+            <el-table-column label="操作" width="156" fixed="right">
               <template #default="{ row }">
                 <div v-if="toQuestion(row).status === 'ENABLED'" class="admin-row-actions">
                   <el-button
@@ -872,7 +873,7 @@ watch(
     >
       <div class="conflict">
         <p class="conflict__lead">
-          该题已被其他操作修改。你的编辑内容仍在左侧表单中，未被丢弃；请确认使用哪个版本。
+          该题已被其他操作修改。你的修改仍保留在编辑表单中。请选择要使用的版本。
         </p>
         <dl class="conflict__meta">
           <div>
@@ -937,9 +938,9 @@ watch(
   gap: var(--space-4);
   margin: 0;
   padding: var(--space-3);
-  border: 1px solid rgba(255, 255, 255, 0.52);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.36);
+  background: var(--color-cream);
 }
 
 .conflict__meta div {
@@ -963,9 +964,9 @@ watch(
 
 .conflict__latest {
   padding: var(--space-3);
-  border: 1px dashed rgba(148, 163, 184, 0.36);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(248, 250, 252, 0.6);
+  background: var(--color-cream);
 }
 
 .conflict__latest strong {

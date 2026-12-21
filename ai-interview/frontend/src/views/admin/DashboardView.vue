@@ -38,7 +38,7 @@ const statCards = computed(() => [
     value: formatNumber(data.value?.userCount),
     hint: '全部注册账号（含管理员）',
     icon: User,
-    tone: 'blue',
+    tone: 'sage',
     score: false,
   },
   {
@@ -47,7 +47,7 @@ const statCards = computed(() => [
     value: formatNumber(data.value?.sessionCount),
     hint: '已开始场次（started_at 非空）',
     icon: VideoCamera,
-    tone: 'cyan',
+    tone: 'lake',
     score: false,
   },
   {
@@ -56,7 +56,7 @@ const statCards = computed(() => [
     value: formatNumber(data.value?.questionCount),
     hint: '全部题目（含逻辑删除）',
     icon: Document,
-    tone: 'violet',
+    tone: 'earth',
     score: false,
   },
   {
@@ -65,7 +65,7 @@ const statCards = computed(() => [
     value: formatScore(data.value?.avgScore),
     hint: '全部已出分场次均值',
     icon: DataLine,
-    tone: 'amber',
+    tone: 'bark',
     score: true,
   },
 ])
@@ -127,6 +127,7 @@ onMounted(load)
         <GlassPanel
           v-for="card in statCards"
           :key="card.key"
+          tone="strong"
           class="stat-card"
           :class="`stat-card--${card.tone}`"
           :data-testid="`stat-${card.key}`"
@@ -198,7 +199,6 @@ onMounted(load)
   flex-direction: column;
   gap: var(--space-2);
   min-height: 132px;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.72), rgba(255, 255, 255, 0.4));
 }
 
 .stat-card__top {
@@ -219,34 +219,30 @@ onMounted(load)
   place-items: center;
   width: 34px;
   height: 34px;
-  border: 1px solid rgba(255, 255, 255, 0.72);
-  border-radius: 10px;
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8) inset;
+  border-radius: var(--radius-md);
+  background: var(--color-primary-light);
+  color: var(--color-primary);
 }
 
-.stat-card--blue .stat-card__icon {
-  background: rgba(37, 99, 235, 0.12);
-  color: #2563eb;
+.stat-card--sage .stat-card__icon {
+  background: var(--color-success-light);
+  color: var(--color-success);
 }
 
-.stat-card--cyan .stat-card__icon {
-  background: rgba(14, 165, 233, 0.14);
-  color: #0284c7;
+.stat-card--lake .stat-card__icon {
+  background: var(--color-primary-soft);
+  color: var(--score-primary);
 }
 
-.stat-card--violet .stat-card__icon {
-  background: rgba(139, 92, 246, 0.12);
-  color: #7c3aed;
-}
-
-.stat-card--amber .stat-card__icon {
-  background: rgba(245, 158, 11, 0.14);
-  color: #b45309;
+.stat-card--earth .stat-card__icon {
+  background: var(--color-warning-light);
+  color: var(--color-warning);
 }
 
 .stat-card__value {
   color: var(--color-text);
   font-size: 30px;
+  overflow-wrap: anywhere;
   font-weight: 700;
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
@@ -275,12 +271,11 @@ onMounted(load)
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .dashboard-chart-panel__head h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .dashboard-chart-panel__head p {
@@ -293,9 +288,9 @@ onMounted(load)
   display: inline-block;
   margin-top: var(--space-2);
   padding: 2px 8px;
-  border: 1px solid rgba(180, 83, 9, 0.18);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: rgba(255, 251, 235, 0.72);
+  background: var(--color-warning-light);
   color: var(--color-warning);
 }
 
@@ -315,6 +310,11 @@ onMounted(load)
 }
 
 @media (max-width: 768px) {
+  .stat-card__icon {
+    width: 28px;
+    height: 28px;
+  }
+
   .stat-card__value {
     font-size: 26px;
   }

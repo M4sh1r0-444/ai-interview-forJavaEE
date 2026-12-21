@@ -139,57 +139,67 @@ function isDuplicate(code: string): boolean {
       class="skill-weights-editor__row"
       :data-testid="`skill-row-${index}`"
     >
-      <el-input
-        v-model="row.skillCode"
-        placeholder="如 spring"
-        maxlength="50"
-        :disabled="disabled"
-        :class="{ 'is-duplicate': isDuplicate(row.skillCode) }"
-        :data-testid="`skill-row-${index}-code`"
-        aria-label="技能编码"
-        @input="emitRows"
-      />
-      <el-input
-        v-model="row.skillName"
-        placeholder="如 Spring生态"
-        maxlength="100"
-        :disabled="disabled"
-        :data-testid="`skill-row-${index}-name`"
-        aria-label="技能名称"
-        @input="emitRows"
-      />
-      <el-input
-        v-model="row.description"
-        placeholder="一句描述（可选）"
-        maxlength="200"
-        :disabled="disabled"
-        :data-testid="`skill-row-${index}-description`"
-        aria-label="技能描述"
-        @input="emitRows"
-      />
-      <el-input-number
-        v-model="row.weight"
-        :min="0"
-        :max="1"
-        :step="0.05"
-        :precision="2"
-        :controls="false"
-        :disabled="disabled"
-        :data-testid="`skill-row-${index}-weight`"
-        aria-label="技能权重"
-        @change="emitRows"
-      />
-      <el-input-number
-        :model-value="row.requiredLevel ?? undefined"
-        :min="0"
-        :max="100"
-        :step="5"
-        :controls="false"
-        :disabled="disabled"
-        :data-testid="`skill-row-${index}-level`"
-        aria-label="要求等级"
-        @update:model-value="(value: number | undefined) => handleRequiredLevel(row, value)"
-      />
+      <label
+        ><span>技能编码</span
+        ><el-input
+          v-model="row.skillCode"
+          placeholder="如 spring"
+          maxlength="50"
+          :disabled="disabled"
+          :class="{ 'is-duplicate': isDuplicate(row.skillCode) }"
+          :data-testid="`skill-row-${index}-code`"
+          aria-label="技能编码"
+          @input="emitRows"
+      /></label>
+      <label
+        ><span>技能名称</span
+        ><el-input
+          v-model="row.skillName"
+          placeholder="如 Spring生态"
+          maxlength="100"
+          :disabled="disabled"
+          :data-testid="`skill-row-${index}-name`"
+          aria-label="技能名称"
+          @input="emitRows"
+      /></label>
+      <label
+        ><span>描述</span
+        ><el-input
+          v-model="row.description"
+          placeholder="一句描述（可选）"
+          maxlength="200"
+          :disabled="disabled"
+          :data-testid="`skill-row-${index}-description`"
+          aria-label="技能描述"
+          @input="emitRows"
+      /></label>
+      <label
+        ><span>权重</span
+        ><el-input-number
+          v-model="row.weight"
+          :min="0"
+          :max="1"
+          :step="0.05"
+          :precision="2"
+          :controls="false"
+          :disabled="disabled"
+          :data-testid="`skill-row-${index}-weight`"
+          aria-label="技能权重"
+          @change="emitRows"
+      /></label>
+      <label
+        ><span>要求等级</span
+        ><el-input-number
+          :model-value="row.requiredLevel ?? undefined"
+          :min="0"
+          :max="100"
+          :step="5"
+          :controls="false"
+          :disabled="disabled"
+          :data-testid="`skill-row-${index}-level`"
+          aria-label="要求等级"
+          @update:model-value="(value: number | undefined) => handleRequiredLevel(row, value)"
+      /></label>
       <el-button
         text
         type="danger"
@@ -217,6 +227,8 @@ function isDuplicate(code: string): boolean {
 
 <style scoped>
 .skill-weights-editor {
+  container-type: inline-size;
+  width: 100%;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -243,12 +255,13 @@ function isDuplicate(code: string): boolean {
 
 .skill-weights-editor__sum {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: 6px;
   padding: 2px 10px;
-  border: 1px solid rgba(22, 163, 74, 0.24);
+  border: 1px solid var(--color-success);
   border-radius: var(--radius-pill);
-  background: rgba(240, 253, 244, 0.72);
+  background: var(--color-success-light);
   color: var(--color-success);
   font-size: var(--font-size-xs);
 }
@@ -260,12 +273,11 @@ function isDuplicate(code: string): boolean {
 
 .skill-weights-editor__sum em {
   font-style: normal;
-  opacity: 0.85;
 }
 
 .skill-weights-editor__sum.is-invalid {
-  border-color: rgba(220, 38, 38, 0.24);
-  background: rgba(254, 242, 242, 0.8);
+  border-color: var(--color-danger);
+  background: var(--color-danger-light);
   color: var(--color-danger);
 }
 
@@ -282,14 +294,23 @@ function isDuplicate(code: string): boolean {
 .skill-weights-editor__head {
   padding: 0 var(--space-1);
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .skill-weights-editor__row {
   padding: var(--space-2);
-  border: 1px solid rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--color-cream);
+}
+
+.skill-weights-editor__row label {
+  min-width: 0;
+  font-size: var(--font-size-sm);
+}
+
+.skill-weights-editor__row label > span {
+  display: none;
 }
 
 .skill-weights-editor__row :deep(.el-input-number) {
@@ -313,7 +334,11 @@ function isDuplicate(code: string): boolean {
   font-size: var(--font-size-xs);
 }
 
-@media (max-width: 900px) {
+@container (max-width: 760px) {
+  .skill-weights-editor__row label > span {
+    display: block;
+  }
+
   .skill-weights-editor__head {
     display: none;
   }
@@ -322,7 +347,7 @@ function isDuplicate(code: string): boolean {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .skill-weights-editor__row :deep(.el-input:nth-child(3)) {
+  .skill-weights-editor__row label:nth-child(3) {
     grid-column: 1 / -1;
   }
 
@@ -331,12 +356,12 @@ function isDuplicate(code: string): boolean {
   }
 }
 
-@media (max-width: 560px) {
+@container (max-width: 440px) {
   .skill-weights-editor__row {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .skill-weights-editor__row :deep(.el-input:nth-child(3)) {
+  .skill-weights-editor__row label:nth-child(3) {
     grid-column: auto;
   }
 }

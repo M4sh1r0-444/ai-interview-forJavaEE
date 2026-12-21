@@ -88,10 +88,12 @@ function handleInput(value: string): void {
   flex-direction: column;
   gap: 4px;
   min-width: 0;
+  width: 100%;
 }
 
 .json-array-editor__head {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-2);
@@ -116,13 +118,13 @@ function handleInput(value: string): void {
 
 .json-array-editor__hint {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 
 .json-array-editor__error {
   color: var(--color-danger);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 </style>

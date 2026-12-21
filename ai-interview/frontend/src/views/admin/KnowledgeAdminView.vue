@@ -23,7 +23,7 @@ import { formatDateTime } from '@/utils/format'
 
 /**
  * 管理端知识库（F5-7，计划 §5.17）：
- * 现状后端只有「新增片段 + 重建 FULLTEXT 索引」两个接口，没有列表/编辑/删除；
+ * 支持新增片段、重建全文索引和跟踪向量任务，未提供片段列表、编辑或删除。
  * 本页不伪造列表，明确说明能力边界，新增成功回显关键字/技能/岗位。
  */
 const vectorJobId = ref<number | null>(null)
@@ -305,10 +305,9 @@ onMounted(loadPositions)
     <div class="admin-note">
       <el-icon :size="16" class="knowledge-page__note-icon"><InfoFilled /></el-icon>
       <div>
-        <strong>RAG 链路与本页能力边界</strong>
+        <strong>知识检索与维护</strong>
         <div>
-          知识支持全文检索与向量优先检索，向量不可用时回退全文。当前版本后端<b>没有知识片段列表/编辑/删除接口</b>，本页只提供新增与重建索引，
-          不展示假列表；如需列表能力请另行立项后端变更（D33 / R-F11）。
+          知识支持全文检索与向量优先检索，向量不可用时回退全文。当前版本后端<b>没有知识片段列表/编辑/删除接口</b>。可在此新增片段、重建索引或查询任务进度。
         </div>
       </div>
     </div>
@@ -514,8 +513,8 @@ onMounted(loadPositions)
         </GlassPanel>
 
         <GlassPanel v-else class="knowledge-side__placeholder">
-          <h3>成功回显区</h3>
-          <p>新增成功后，这里会展示片段 ID、岗位、技能与关键词，便于确认落库结果。</p>
+          <h3>最近保存的片段</h3>
+          <p>新增成功后，这里会展示片段 ID、岗位、技能与关键词，便于核对保存结果。</p>
         </GlassPanel>
 
         <GlassPanel class="knowledge-vector-card">
@@ -529,8 +528,17 @@ onMounted(loadPositions)
             >构建向量索引</el-button
           >
           <p v-if="vectorError" role="alert">{{ vectorError }}</p>
-          <el-input-number v-model="lookupJobId" :min="1" :precision="0" aria-label="索引任务 ID" />
-          <el-button data-testid="knowledge-vector-lookup" @click="lookupJob">查询任务</el-button>
+          <div class="knowledge-lookup">
+            <label for="index-job-id">索引任务 ID</label>
+            <el-input-number
+              id="index-job-id"
+              v-model="lookupJobId"
+              :min="1"
+              :precision="0"
+              aria-label="索引任务 ID"
+            />
+            <el-button data-testid="knowledge-vector-lookup" @click="lookupJob">查询任务</el-button>
+          </div>
           <KnowledgeIndexJobPanel v-if="vectorJobId" :job-id="vectorJobId" @status="vectorStatus" />
         </GlassPanel>
 
@@ -573,7 +581,7 @@ onMounted(loadPositions)
 
 .knowledge-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(280px, 0.9fr);
+  grid-template-columns: minmax(0, 1.6fr) minmax(328px, 1fr);
   gap: var(--space-4);
   align-items: start;
 }
@@ -589,7 +597,7 @@ onMounted(loadPositions)
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .knowledge-panel-head h2 {
@@ -618,7 +626,7 @@ onMounted(loadPositions)
   gap: 4px;
   margin-top: 6px;
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .knowledge-skill-preview {
@@ -627,7 +635,7 @@ onMounted(loadPositions)
   overflow: hidden;
   padding: 2px 8px;
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.46);
+  background: var(--color-cream);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   text-overflow: ellipsis;
@@ -642,7 +650,7 @@ onMounted(loadPositions)
   gap: var(--space-3);
   margin: var(--space-2) 0 0;
   padding: var(--space-4) var(--space-5);
-  border-top: 1px solid rgba(255, 255, 255, 0.46);
+  border-top: 1px solid var(--color-border);
 }
 
 .knowledge-side {
@@ -653,7 +661,7 @@ onMounted(loadPositions)
 }
 
 .knowledge-success {
-  border-color: rgba(22, 163, 74, 0.24);
+  border-color: var(--color-success);
 }
 
 .knowledge-success__head {
@@ -686,7 +694,7 @@ onMounted(loadPositions)
   margin: var(--space-3) 0;
   padding: var(--space-3);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.4);
+  background: var(--color-cream);
 }
 
 .knowledge-success__meta div {
@@ -698,17 +706,14 @@ onMounted(loadPositions)
 
 .knowledge-success__meta dt {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .knowledge-success__meta dd {
   margin: 0;
-  overflow: hidden;
   color: var(--color-text);
   font-size: var(--font-size-xs);
   font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .knowledge-success__title {
@@ -721,18 +726,20 @@ onMounted(loadPositions)
 .knowledge-success__keywords {
   margin-top: 4px;
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
   word-break: break-all;
 }
 
 .knowledge-side__placeholder h3,
+.knowledge-vector-card > h3,
 .knowledge-rebuild-card h3 {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-md);
   font-weight: 700;
 }
 
 .knowledge-side__placeholder p,
+.knowledge-vector-card > p,
 .knowledge-rebuild-card p {
   margin-top: 4px;
   color: var(--color-text-tertiary);
@@ -740,6 +747,7 @@ onMounted(loadPositions)
   line-height: 1.7;
 }
 
+.knowledge-vector-card,
 .knowledge-rebuild-card {
   display: flex;
   flex-direction: column;
@@ -751,6 +759,36 @@ onMounted(loadPositions)
   color: var(--color-success);
 }
 
+.knowledge-lookup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  width: 100%;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.knowledge-lookup label {
+  width: 100%;
+}
+
+.knowledge-lookup :deep(.el-input-number) {
+  flex: 1 0 144px;
+  min-width: 0;
+}
+
+.knowledge-success [data-testid='knowledge-index-not-configured'] {
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  background: var(--color-warning-light);
+  color: var(--color-warning);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+.knowledge-vector-card > [role='alert'],
 .knowledge-rebuild-card__error {
   color: var(--color-danger);
 }
