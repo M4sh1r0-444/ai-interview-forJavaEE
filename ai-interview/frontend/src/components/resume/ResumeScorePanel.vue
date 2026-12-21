@@ -256,23 +256,4 @@ function rowTone(value: number | null): string {
     gap: var(--space-2);
   }
 }
-
-/* 报告总分环在 NG5 统一迁移。在此只处理简历中的实例。 */
-.score-panel__ring :deep(.score-ring) {
-  --color-primary: var(--score-primary);
-  --color-warning: var(--score-warning);
-  --color-success: var(--score-success);
-  --color-danger: var(--score-danger);
-}
-.score-panel__ring :deep(.score-ring__track) {
-  stroke: var(--color-linen);
-}
-.score-panel__ring :deep(.score-ring__value) {
-  filter: none;
-  transition: none;
-}
-.score-panel__ring :deep(.score-ring__label),
-.score-panel__ring :deep(.score-ring__level) {
-  font-size: var(--font-size-xs);
-}
 </style>

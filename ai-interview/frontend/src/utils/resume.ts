@@ -7,7 +7,7 @@ import type {
   ResumeStatus,
   ResumeSuggestionVO,
 } from '@/types/resume'
-import { CHART_COLORS } from '@/utils/score'
+import { chartTheme, radarMedia } from '@/utils/chartTheme'
 
 /**
  * 简历域共享常量与纯函数（简历前端计划 §5.5）。
@@ -286,41 +286,23 @@ export function buildResumeRadarOption(
   scores?: Partial<Record<ResumeDimension, number>> | null,
 ): EChartsCoreOption {
   const entries = resumeDimensionEntries(scores)
-  const color = CHART_COLORS[0]
   return {
-    tooltip: {
-      trigger: 'item',
-      backgroundColor: '#ffffff',
-      borderColor: '#e2e8f0',
-      borderWidth: 1,
-      textStyle: { color: '#0f172a', fontSize: 12 },
-      extraCssText: 'box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);',
-    },
+    ...chartTheme.base,
+    tooltip: { ...chartTheme.tooltip, trigger: 'item' },
     radar: {
+      ...chartTheme.radar,
       indicator: entries.map((entry) => ({ name: entry.label, max: 100 })),
       radius: '66%',
       center: ['50%', '52%'],
       splitNumber: 4,
-      axisName: { color: '#475569', fontSize: 12 },
-      splitLine: { lineStyle: { color: '#e2e8f0' } },
-      splitArea: {
-        areaStyle: {
-          color: ['rgba(255, 255, 255, 0.34)', 'rgba(239, 246, 255, 0.22)'],
-        },
-      },
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
     },
+    media: radarMedia,
     series: [
       {
         type: 'radar',
-        symbol: 'circle',
-        symbolSize: 6,
-        lineStyle: { color, width: 2 },
-        itemStyle: { color, borderColor: '#ffffff', borderWidth: 1 },
-        areaStyle: { color: 'rgba(37, 99, 235, 0.18)' },
+        ...chartTheme.radarSeries,
         data: [{ value: entries.map((entry) => entry.value), name: '六维得分' }],
       },
     ],
-    animationDuration: 300,
   }
 }

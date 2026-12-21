@@ -189,6 +189,7 @@ watch(
           <el-select
             :model-value="positionId ?? undefined"
             class="growth-toolbar__select"
+            aria-label="查看岗位"
             placeholder="选择岗位"
             :loading="positionsLoading"
             :disabled="positionsLoading || positions.length === 0"
@@ -266,7 +267,7 @@ watch(
         <header class="growth-panel-head">
           <div>
             <h2>掌握度曲线</h2>
-            <p>纵轴 0~100；每条折线代表一个技能，图例可点击显隐，悬停查看各场分数。</p>
+            <p>掌握度为 0～100 分。点选图例可切换技能，指向记录点查看分数。</p>
           </div>
           <div class="growth-panel-head__aside">
             <span v-if="pointTotal <= 3" class="growth-panel-head__hint">
@@ -295,12 +296,15 @@ watch(
               <h3>{{ item.skillName }}</h3>
               <p class="skill-card__code">{{ item.skillCode }}</p>
             </div>
-            <strong class="skill-card__current" :class="`score--${item.tone}`">
+            <strong
+              class="skill-card__current"
+              :class="item.current == null ? undefined : `score--${item.tone}`"
+            >
               {{ formatScore(item.current) }}
             </strong>
           </header>
 
-          <div class="skill-card__bar" aria-hidden="true">
+          <div class="skill-card__bar" :class="`score--${item.tone}`" aria-hidden="true">
             <span :style="{ width: `${Math.max(0, Math.min(100, item.current ?? 0))}%` }" />
           </div>
 
@@ -329,8 +333,13 @@ watch(
 .growth-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
   padding-bottom: var(--space-6);
+  overflow-wrap: anywhere;
+}
+
+.page-header {
+  margin-bottom: 0;
 }
 
 .growth-toolbar {
@@ -338,6 +347,11 @@ watch(
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-5);
+}
+
+.growth-toolbar :deep(.el-icon) {
+  flex: none;
+  margin-top: 4px;
 }
 
 .growth-toolbar__row {
@@ -355,6 +369,7 @@ watch(
 }
 
 .growth-toolbar__label {
+  flex: none;
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -367,7 +382,7 @@ watch(
 .growth-toolbar__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-4);
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
 }
@@ -391,12 +406,11 @@ watch(
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .growth-panel-head h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .growth-panel-head p {
@@ -418,11 +432,11 @@ watch(
   align-items: center;
   gap: 4px;
   padding: 2px 8px;
-  border: 1px solid rgba(180, 83, 9, 0.2);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-pill);
-  background: rgba(255, 251, 235, 0.7);
+  background: var(--color-warning-light);
   color: var(--color-warning);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   white-space: nowrap;
 }
 
@@ -439,7 +453,7 @@ watch(
 .growth-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: var(--space-3);
+  gap: var(--space-4);
 }
 
 .skill-card {
@@ -450,7 +464,7 @@ watch(
 }
 
 .skill-card--muted {
-  opacity: 0.82;
+  --glass-panel-bg: var(--color-cream);
 }
 
 .skill-card__head {
@@ -461,17 +475,18 @@ watch(
 }
 
 .skill-card__head h3 {
-  font-size: var(--font-size-sm);
-  font-weight: 700;
+  font: 500 var(--font-size-lg)/1.4 var(--font-serif);
   line-height: 1.45;
 }
 
 .skill-card__code {
+  font-family: var(--font-mono);
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .skill-card__current {
+  flex: none;
   font-size: var(--font-size-xl);
   font-variant-numeric: tabular-nums;
 }
@@ -480,15 +495,15 @@ watch(
   overflow: hidden;
   height: 7px;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.18);
+  background: var(--color-skeleton);
 }
 
 .skill-card__bar span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #2563eb, #38bdf8);
-  transition: width 300ms ease;
+  background: currentColor;
+  transition: width var(--transition-base);
 }
 
 .skill-card__meta {
@@ -510,23 +525,18 @@ watch(
 
 .skill-card__latest {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 1.6;
 }
 
 @media (max-width: 768px) {
   .growth-toolbar {
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-4);
   }
 
   /* 390px 下 label 会被 260px 的 select 挤成两行「查看岗/位」，改为整行布局。 */
   .growth-toolbar__field {
     width: 100%;
-  }
-
-  .growth-toolbar__label {
-    flex: none;
-    white-space: nowrap;
   }
 
   .growth-toolbar__select {
@@ -548,6 +558,7 @@ watch(
   }
 
   .growth-panel-head__aside {
+    flex-wrap: wrap;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -555,8 +566,7 @@ watch(
   }
 
   .growth-chart-panel__body {
-    padding-left: var(--space-4);
-    padding-right: var(--space-4);
+    padding-inline: var(--space-2);
   }
 }
 

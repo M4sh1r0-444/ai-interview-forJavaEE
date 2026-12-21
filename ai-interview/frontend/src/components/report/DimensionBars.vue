@@ -51,7 +51,7 @@ const note = computed(() => voiceDimensionNote(props.mode, props.scores))
 }
 
 .dimension-row {
-  --bar-color: var(--color-danger);
+  --bar-color: var(--score-danger);
   display: grid;
   grid-template-columns: 86px minmax(0, 1fr) 48px;
   align-items: center;
@@ -59,15 +59,15 @@ const note = computed(() => voiceDimensionNote(props.mode, props.scores))
 }
 
 .dimension-row--warning {
-  --bar-color: var(--color-warning);
+  --bar-color: var(--score-warning);
 }
 
 .dimension-row--primary {
-  --bar-color: var(--color-primary);
+  --bar-color: var(--score-primary);
 }
 
 .dimension-row--success {
-  --bar-color: var(--color-success);
+  --bar-color: var(--score-success);
 }
 
 .dimension-row__label {
@@ -80,7 +80,7 @@ const note = computed(() => voiceDimensionNote(props.mode, props.scores))
   overflow: hidden;
   height: 9px;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.18);
+  background: var(--color-skeleton);
 }
 
 .dimension-row__fill {
@@ -88,12 +88,7 @@ const note = computed(() => voiceDimensionNote(props.mode, props.scores))
   height: 100%;
   border-radius: inherit;
   background-color: var(--bar-color);
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--bar-color) 62%, #fff),
-    var(--bar-color)
-  );
-  transition: width 500ms ease;
+  transition: width var(--transition-base);
 }
 
 .dimension-row__value {
@@ -113,7 +108,7 @@ const note = computed(() => voiceDimensionNote(props.mode, props.scores))
 .dimension-bars__empty {
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.32);
+  background: var(--color-cream);
   text-align: center;
 }
 

@@ -38,6 +38,7 @@ import { formatDateTime } from '@/utils/format'
 import { isTerminalStatus } from '@/utils/round'
 import { formatPriority, formatReportDuration, reportDurationSeconds } from '@/utils/report'
 import { splitResumeComparisons } from '@/utils/resume'
+import { isSafeExternalUrl } from '@/utils/url'
 import { buildWsUrl } from '@/utils/wsUrl'
 
 const route = useRoute()
@@ -356,6 +357,11 @@ watch(
   { immediate: true },
 )
 
+// 轮询或 WS 通知后才就绪的报告也需要技能名、录音索引和推荐。
+watch(report, (value) => {
+  if (value && value.sessionId === sessionId.value) void loadAuxiliary()
+})
+
 watch(showPending, (pending) => {
   if (pending) startWaitingTimer()
   else stopWaitingTimer()
@@ -389,7 +395,7 @@ onBeforeUnmount(() => {
       title="面试报告"
       :description="
         report
-          ? `${positionName} · ${modeLabel} · 每个分数都可下钻到维度与逐题证据`
+          ? `${positionName} · ${modeLabel} · 查看维度得分、逐题证据与练习建议`
           : '查看本场面试的总分、维度、逐题证据与下一步建议'
       "
       back-to="/history"
@@ -478,18 +484,15 @@ onBeforeUnmount(() => {
 
     <div v-else-if="showPending" class="report-state" data-testid="report-pending">
       <GlassPanel tone="strong" class="pending">
-        <div class="pending__head">
+        <div class="pending__head" role="status">
           <span class="pending__icon" aria-hidden="true">
             <el-icon :size="22"><MagicStick /></el-icon>
           </span>
           <div>
-            <p class="pending__eyebrow">AI ASSESSMENT</p>
             <h2>{{ store.timedOut ? '报告生成较慢或失败' : '报告生成中' }}</h2>
             <p class="pending__desc">
               {{
-                store.timedOut
-                  ? '已超过 60 秒仍未就绪。可重新生成报告（调用幂等的 finish 重试入口），或稍后刷新。'
-                  : waitingText
+                store.timedOut ? '已超过 60 秒仍未就绪。可重新生成报告，或稍后刷新。' : waitingText
               }}
             </p>
           </div>
@@ -502,7 +505,6 @@ onBeforeUnmount(() => {
         <div class="pending__meta">
           <span>第 {{ store.pollAttempt }} 次检查</span>
           <span>{{ wsState === 'open' ? '实时通知已连接' : '轮询同步中' }}</span>
-          <span>10004 = 正常生成中，不是错误</span>
         </div>
 
         <p v-if="wsError" class="pending__ws-error">
@@ -558,7 +560,7 @@ onBeforeUnmount(() => {
       <GlassPanel tone="strong" class="report-hero" :padded="false" data-testid="report-hero">
         <div class="report-hero__main">
           <div class="report-hero__meta">
-            <p class="report-hero__eyebrow">INTERVIEW REPORT · {{ modeLabel }}</p>
+            <p class="report-hero__eyebrow">本场总览 · {{ modeLabel }}</p>
             <h2 class="report-hero__title">{{ positionName }}</h2>
             <div class="report-hero__tags">
               <StatusTag v-if="status" :status="status" size="small" />
@@ -600,15 +602,15 @@ onBeforeUnmount(() => {
       </GlassPanel>
 
       <div class="report-grid">
-        <GlassPanel class="report-panel" :padded="false">
+        <GlassPanel tone="subtle" class="report-panel" :padded="false">
           <header class="panel-head">
             <div>
               <h2>能力雷达</h2>
               <p>
                 {{
                   mode === 'AUDIO'
-                    ? '按报告实际维度展示：语音面试 6 维（含语音表现）。'
-                    : '按报告实际维度展示；文本面试不补 voice 维度。'
+                    ? '语音面试最多展示 6 个维度，包含语音表现。'
+                    : '文本面试最多展示 5 个维度。'
                 }}
               </p>
             </div>
@@ -618,18 +620,50 @@ onBeforeUnmount(() => {
           </div>
         </GlassPanel>
 
-        <GlassPanel class="report-panel" :padded="false">
+        <GlassPanel tone="subtle" class="report-panel" :padded="false">
           <header class="panel-head">
             <div>
               <h2>维度得分</h2>
-              <p>固定顺序便于跨场对比：&lt;60 红、60~74 橙、75~84 蓝、≥85 绿。</p>
+              <p>各场次按相同顺序展示，便于对比。</p>
             </div>
           </header>
           <div class="report-panel__body">
             <DimensionBars :scores="dimensions" :mode="mode" />
+            <ul class="score-key" aria-label="评分等级">
+              <li class="score--danger">低于 60 待提升</li>
+              <li class="score--warning">60 起 合格</li>
+              <li class="score--primary">75 起 良好</li>
+              <li class="score--success">85 起 优秀</li>
+            </ul>
           </div>
         </GlassPanel>
       </div>
+
+      <GlassPanel
+        class="report-panel report-evidence"
+        :padded="false"
+        data-testid="report-evidence"
+      >
+        <header class="panel-head">
+          <div>
+            <h2>逐题证据</h2>
+            <p>展开题目，查看回答摘要、得失分点和评分理由。打印时包含所有题目。</p>
+          </div>
+          <span class="panel-count">{{ evidence.length }} 题</span>
+        </header>
+        <div class="report-panel__body">
+          <EvidenceAccordion
+            :items="evidence"
+            :mode="mode"
+            :skill-names="skillNames"
+            :replayable-rounds="replayableRounds"
+            :playing-round="playingRound"
+            :loading-round="loadingRound"
+            :replay-error="replayError"
+            @replay="handleReplay"
+          />
+        </div>
+      </GlassPanel>
 
       <div class="report-feedback">
         <GlassPanel
@@ -695,7 +729,7 @@ onBeforeUnmount(() => {
         <header class="panel-head">
           <div>
             <h2>下一步：学习推荐</h2>
-            <p>报告只做 Top2 预览；完整资源、练习与错题重练在推荐页。</p>
+            <p>优先列出两项建议，前往推荐页查看全部资源和错题。</p>
           </div>
           <el-button text type="primary" class="no-print" @click="goRecommendations">
             查看完整推荐
@@ -728,7 +762,7 @@ onBeforeUnmount(() => {
               </p>
               <template v-if="firstResource(recommendation)">
                 <a
-                  v-if="firstResource(recommendation)?.contentUrl"
+                  v-if="isSafeExternalUrl(firstResource(recommendation)?.contentUrl)"
                   class="recommendation__resource"
                   :href="firstResource(recommendation)?.contentUrl ?? '#'"
                   target="_blank"
@@ -749,32 +783,10 @@ onBeforeUnmount(() => {
         </div>
       </GlassPanel>
 
-      <GlassPanel class="report-panel" :padded="false" data-testid="report-evidence">
-        <header class="panel-head">
-          <div>
-            <h2>逐题证据</h2>
-            <p>按轮次升序；默认展开第 1 题，可逐题查看得分点、失分点、证据句与评分理由。</p>
-          </div>
-          <span class="panel-count">{{ evidence.length }} 题</span>
-        </header>
-        <div class="report-panel__body">
-          <EvidenceAccordion
-            :items="evidence"
-            :mode="mode"
-            :skill-names="skillNames"
-            :replayable-rounds="replayableRounds"
-            :playing-round="playingRound"
-            :loading-round="loadingRound"
-            :replay-error="replayError"
-            @replay="handleReplay"
-          />
-        </div>
-      </GlassPanel>
-
       <GlassPanel class="report-actions no-print" data-testid="report-actions">
         <div class="report-actions__copy">
-          <h2>把这次结论变成下一场提升</h2>
-          <p>重练同岗位会更聚焦短板技能；也可以先看能力成长曲线与完整推荐。</p>
+          <h2>下一场练什么？</h2>
+          <p>可以重练同一岗位，也可以先查看成长曲线与完整推荐。</p>
         </div>
         <div class="report-actions__buttons">
           <el-button data-testid="report-action-growth" :icon="TrendCharts" @click="goGrowth">
@@ -811,8 +823,13 @@ onBeforeUnmount(() => {
 .report-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
   padding-bottom: var(--space-6);
+  overflow-wrap: anywhere;
+}
+
+.page-header {
+  margin-bottom: 0;
 }
 
 .report-state {
@@ -821,8 +838,26 @@ onBeforeUnmount(() => {
   gap: var(--space-3);
 }
 
-.report-hero {
-  position: relative;
+.score-key {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-4) 0 0;
+  margin: var(--space-4) 0 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.score-key li::before {
+  content: '';
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
 .report-hero__main {
@@ -835,20 +870,18 @@ onBeforeUnmount(() => {
 
 .report-hero__meta {
   min-width: 0;
+  max-width: 100%;
 }
 
 .report-hero__eyebrow {
   color: var(--color-primary);
-  font-size: 10px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.18em;
 }
 
 .report-hero__title {
   margin-top: 2px;
-  font-size: var(--font-size-2xl);
-  font-weight: 800;
-  line-height: 1.25;
+  font: 500 var(--font-size-2xl)/1.3 var(--font-serif);
 }
 
 .report-hero__tags {
@@ -865,21 +898,19 @@ onBeforeUnmount(() => {
 }
 
 .report-hero__source {
-  max-width: 280px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .report-hero__summary {
   max-width: 720px;
   margin-top: var(--space-3);
   padding: var(--space-3);
-  border: 1px solid rgba(148, 163, 184, 0.18);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.34);
+  background: var(--color-cream);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.7;
   white-space: pre-wrap;
 }
@@ -894,14 +925,14 @@ onBeforeUnmount(() => {
 
 .report-hero__score-hint {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-variant-numeric: tabular-nums;
 }
 
 .report-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: var(--space-4);
+  gap: var(--space-5);
 }
 
 .report-panel {
@@ -914,12 +945,11 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .panel-head h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .panel-head p {
@@ -942,7 +972,7 @@ onBeforeUnmount(() => {
 
 .panel-empty {
   color: var(--color-text-tertiary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.65;
 }
 
@@ -968,7 +998,7 @@ onBeforeUnmount(() => {
   margin: 0;
   padding: var(--space-4) var(--space-5) var(--space-5) 34px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.65;
 }
 
@@ -1003,9 +1033,9 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
 }
 
 .recommendation__head {
@@ -1017,17 +1047,23 @@ onBeforeUnmount(() => {
 
 .recommendation__reason {
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: 1.65;
+  font-size: var(--font-size-base);
+  line-height: 1.7;
 }
 
 .recommendation__resource {
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 4px;
   color: var(--color-primary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-base);
   font-weight: 600;
+}
+
+a.recommendation__resource {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .recommendation__resource--muted {
@@ -1043,8 +1079,7 @@ onBeforeUnmount(() => {
 }
 
 .report-actions__copy h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .report-actions__copy p {
@@ -1064,7 +1099,6 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-5);
 }
 
 .pending__head {
@@ -1079,29 +1113,21 @@ onBeforeUnmount(() => {
   place-items: center;
   width: 48px;
   height: 48px;
-  border: 1px solid rgba(37, 99, 235, 0.2);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
-  background: rgba(37, 99, 235, 0.1);
+  background: var(--color-primary-soft);
   color: var(--color-primary);
-}
-
-.pending__eyebrow {
-  color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.16em;
 }
 
 .pending h2 {
   margin-top: 1px;
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .pending__desc {
   margin-top: 2px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.65;
 }
 
@@ -1109,15 +1135,15 @@ onBeforeUnmount(() => {
   overflow: hidden;
   height: 8px;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.2);
+  background: var(--color-skeleton);
 }
 
 .pending__progress span {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #2563eb, #38bdf8);
-  transition: width 600ms ease;
+  background: var(--color-success);
+  transition: width var(--transition-base);
 }
 
 .pending__meta {
@@ -1144,11 +1170,11 @@ onBeforeUnmount(() => {
 
 .pending__skeleton {
   margin-top: var(--space-2);
-  border: 1px dashed rgba(148, 163, 184, 0.34);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
 }
 
-@media (max-width: 1100px) {
+@media screen and (max-width: 1100px) {
   .report-grid {
     grid-template-columns: 1fr;
   }
@@ -1158,8 +1184,13 @@ onBeforeUnmount(() => {
   }
 }
 
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
+  .panel-head,
+  .recommendation__head {
+    flex-wrap: wrap;
+  }
   .report-hero__main {
+    gap: var(--space-3);
     flex-direction: column;
     align-items: flex-start;
     padding: var(--space-4);
@@ -1189,48 +1220,13 @@ onBeforeUnmount(() => {
   }
 
   .report-actions__buttons :deep(.el-button) {
-    flex: 1;
+    flex: 1 1 auto;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .pending__progress span {
     transition: none;
-  }
-}
-
-@media print {
-  .report-page {
-    gap: 12px;
-    padding-bottom: 0;
-  }
-
-  .report-hero__main {
-    padding: 12px;
-  }
-
-  .report-grid,
-  .report-feedback {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .report-panel,
-  .report-hero,
-  .feedback-card,
-  .report-actions {
-    break-inside: avoid;
-  }
-
-  .panel-head,
-  .report-panel__body,
-  .feedback-list {
-    padding: 8px 12px;
-  }
-
-  .report-hero__summary,
-  .recommendation,
-  .evidence__collapse :deep(.el-collapse-item) {
-    background: #fff;
   }
 }
 </style>

@@ -6,7 +6,10 @@
   }
 
   html,
-  body {
+  body,
+  #app {
+    min-height: 0 !important;
+    overflow: visible !important;
     background: #fff !important;
   }
 
@@ -21,6 +24,9 @@
   .el-dialog,
   .no-print,
   .el-button,
+  .el-popper,
+  .page-header__actions,
+  .el-collapse-item__arrow,
   .el-pagination {
     display: none !important;
   }
@@ -53,16 +59,14 @@
   .glass-surface,
   .glass-surface--strong,
   .glass-surface--subtle,
-  .el-card,
-  .el-popper,
-  .el-dialog,
-  .el-message-box {
+  .el-card {
     background: #fff !important;
     border: 1px solid #d6cabb !important;
     box-shadow: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
-    break-inside: avoid;
+    overflow: visible !important;
+    isolation: auto !important;
   }
 
   .glass-panel--brand {
@@ -77,5 +81,143 @@
   *::after {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  /* 长段落和整题可以跨页，只将图表、标题和短小的证据组留在一起。 */
+  .report-page {
+    --font-size-base: 10.5pt;
+    --font-size-xs: 9pt;
+    --font-size-sm: 9pt;
+    --font-size-section: 14pt;
+    --font-size-page: 19pt;
+    --font-size-2xl: 16pt;
+    --color-cream: #fff;
+    --color-paper: #fff;
+    --color-primary-soft: #fff;
+    --color-success-light: #fff;
+    --color-danger-light: #fff;
+    --color-info-light: #fff;
+
+    &,
+    .report-feedback,
+    .feedback-card,
+    .feedback-list,
+    .resume-comparison,
+    .evidence,
+    .evidence__body,
+    .evidence__quotes,
+    .evidence__list,
+    .el-collapse-item__wrap,
+    .el-collapse-item__content {
+      display: block !important;
+      height: auto !important;
+      overflow: visible !important;
+      padding-bottom: 0 !important;
+    }
+    .glass-panel,
+    .el-collapse-item {
+      border-radius: 8px !important;
+      margin-block: 10px;
+    }
+    .el-collapse-item {
+      overflow: visible !important;
+    }
+    .el-collapse-item__wrap {
+      transition: none !important;
+    }
+    .page-header {
+      margin-bottom: 8px;
+    }
+    .page-header__description,
+    .report-evidence .panel-head p {
+      display: none;
+    }
+    .report-hero__main {
+      flex-direction: row;
+      gap: 12px;
+      padding: 12px;
+    }
+    .report-hero__score {
+      break-inside: avoid;
+    }
+    .report-hero__summary {
+      padding: 0;
+      border: 0;
+    }
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      break-inside: avoid;
+    }
+    .radar-chart__canvas {
+      width: 300px;
+      height: 252px;
+      margin: auto;
+    }
+    .panel-head,
+    .report-panel__body,
+    .feedback-list,
+    .el-collapse-item__content,
+    .resume-comparison__head,
+    .resume-comparison__grid {
+      padding: 8px 12px !important;
+    }
+    .panel-head,
+    .resume-comparison__head,
+    .el-collapse-item__header,
+    h2,
+    h3 {
+      break-after: avoid;
+    }
+    .el-collapse-item__header {
+      break-inside: avoid;
+      min-height: 0 !important;
+      padding: 6px 12px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .el-collapse-item__title {
+      width: 100%;
+    }
+    .evidence__block {
+      margin-bottom: 8px;
+    }
+    .evidence__block h3 {
+      margin-bottom: 2px;
+    }
+    .evidence__answer,
+    .evidence__reason,
+    .evidence__quotes li {
+      padding: 4px 8px;
+      orphans: 3;
+      widows: 3;
+    }
+    .evidence__grid,
+    .resume-comparison__grid,
+    .recommendation-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .evidence__grid,
+    .evidence__dimensions,
+    .evidence__quotes li,
+    .recommendation,
+    .feedback-card,
+    .feedback-list li {
+      break-inside: avoid;
+    }
+    .evidence__hit {
+      width: auto;
+    }
+    .feedback-list {
+      padding-left: 30px !important;
+    }
+    .score-key {
+      margin-top: 10px;
+      padding-top: 8px;
+    }
+    .evidence__block--covered,
+    .evidence__block--missing {
+      padding: 8px;
+    }
   }
 }

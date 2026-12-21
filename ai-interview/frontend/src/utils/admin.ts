@@ -8,6 +8,7 @@ import type {
   SkillItem,
 } from '@/types/admin'
 import type { QuestionStatus, QuestionType, ResourceType } from '@/types/interview'
+import { chartTheme, lineSeriesStyle } from '@/utils/chartTheme'
 
 /** 后端 AdminPositionService 的权重和容差（技能/评分三组均为 ±0.01）。 */
 export const WEIGHT_SUM_TOLERANCE = 0.01
@@ -502,64 +503,36 @@ export function buildDashboardTrendOption(
   )
 
   return {
-    animationDuration: 500,
-    color: ['#2563eb', '#f59e0b'],
-    grid: { top: 52, right: 58, bottom: 28, left: 18, containLabel: true },
-    legend: {
-      top: 0,
-      right: 0,
-      itemWidth: 14,
-      itemHeight: 8,
-      textStyle: { color: '#475569', fontSize: 12 },
-    },
-    tooltip: {
-      trigger: 'axis',
-      backgroundColor: '#ffffff',
-      borderColor: 'rgba(148, 163, 184, 0.35)',
-      borderWidth: 1,
-      padding: [8, 12],
-      textStyle: { color: '#0f172a', fontSize: 12 },
-      extraCssText: 'box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14); border-radius: 10px;',
-    },
+    ...chartTheme.base,
+    grid: { top: 68, right: 20, bottom: 16, left: 20, containLabel: true },
+    legend: { ...chartTheme.legend, top: 4 },
+    tooltip: { ...chartTheme.tooltip, trigger: 'axis' },
     xAxis: {
+      ...chartTheme.axis,
       type: 'category',
       data: dates,
-      axisTick: { show: false },
-      axisLine: { lineStyle: { color: 'rgba(148, 163, 184, 0.4)' } },
+      splitLine: { show: false },
       axisLabel: {
-        color: '#64748b',
-        fontSize: 11,
+        ...chartTheme.axis.axisLabel,
+        hideOverlap: true,
         interval: 0,
         formatter: (value: string) => value.slice(5),
       },
     },
     yAxis: [
+      { ...chartTheme.axis, type: 'value', name: '场次', minInterval: 1 },
       {
-        type: 'value',
-        name: '场次',
-        minInterval: 1,
-        nameTextStyle: { color: '#64748b', fontSize: 11 },
-        axisLabel: { color: '#64748b', fontSize: 11 },
-        splitLine: { lineStyle: { color: 'rgba(148, 163, 184, 0.18)' } },
-      },
-      {
+        ...chartTheme.axis,
         type: 'value',
         name: '均分',
         min: 0,
         max: 100,
-        nameTextStyle: { color: '#64748b', fontSize: 11 },
-        axisLabel: { color: '#64748b', fontSize: 11 },
         splitLine: { show: false },
       },
     ],
     media: [
-      {
-        query: { maxWidth: 520 },
-        option: {
-          grid: { top: 56, right: 42, bottom: 46, left: 12, containLabel: true },
-          xAxis: { axisLabel: { rotate: 35, fontSize: 10 } },
-        },
-      },
+      { query: { maxWidth: 520 }, option: { xAxis: { axisLabel: { rotate: 40 } } } },
+      { option: { xAxis: { axisLabel: { rotate: 0 } } } },
     ],
     series: [
       {
@@ -567,8 +540,7 @@ export function buildDashboardTrendOption(
         type: 'bar',
         yAxisIndex: 0,
         barMaxWidth: 28,
-        itemStyle: { borderRadius: [6, 6, 0, 0], color: '#2563eb' },
-        emphasis: { itemStyle: { color: '#1d4ed8' } },
+        ...chartTheme.bar,
         data: sessionCounts,
       },
       {
@@ -577,10 +549,7 @@ export function buildDashboardTrendOption(
         yAxisIndex: 1,
         smooth: false,
         connectNulls: false,
-        symbol: 'circle',
-        symbolSize: 7,
-        lineStyle: { width: 2.5, color: '#f59e0b' },
-        itemStyle: { color: '#f59e0b', borderColor: '#fff', borderWidth: 2 },
+        ...lineSeriesStyle(1),
         data: avgScores,
       },
     ],

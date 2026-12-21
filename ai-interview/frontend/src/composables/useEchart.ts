@@ -16,6 +16,18 @@ export function useEchart(options: UseEchartOptions = {}) {
   const el = ref<HTMLElement | null>(null)
   const chart = shallowRef<ECharts | null>(null)
   const ready = ref(false)
+  const failed = ref(false)
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+
+  function syncMotion(): void {
+    chart.value?.setOption({ animation: !motion.matches })
+  }
+
+  function apply(instance: ECharts, option: EChartsCoreOption): void {
+    instance.setOption(motion.matches ? { ...option, animation: false } : option, {
+      notMerge: true,
+    })
+  }
 
   let pendingOption: EChartsCoreOption | null = null
   let observer: ResizeObserver | null = null
@@ -43,9 +55,10 @@ export function useEchart(options: UseEchartOptions = {}) {
       ensureEcharts()
       const instance = init(el.value, options.theme)
       chart.value = instance
+      failed.value = false
       ready.value = true
       if (pendingOption) {
-        instance.setOption(pendingOption, { notMerge: true })
+        apply(instance, pendingOption)
         pendingOption = null
       }
       if (typeof ResizeObserver !== 'undefined') {
@@ -53,7 +66,12 @@ export function useEchart(options: UseEchartOptions = {}) {
         observer.observe(el.value)
       }
       window.addEventListener('resize', scheduleResize)
+      motion.addEventListener('change', syncMotion)
     } catch (error) {
+      failed.value = true
+      ready.value = false
+      chart.value?.dispose()
+      chart.value = null
       // 无 canvas 的测试/降级环境：只告警，不影响页面其他内容。
       console.warn('[echart] 初始化失败，已跳过图表渲染', error)
     }
@@ -66,7 +84,7 @@ export function useEchart(options: UseEchartOptions = {}) {
       pendingOption = option
       return
     }
-    instance.setOption(option, { notMerge: true })
+    apply(instance, option)
   }
 
   function resize(): void {
@@ -75,6 +93,7 @@ export function useEchart(options: UseEchartOptions = {}) {
 
   function dispose(): void {
     disposed = true
+    motion.removeEventListener('change', syncMotion)
     if (frame != null) {
       if (typeof window.cancelAnimationFrame === 'function') {
         window.cancelAnimationFrame(frame)
@@ -92,10 +111,11 @@ export function useEchart(options: UseEchartOptions = {}) {
   }
 
   onMounted(() => {
-    ensureChart()
+    // 空态使用 v-show，等容器可见并收到第一份数据后再初始化。
+    if (pendingOption || el.value?.style.display !== 'none') ensureChart()
   })
 
   onBeforeUnmount(dispose)
 
-  return { el, chart, ready, setOption, resize, dispose }
+  return { el, chart, ready, failed, setOption, resize, dispose }
 }

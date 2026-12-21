@@ -224,6 +224,7 @@ watch(
           <el-select
             :model-value="positionId ?? undefined"
             class="rec-toolbar__select"
+            aria-label="推荐岗位"
             placeholder="选择岗位"
             :loading="positionsLoading"
             :disabled="positionsLoading || positions.length === 0"
@@ -318,7 +319,7 @@ watch(
           </div>
         </header>
 
-        <section class="rec-card__section">
+        <section class="rec-card__section rec-why">
           <h3>为什么推荐</h3>
           <ul v-if="(item.weaknessReasons?.length ?? 0) > 0" class="rec-reasons">
             <li v-for="reason in item.weaknessReasons" :key="reason">{{ reason }}</li>
@@ -439,8 +440,13 @@ watch(
 .recommendation-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
   padding-bottom: var(--space-6);
+  overflow-wrap: anywhere;
+}
+
+.page-header {
+  margin-bottom: 0;
 }
 
 .rec-toolbar {
@@ -448,6 +454,11 @@ watch(
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-4) var(--space-5);
+}
+
+.rec-toolbar :deep(.el-icon) {
+  flex: none;
+  margin-top: 4px;
 }
 
 .rec-toolbar__row {
@@ -465,6 +476,7 @@ watch(
 }
 
 .rec-toolbar__label {
+  flex: none;
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   font-weight: 600;
@@ -477,7 +489,7 @@ watch(
 .rec-toolbar__meta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  gap: var(--space-1) var(--space-4);
   color: var(--color-text-tertiary);
   font-size: var(--font-size-xs);
 }
@@ -494,9 +506,9 @@ watch(
 
 .rec-toolbar__suggestion {
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(37, 99, 235, 0.2);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(239, 246, 255, 0.64);
+  background: var(--color-success-light);
   color: var(--color-primary);
   font-weight: 600;
 }
@@ -504,7 +516,7 @@ watch(
 .rec-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-5);
 }
 
 .rec-card {
@@ -520,7 +532,7 @@ watch(
   justify-content: space-between;
   gap: var(--space-3);
   padding-bottom: var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
+  border-bottom: 1px solid var(--color-border);
 }
 
 .rec-card__identity {
@@ -534,22 +546,20 @@ watch(
   flex: none;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
-  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(14, 165, 233, 0.1));
-  color: var(--color-primary);
-  font-size: 10px;
+  background: var(--color-success);
+  color: var(--color-cream);
+  font-size: var(--font-size-xs);
   font-weight: 800;
-  letter-spacing: 0.08em;
 }
 
 .rec-card__identity h2 {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
   line-height: 1.35;
 }
 
 .rec-card__code {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .rec-card__priority {
@@ -562,7 +572,7 @@ watch(
 
 .rec-card__priority span {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .rec-card__priority strong {
@@ -573,8 +583,15 @@ watch(
 
 .rec-card__section h3 {
   margin-bottom: 4px;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 700;
+}
+
+.rec-why {
+  padding: var(--space-4);
+  background: var(--color-warning-light);
+  border-inline-start: 4px solid var(--color-warning);
+  border-radius: var(--radius-md);
 }
 
 .rec-reasons {
@@ -584,7 +601,7 @@ watch(
   margin: 0;
   padding-left: 18px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.65;
 }
 
@@ -612,9 +629,9 @@ watch(
   flex-direction: column;
   gap: 1px;
   padding: var(--space-2) var(--space-3);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
 }
 
 .rec-resource__title {
@@ -622,18 +639,26 @@ watch(
   align-items: flex-start;
   gap: 5px;
   color: var(--color-primary);
-  font-size: var(--font-size-xs);
+  font-size: var(--font-size-base);
   font-weight: 600;
-  line-height: 1.55;
+  line-height: 1.65;
 }
 
+a.rec-resource__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.rec-card :deep(.el-icon) {
+  flex: none;
+  margin-top: 4px;
+}
 .rec-resource__title--plain {
   color: var(--color-text);
 }
 
 .rec-resource__meta {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
 }
 
 .rec-retries {
@@ -643,9 +668,9 @@ watch(
 }
 
 .rec-retry {
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
 }
 
 .rec-retry summary {
@@ -658,11 +683,23 @@ watch(
   list-style: none;
 }
 
+.rec-retry summary::before {
+  content: '＋';
+  color: var(--color-success);
+}
+.rec-retry[open] summary::before {
+  content: '−';
+}
+.rec-retry summary:hover {
+  background: var(--color-primary-light);
+  border-radius: inherit;
+}
 .rec-retry summary::-webkit-details-marker {
   display: none;
 }
 
 .rec-retry__summary {
+  flex: 1;
   color: var(--color-text);
   font-size: var(--font-size-xs);
   line-height: 1.6;
@@ -671,15 +708,15 @@ watch(
 .rec-retry__count {
   flex: none;
   color: var(--color-danger);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 
 .rec-retry__body {
   padding: 0 var(--space-3) var(--space-3) var(--space-3);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: 1.65;
+  font-size: var(--font-size-base);
+  line-height: 1.7;
 }
 
 .rec-retry__body ul {
@@ -696,12 +733,12 @@ watch(
   align-items: flex-start;
   gap: 6px;
   padding: var(--space-3);
-  border: 1px solid rgba(37, 99, 235, 0.18);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(239, 246, 255, 0.56);
+  background: var(--color-success-light);
   color: var(--color-primary);
-  font-size: var(--font-size-xs);
-  line-height: 1.65;
+  font-size: var(--font-size-base);
+  line-height: 1.7;
 }
 
 .rec-muted {
@@ -718,8 +755,7 @@ watch(
 }
 
 .rec-actions h2 {
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .rec-actions p {
@@ -748,7 +784,7 @@ watch(
 
 @media (max-width: 768px) {
   .rec-toolbar {
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-4);
   }
 
   .rec-toolbar__field {
@@ -756,9 +792,15 @@ watch(
   }
 
   .rec-toolbar__select {
-    width: 100%;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: auto;
   }
 
+  .rec-card__identity {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
   .rec-card {
     padding: var(--space-4);
   }
@@ -768,7 +810,7 @@ watch(
   }
 
   .rec-actions__buttons :deep(.el-button) {
-    flex: 1;
+    flex: 1 1 auto;
   }
 }
 </style>

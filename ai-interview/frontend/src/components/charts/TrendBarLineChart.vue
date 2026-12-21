@@ -21,7 +21,7 @@ const props = withDefaults(
 )
 
 const hasData = computed(() => props.points.length > 0)
-const { el, setOption } = useEchart()
+const { el, failed, setOption } = useEchart()
 
 watch(
   () => props.points,
@@ -29,13 +29,14 @@ watch(
     if (points.length === 0) return
     setOption(buildDashboardTrendOption(points))
   },
-  { immediate: true, deep: true },
+  { flush: 'post', immediate: true, deep: true },
 )
 </script>
 
 <template>
   <div class="dashboard-trend" data-testid="dashboard-trend">
-    <div v-show="hasData" ref="el" class="dashboard-trend__canvas" />
+    <p v-if="hasData && failed" role="status">图表暂时无法显示，请刷新页面重试。</p>
+    <div v-show="hasData && !failed" ref="el" class="dashboard-trend__canvas" />
 
     <EmptyState
       v-if="!hasData"
@@ -55,6 +56,8 @@ watch(
 
 .dashboard-trend__canvas {
   width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   height: 340px;
 }
 

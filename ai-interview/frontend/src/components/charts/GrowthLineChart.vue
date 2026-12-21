@@ -20,7 +20,7 @@ const props = withDefaults(
 )
 
 const hasData = computed(() => hasGrowthData(props.series))
-const { el, setOption } = useEchart()
+const { el, failed, setOption } = useEchart()
 
 watch(
   () => props.series,
@@ -28,13 +28,14 @@ watch(
     if (!hasGrowthData(series)) return
     setOption(buildGrowthOption(series))
   },
-  { immediate: true, deep: true },
+  { flush: 'post', immediate: true, deep: true },
 )
 </script>
 
 <template>
   <div class="growth-chart" data-testid="growth-chart">
-    <div v-show="hasData" ref="el" class="growth-chart__canvas" />
+    <p v-if="hasData && failed" role="status">图表暂时无法显示，请刷新页面重试。</p>
+    <div v-show="hasData && !failed" ref="el" class="growth-chart__canvas" />
 
     <EmptyState
       v-if="!hasData"
@@ -54,6 +55,8 @@ watch(
 
 .growth-chart__canvas {
   width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   height: 360px;
 }
 

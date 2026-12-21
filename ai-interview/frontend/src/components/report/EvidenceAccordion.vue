@@ -96,7 +96,7 @@ function replayLabel(item: QuestionEvidenceVO): string {
               effect="plain"
               round
               :type="scoreTone(item.contentScore)"
-              class="evidence__score-tag"
+              :style="{ color: 'var(--score-' + scoreTone(item.contentScore) + ')' }"
             >
               内容分 {{ formatDimensionScore(item.contentScore) }}
             </el-tag>
@@ -178,7 +178,7 @@ function replayLabel(item: QuestionEvidenceVO): string {
             <p class="evidence__reason">{{ item.reason || '未提供评分理由。' }}</p>
           </section>
 
-          <div class="evidence__footer">
+          <div class="evidence__footer no-print">
             <el-button
               v-if="canReplay(item)"
               size="small"
@@ -199,7 +199,7 @@ function replayLabel(item: QuestionEvidenceVO): string {
       </el-collapse-item>
     </el-collapse>
 
-    <p v-if="replayError" class="evidence__replay-error" role="alert">{{ replayError }}</p>
+    <p v-if="replayError" class="evidence__replay-error no-print" role="alert">{{ replayError }}</p>
   </div>
 </template>
 
@@ -212,15 +212,15 @@ function replayLabel(item: QuestionEvidenceVO): string {
 
 .evidence__empty {
   padding: var(--space-5);
-  border: 1px dashed rgba(148, 163, 184, 0.4);
+  border: 1px dashed var(--color-border);
   border-radius: var(--radius-md);
   color: var(--color-text-tertiary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   text-align: center;
 }
 
 .evidence__collapse {
-  --el-collapse-border-color: rgba(148, 163, 184, 0.22);
+  --el-collapse-border-color: var(--color-border);
   --el-collapse-header-bg-color: transparent;
   --el-collapse-content-bg-color: transparent;
   border: none;
@@ -229,9 +229,10 @@ function replayLabel(item: QuestionEvidenceVO): string {
 .evidence__collapse :deep(.el-collapse-item) {
   margin-bottom: var(--space-2);
   overflow: hidden;
-  border: 1px solid rgba(148, 163, 184, 0.22);
+  overflow-wrap: anywhere;
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.3);
+  background: var(--color-cream);
 }
 
 .evidence__collapse :deep(.el-collapse-item__header) {
@@ -243,13 +244,29 @@ function replayLabel(item: QuestionEvidenceVO): string {
   line-height: 1.4;
 }
 
+.evidence__collapse :deep(.el-collapse-item__header:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -3px;
+}
+.evidence__collapse :deep(.el-collapse-item__header:is(:hover, .is-active)) {
+  background: var(--color-primary-soft);
+}
+.evidence__chips :deep(.el-tag) {
+  max-width: 100%;
+  height: auto;
+  white-space: normal;
+  padding-block: 4px;
+}
+
 .evidence__collapse :deep(.el-collapse-item__wrap) {
   border-bottom: none;
   background: transparent;
 }
 
 .evidence__collapse :deep(.el-collapse-item__content) {
-  padding: 0 var(--space-4) var(--space-4);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  font-size: var(--font-size-base);
+  color: var(--color-text);
 }
 
 .evidence__title {
@@ -262,7 +279,7 @@ function replayLabel(item: QuestionEvidenceVO): string {
 
 .evidence__round {
   color: var(--color-text);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 700;
 }
 
@@ -281,9 +298,8 @@ function replayLabel(item: QuestionEvidenceVO): string {
 .evidence__block h3 {
   margin-bottom: 4px;
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
 }
 
 .evidence__question {
@@ -296,11 +312,11 @@ function replayLabel(item: QuestionEvidenceVO): string {
 .evidence__answer,
 .evidence__reason {
   padding: var(--space-3);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.34);
+  background: var(--color-paper);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.7;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -320,7 +336,7 @@ function replayLabel(item: QuestionEvidenceVO): string {
   gap: 4px;
   padding: 3px 9px;
   border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.14);
+  background: var(--color-info-light);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
 }
@@ -330,19 +346,19 @@ function replayLabel(item: QuestionEvidenceVO): string {
 }
 
 .evidence__dimension--danger strong {
-  color: var(--color-danger);
+  color: var(--score-danger);
 }
 
 .evidence__dimension--warning strong {
-  color: var(--color-warning);
+  color: var(--score-warning);
 }
 
 .evidence__dimension--primary strong {
-  color: var(--color-primary);
+  color: var(--score-primary);
 }
 
 .evidence__dimension--success strong {
-  color: var(--color-success);
+  color: var(--score-success);
 }
 
 .evidence__grid {
@@ -358,13 +374,13 @@ function replayLabel(item: QuestionEvidenceVO): string {
 }
 
 .evidence__block--covered {
-  border: 1px solid rgba(22, 163, 74, 0.2);
-  background: rgba(240, 253, 244, 0.52);
+  border: 1px solid var(--color-border);
+  background: var(--color-success-light);
 }
 
 .evidence__block--missing {
-  border: 1px solid rgba(220, 38, 38, 0.18);
-  background: rgba(254, 242, 242, 0.52);
+  border: 1px solid var(--color-border);
+  background: var(--color-danger-light);
 }
 
 .evidence__list {
@@ -374,16 +390,16 @@ function replayLabel(item: QuestionEvidenceVO): string {
   margin: 0;
   padding-left: 18px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: 1.65;
+  font-size: var(--font-size-base);
+  line-height: 1.7;
 }
 
 .evidence__block--covered .evidence__list {
-  color: #15803d;
+  color: var(--color-success);
 }
 
 .evidence__block--missing .evidence__list {
-  color: #b91c1c;
+  color: var(--color-danger);
 }
 
 .evidence__quotes {
@@ -397,12 +413,12 @@ function replayLabel(item: QuestionEvidenceVO): string {
 
 .evidence__quotes li {
   padding: 8px 12px;
-  border-left: 3px solid rgba(37, 99, 235, 0.4);
+  border-left: 3px solid var(--color-success);
   border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: rgba(239, 246, 255, 0.56);
+  background: var(--color-primary-soft);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  line-height: 1.65;
+  font-size: var(--font-size-base);
+  line-height: 1.7;
 }
 
 .evidence__muted {
@@ -422,7 +438,7 @@ function replayLabel(item: QuestionEvidenceVO): string {
   font-size: var(--font-size-xs);
 }
 
-@media (max-width: 768px) {
+@media screen and (max-width: 768px) {
   .evidence__grid {
     grid-template-columns: 1fr;
   }
@@ -433,20 +449,6 @@ function replayLabel(item: QuestionEvidenceVO): string {
 
   .evidence__hit {
     width: 100%;
-  }
-}
-
-@media print {
-  .evidence__collapse :deep(.el-collapse-item__content) {
-    display: block !important;
-  }
-
-  .evidence__collapse :deep(.el-collapse-item__wrap) {
-    display: block !important;
-  }
-
-  .evidence__collapse :deep(.el-collapse-item) {
-    break-inside: avoid;
   }
 }
 </style>

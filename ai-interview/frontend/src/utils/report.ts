@@ -3,6 +3,7 @@ import dayjs from 'dayjs'
 
 import type { InterviewDetailVO, InterviewMode } from '@/types/interview'
 import type { DimensionKey } from '@/types/report'
+import { chartTheme, radarMedia } from '@/utils/chartTheme'
 import { DIMENSION_ORDER, dimensionLabel } from '@/utils/score'
 
 /**
@@ -55,7 +56,7 @@ export function voiceDimensionNote(
   mode?: InterviewMode | null,
   scores?: Partial<Record<DimensionKey, number>> | null,
 ): string {
-  if (mode === 'TEXT') return '文本面试不采集语音维度（voice），雷达图按 5 维展示。'
+  if (mode === 'TEXT') return '文本面试不采集语音维度，仅展示有得分的维度。'
   if (mode === 'AUDIO' && (scores?.voice == null || !Number.isFinite(scores.voice))) {
     return '本场未采集到语音指标（voice），维度图按实际数据展示。'
   }
@@ -95,40 +96,23 @@ export function evidenceTitle(roundNo: number, total?: number): string {
  */
 export function buildRadarOption(entries: DimensionEntry[]): EChartsCoreOption {
   return {
-    tooltip: {
-      trigger: 'item',
-      backgroundColor: '#ffffff',
-      borderColor: '#e2e8f0',
-      borderWidth: 1,
-      textStyle: { color: '#0f172a', fontSize: 12 },
-      extraCssText: 'box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);',
-    },
+    ...chartTheme.base,
+    tooltip: { ...chartTheme.tooltip, trigger: 'item' },
     radar: {
+      ...chartTheme.radar,
       indicator: entries.map((entry) => ({ name: entry.label, max: 100 })),
       radius: '66%',
       center: ['50%', '52%'],
       splitNumber: 4,
-      axisName: { color: '#475569', fontSize: 12 },
-      splitLine: { lineStyle: { color: '#e2e8f0' } },
-      splitArea: {
-        areaStyle: {
-          color: ['rgba(255, 255, 255, 0.34)', 'rgba(239, 246, 255, 0.22)'],
-        },
-      },
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
     },
+    media: radarMedia,
     series: [
       {
         type: 'radar',
-        symbol: 'circle',
-        symbolSize: 6,
-        lineStyle: { color: '#2563eb', width: 2 },
-        itemStyle: { color: '#2563eb', borderColor: '#ffffff', borderWidth: 1 },
-        areaStyle: { color: 'rgba(37, 99, 235, 0.18)' },
+        ...chartTheme.radarSeries,
         data: [{ value: entries.map((entry) => entry.value), name: '维度得分' }],
       },
     ],
-    animationDuration: 300,
   }
 }
 

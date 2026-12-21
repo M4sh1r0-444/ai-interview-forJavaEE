@@ -100,3 +100,32 @@ describe('utils/growth', () => {
     expect(parseInterviewSuggestion(undefined).text).toBe('')
   })
 })
+
+it('七条曲线可按线型与标记区分，保留单点、原始精度与不连续日期', () => {
+  const records = [
+    { evaluatedAt: '2026-12-01T10:30:00', score: 0 },
+    { evaluatedAt: '2026-12-19T10:30:00', score: 81.25 },
+  ]
+  const series = buildGrowthSeries(
+    Array.from({ length: 7 }, (_, i) =>
+      skill({
+        skillCode: String(i),
+        skillName: '技能' + i,
+        records: i === 0 ? records.slice(1) : records,
+      }),
+    ),
+  )
+  const option = buildGrowthOption(series) as {
+    series: {
+      symbol: string
+      lineStyle: { type: string }
+      connectNulls: boolean
+      data: number[][]
+    }[]
+  }
+  expect(new Set(option.series.map((s) => s.symbol + s.lineStyle.type)).size).toBe(7)
+  expect(option.series.every((s) => s.connectNulls === false)).toBe(true)
+  const expected = records.map((r) => [Date.parse(r.evaluatedAt), r.score])
+  expect(option.series[0].data).toEqual(expected.slice(1))
+  expect(option.series[1].data).toEqual(expected)
+})

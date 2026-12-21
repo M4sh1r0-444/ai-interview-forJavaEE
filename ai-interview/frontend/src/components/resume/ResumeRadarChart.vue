@@ -21,7 +21,7 @@ const props = withDefaults(
 const entries = computed(() => resumeDimensionEntries(props.scores))
 const hasEnoughDimensions = computed(() => entries.value.length >= 3)
 
-const { el, setOption } = useEchart()
+const { el, failed, setOption } = useEchart()
 
 watch(
   entries,
@@ -29,13 +29,14 @@ watch(
     if (value.length < 3) return
     setOption(buildResumeRadarOption(props.scores))
   },
-  { immediate: true },
+  { flush: 'post', immediate: true },
 )
 </script>
 
 <template>
   <div class="resume-radar" data-testid="resume-radar">
-    <div v-show="hasEnoughDimensions" ref="el" class="resume-radar__canvas" />
+    <p v-if="hasEnoughDimensions && failed" role="status">图表暂时无法显示，请刷新页面重试。</p>
+    <div v-show="hasEnoughDimensions && !failed" ref="el" class="resume-radar__canvas" />
 
     <p v-if="!hasEnoughDimensions" class="resume-radar__empty">
       有效维度不足 3 个，暂不渲染雷达图；维度条仍会展示已有分数。
@@ -53,6 +54,8 @@ watch(
 
 .resume-radar__canvas {
   width: 100%;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
   height: 320px;
 }
 

@@ -67,7 +67,7 @@ const ringSize = computed(() => Math.max(96, props.size))
 
 <style scoped>
 .score-ring {
-  --ring-color: var(--color-danger);
+  --ring-color: var(--score-danger);
   position: relative;
   display: grid;
   flex: none;
@@ -75,15 +75,15 @@ const ringSize = computed(() => Math.max(96, props.size))
 }
 
 .score-ring--warning {
-  --ring-color: var(--color-warning);
+  --ring-color: var(--score-warning);
 }
 
 .score-ring--primary {
-  --ring-color: var(--color-primary);
+  --ring-color: var(--score-primary);
 }
 
 .score-ring--success {
-  --ring-color: var(--color-success);
+  --ring-color: var(--score-success);
 }
 
 .score-ring__svg {
@@ -102,13 +102,12 @@ const ringSize = computed(() => Math.max(96, props.size))
 }
 
 .score-ring__track {
-  stroke: rgba(148, 163, 184, 0.22);
+  stroke: var(--color-linen);
 }
 
 .score-ring__value {
   stroke: var(--ring-color);
-  filter: drop-shadow(0 3px 8px rgba(37, 99, 235, 0.16));
-  transition: stroke-dashoffset 600ms ease;
+  transition: stroke-dashoffset var(--transition-base);
 }
 
 .score-ring__center {
@@ -121,9 +120,8 @@ const ringSize = computed(() => Math.max(96, props.size))
 
 .score-ring__label {
   color: var(--color-text-tertiary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
-  letter-spacing: 0.08em;
 }
 
 .score-ring__number {
@@ -136,7 +134,7 @@ const ringSize = computed(() => Math.max(96, props.size))
 
 .score-ring__level {
   color: var(--color-text-secondary);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   font-weight: 600;
 }
 

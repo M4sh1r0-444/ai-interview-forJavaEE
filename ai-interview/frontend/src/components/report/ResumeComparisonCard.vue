@@ -50,10 +50,9 @@ const sourceLabel = computed(() => {
   >
     <header class="resume-comparison__head">
       <div>
-        <p class="resume-comparison__eyebrow">RESUME vs INTERVIEW</p>
         <h2 class="resume-comparison__title">简历自述 vs 本场实测</h2>
         <p class="resume-comparison__desc">
-          对比条目由后端按固定前缀写入报告；原文展示，不重新拼接分数。
+          结合本场追问，查看简历中哪些技能得到验证，哪些还需要巩固。
         </p>
       </div>
       <span class="resume-comparison__source" data-testid="resume-comparison-source">
@@ -124,20 +123,12 @@ const sourceLabel = computed(() => {
   justify-content: space-between;
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5) var(--space-3);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
-}
-
-.resume-comparison__eyebrow {
-  color: var(--color-primary);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.18em;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .resume-comparison__title {
   margin-top: 2px;
-  font-size: var(--font-size-md);
-  font-weight: 700;
+  font: 500 var(--font-size-section)/1.4 var(--font-serif);
 }
 
 .resume-comparison__desc {
@@ -152,9 +143,9 @@ const sourceLabel = computed(() => {
   max-width: 46%;
   overflow-wrap: anywhere;
   padding: 4px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.6);
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.38);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-cream);
   color: var(--color-text-secondary);
   font-size: var(--font-size-xs);
   text-align: right;
@@ -175,17 +166,17 @@ const sourceLabel = computed(() => {
   padding: var(--space-4);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.36);
+  background: var(--color-cream);
 }
 
 .resume-comparison__column--success {
-  border-color: rgba(22, 163, 74, 0.24);
-  background: rgba(240, 253, 244, 0.5);
+  border-color: var(--color-border);
+  background: var(--color-success-light);
 }
 
 .resume-comparison__column--danger {
-  border-color: rgba(220, 38, 38, 0.22);
-  background: rgba(254, 242, 242, 0.5);
+  border-color: var(--color-border);
+  background: var(--color-danger-light);
 }
 
 .resume-comparison__column-head {
@@ -201,17 +192,17 @@ const sourceLabel = computed(() => {
   width: 32px;
   height: 32px;
   border-radius: 10px;
-  background: rgba(22, 163, 74, 0.12);
+  background: var(--color-paper);
   color: var(--color-success);
 }
 
 .resume-comparison__column--danger .resume-comparison__icon {
-  background: rgba(220, 38, 38, 0.1);
+  background: var(--color-paper);
   color: var(--color-danger);
 }
 
 .resume-comparison__column-head h3 {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   font-weight: 700;
 }
 
@@ -227,7 +218,7 @@ const sourceLabel = computed(() => {
   margin: 0;
   padding-left: 18px;
   color: var(--color-text-secondary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
   line-height: 1.65;
   overflow-wrap: anywhere;
 }
@@ -246,12 +237,16 @@ const sourceLabel = computed(() => {
   padding: var(--space-4);
   border: 1px dashed var(--glass-border-strong);
   border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.28);
+  background: var(--color-cream);
   color: var(--color-text-tertiary);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-base);
 }
 
-@media (max-width: 720px) {
+@media screen and (max-width: 720px) {
+  .resume-comparison__head,
+  .resume-comparison__grid {
+    padding-inline: var(--space-4);
+  }
   .resume-comparison__head {
     flex-direction: column;
   }

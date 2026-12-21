@@ -7,6 +7,8 @@ import {
   createStudent,
   finishAs,
   installAuth,
+  SAMPLE_ANSWER,
+  submitTextAs,
   trackPageErrors,
   waitForInterviewStatus,
   type StudentAuth,
@@ -275,7 +277,23 @@ test.describe('F4 语音 + 成长 + 推荐 + 个人中心', () => {
     expect(errors).toEqual([])
   })
 
-  test('成长曲线：多技能、岗位切换与空态', async ({ page }) => {
+  test('成长曲线：多技能、岗位切换与空态', async ({ page, request }) => {
+    // 按标题单跑时没有前序语音场次。用同一学生完成一场真实文字面试作为成长样本。
+    const session = await createAndStartAs(request, auth)
+    await submitTextAs(request, auth, session.id, 0, SAMPLE_ANSWER)
+    await waitForInterviewStatus(request, auth, session.id, ['WAITING_USER'])
+    await finishAs(request, auth, session.id)
+    await expect
+      .poll(
+        async () => {
+          const response = await request.get(`/api/interviews/${session.id}/report`, {
+            headers: authHeaders(auth.token),
+          })
+          return (await response.json()).code
+        },
+        { timeout: 30000 },
+      )
+      .toBe(0)
     const errors = trackPageErrors(page)
     await installAuth(page, auth)
     await page.goto('/growth?positionId=1')

@@ -16,7 +16,7 @@ import { DEFAULT_PAGE_SIZES, usePagination } from '@/composables/usePagination'
 import type { HistoryItemVO } from '@/types/growth'
 import { INTERVIEW_MODE_LABELS } from '@/utils/constants'
 import { formatDateTime, formatScore } from '@/utils/format'
-import { scoreTone } from '@/utils/score'
+import { scoreClass } from '@/utils/score'
 
 type StatusFilter = 'all' | 'active' | 'finished' | 'aborted'
 
@@ -71,11 +71,6 @@ function statusGroup(status: HistoryItemVO['status']): Exclude<StatusFilter, 'al
   if (status === 'FINISHED' || status === 'TIMEOUT') return 'finished'
   if (status === 'ABORTED') return 'aborted'
   return null
-}
-
-/** Element Plus 表格插槽的 row 是宽泛的 DefaultRow，统一在边界收窄类型。 */
-function toItem(row: unknown): HistoryItemVO {
-  return row as HistoryItemVO
 }
 
 function parseFilter(value: unknown): StatusFilter {
@@ -155,19 +150,17 @@ function clearFilter(): void {
   handleFilter('all')
 }
 
-function isActive(row: unknown): boolean {
-  return statusGroup(toItem(row).status) === 'active'
+function isActive(row: HistoryItemVO): boolean {
+  return statusGroup(row.status) === 'active'
 }
 
-function actionLabel(row: unknown): string {
-  const item = toItem(row)
+function actionLabel(item: HistoryItemVO): string {
   if (isActive(item)) return '继续面试'
   if (item.status === 'FINISHED' || item.status === 'TIMEOUT') return '查看报告'
   return '重新开始'
 }
 
-function handleAction(row: unknown): void {
-  const item = toItem(row)
+function handleAction(item: HistoryItemVO): void {
   if (isActive(item)) {
     void router.push({ name: 'interview-room', params: { id: String(item.sessionId) } })
     return
@@ -179,20 +172,14 @@ function handleAction(row: unknown): void {
   void router.push({ name: 'interview-setup', query: { positionId: String(item.positionId) } })
 }
 
-function modeLabel(row: unknown): string {
-  const item = toItem(row)
+function modeLabel(item: HistoryItemVO): string {
   return INTERVIEW_MODE_LABELS[item.mode] ?? item.mode
 }
 
-function roundLabel(row: unknown): string {
-  const item = toItem(row)
+function roundLabel(item: HistoryItemVO): string {
   const planned = item.plannedRounds || 0
   const current = planned > 0 ? Math.min(Math.max(item.currentRound + 1, 1), planned) : 0
   return `${current} / ${planned}`
-}
-
-function scoreClass(row: unknown): string {
-  return `score--${scoreTone(toItem(row).totalScore)}`
 }
 
 function startNew(): void {
@@ -232,6 +219,7 @@ watch(
         <el-radio-group
           :model-value="filter"
           class="history-filter"
+          aria-label="按本页状态筛选"
           data-testid="history-filter"
           @change="handleFilter"
         >
@@ -246,7 +234,6 @@ watch(
           状态筛选只作用于当前页；{{ total }} 场中当前第 {{ page }} 页、每页 {{ size }} 条。
         </p>
       </div>
-      <p class="history-scroll-hint">表格可左右滑动查看状态与操作列</p>
 
       <LoadingSkeleton v-if="loading && records.length === 0" type="list" :rows="6" />
 
@@ -270,87 +257,55 @@ watch(
         </div>
 
         <template v-else>
-          <div class="history-table-wrap">
-            <el-table
-              :data="visibleRecords"
-              row-key="sessionId"
-              class="history-table"
-              data-testid="history-table"
-              :header-cell-style="{ background: 'transparent' }"
-            >
-              <el-table-column label="岗位" min-width="190">
-                <template #default="{ row }">
-                  <div class="history-position">
-                    <strong>{{
-                      toItem(row).positionName || `岗位 #${toItem(row).positionId}`
-                    }}</strong>
-                    <span>会话 #{{ toItem(row).sessionId }}</span>
-                  </div>
-                </template>
-              </el-table-column>
-
-              <el-table-column label="模式" width="92">
-                <template #default="{ row }">
-                  <el-tag size="small" effect="plain" round>{{ modeLabel(row) }}</el-tag>
-                </template>
-              </el-table-column>
-
-              <el-table-column label="难度" width="72" align="center">
-                <template #default="{ row }">{{ toItem(row).difficulty }}</template>
-              </el-table-column>
-
-              <el-table-column label="轮次" width="88" align="center">
-                <template #default="{ row }">
-                  <span class="history-round">{{ roundLabel(row) }}</span>
-                </template>
-              </el-table-column>
-
-              <el-table-column label="状态" width="124">
-                <template #default="{ row }">
-                  <StatusTag :status="toItem(row).status" size="small" />
-                </template>
-              </el-table-column>
-
-              <el-table-column label="总分" width="92" align="right">
-                <template #default="{ row }">
-                  <strong v-if="toItem(row).totalScore != null" :class="scoreClass(row)">
-                    {{ formatScore(toItem(row).totalScore) }}
-                  </strong>
-                  <span v-else class="history-muted">—</span>
-                </template>
-              </el-table-column>
-
-              <el-table-column label="开始时间" min-width="150">
-                <template #default="{ row }">
-                  <span class="history-time">{{ formatDateTime(toItem(row).startedAt) }}</span>
-                </template>
-              </el-table-column>
-
-              <el-table-column label="操作" width="122" fixed="right">
-                <template #default="{ row }">
+          <table class="history-table" data-testid="history-table" aria-label="面试记录">
+            <thead>
+              <tr>
+                <th scope="col">开始时间</th>
+                <th scope="col">岗位</th>
+                <th scope="col">模式与难度</th>
+                <th scope="col">轮次</th>
+                <th scope="col">状态</th>
+                <th scope="col" class="history-score">总分</th>
+                <th scope="col" class="history-action">操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in visibleRecords" :key="row.sessionId">
+                <td class="history-time">{{ formatDateTime(row.startedAt) }}</td>
+                <td class="history-position">
+                  <strong>{{ row.positionName || `岗位 #${row.positionId}` }}</strong>
+                  <small>会话 #{{ row.sessionId }}</small>
+                </td>
+                <td class="history-mode">{{ modeLabel(row) }} · 难度 {{ row.difficulty }}</td>
+                <td class="history-round"><span>轮次 </span>{{ roundLabel(row) }}</td>
+                <td class="history-status"><StatusTag :status="row.status" size="small" /></td>
+                <td class="history-score">
+                  <span>总分 </span>
+                  <strong v-if="row.totalScore != null" :class="scoreClass(row.totalScore)">{{
+                    formatScore(row.totalScore)
+                  }}</strong>
+                  <span v-else aria-label="暂无评分">—</span>
+                </td>
+                <td class="history-action">
                   <el-button
                     text
                     type="primary"
-                    size="small"
-                    :data-testid="`history-action-${toItem(row).sessionId}`"
+                    :data-testid="`history-action-${row.sessionId}`"
                     @click.stop="handleAction(row)"
                   >
                     {{ actionLabel(row) }}
                   </el-button>
-                </template>
-              </el-table-column>
-
-              <template #empty>
-                <div class="history-empty history-empty--inline">
-                  <p>
-                    当前页没有"{{
-                      FILTER_OPTIONS.find((item) => item.value === filter)?.label
-                    }}"状态的记录。
-                  </p>
-                  <el-button text type="primary" @click="clearFilter">查看全部</el-button>
-                </div>
-              </template>
-            </el-table>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div v-if="!hasVisibleRecords" class="history-empty">
+            <p>
+              当前页没有“{{
+                FILTER_OPTIONS.find((item) => item.value === filter)?.label
+              }}”状态的记录。
+            </p>
+            <el-button text type="primary" @click="clearFilter">查看全部</el-button>
           </div>
 
           <PaginationBar
@@ -376,141 +331,172 @@ watch(
 .history-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-5);
   padding-bottom: var(--space-6);
 }
-
-.history-panel {
-  min-width: 0;
+.page-header {
+  margin-bottom: 0;
 }
-
-.history-toolbar {
+.history-panel {
+  container-type: inline-size;
+  padding-bottom: var(--space-3);
+}
+.history-toolbar,
+.history-filter,
+.history-tip {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  gap: var(--space-2);
+}
+.history-toolbar {
   justify-content: space-between;
-  gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.46);
 }
-
 .history-filter :deep(.el-radio-button__inner) {
-  border-color: rgba(148, 163, 184, 0.26);
-  background: rgba(255, 255, 255, 0.36);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  box-shadow: none;
+}
+.history-filter :deep(.el-radio-button:focus-within .el-radio-button__inner) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.history-toolbar__note,
+.history-tip,
+.history-position small {
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
 }
-
-.history-filter :deep(.el-radio-button.is-active .el-radio-button__inner) {
-  border-color: var(--color-primary);
-  background: var(--color-primary);
-  color: #fff;
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+  font-size: var(--font-size-sm);
 }
-
-.history-toolbar__note {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
+.history-table tr {
+  border-block: 1px solid var(--color-border);
 }
-
-.history-scroll-hint {
+.history-table th,
+.history-table td {
+  padding: var(--space-3);
+}
+.history-table th:first-child,
+.history-table td.history-time {
+  padding-left: var(--space-5);
+}
+.history-table th:last-child,
+.history-table td.history-action {
+  padding-right: var(--space-5);
+}
+.history-table th {
+  color: var(--color-text-secondary);
+  font-weight: 500;
+}
+.history-table tbody {
+  background: var(--color-paper);
+}
+.history-table tbody tr:is(:hover, :focus-within) {
+  background: var(--color-cream);
+}
+.history-position {
+  max-width: 18rem;
+  overflow-wrap: anywhere;
+}
+.history-position small {
+  display: block;
+}
+.history-position strong,
+.history-score strong {
+  font-size: var(--font-size-base);
+}
+.history-score,
+.history-action {
+  text-align: right;
+}
+.history-round span,
+.history-score span:first-child {
   display: none;
 }
-
-.history-table-wrap {
-  overflow-x: auto;
-}
-
-.history-table {
-  min-width: 880px;
-  --el-table-bg-color: transparent;
-  --el-table-tr-bg-color: transparent;
-  --el-table-header-bg-color: transparent;
-  --el-table-border-color: rgba(148, 163, 184, 0.18);
-  --el-table-row-hover-bg-color: rgba(37, 99, 235, 0.06);
-  background: transparent;
-}
-
-.history-table :deep(th.el-table__cell) {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-}
-
-.history-table :deep(td.el-table__cell) {
-  background: transparent;
-}
-
-.history-position {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-}
-
-.history-position strong {
-  overflow: hidden;
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.history-position span,
-.history-time,
-.history-muted {
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.history-round {
-  color: var(--color-text-secondary);
-  font-size: var(--font-size-xs);
-  font-variant-numeric: tabular-nums;
-}
-
 .history-empty {
-  padding: var(--space-4) 0;
+  padding: var(--space-5);
+  text-align: center;
+  background: var(--color-cream);
 }
 
-.history-empty--inline {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-sm);
-}
-
-.history-tip {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--color-text-tertiary);
-  font-size: var(--font-size-xs);
-}
-
-@media (max-width: 768px) {
+/* 以内容宽度为准，同一条记录在侧栏展开和窄屏时改为两列。 */
+@container (max-width: 880px) {
   .history-toolbar {
-    padding: var(--space-3) var(--space-4);
+    padding: var(--space-4);
   }
-
-  .history-scroll-hint {
+  .history-table,
+  .history-table tbody {
     display: block;
-    padding: var(--space-2) var(--space-4) 0;
-    color: var(--color-text-tertiary);
-    font-size: var(--font-size-xs);
   }
-
+  .history-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .history-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'time status' 'position score' 'mode action' 'round action';
+    align-items: center;
+    padding: var(--space-4);
+    gap: 4px var(--space-2);
+    border-bottom: 0;
+  }
+  .history-table tbody tr > td {
+    padding: 0 !important;
+  }
+  .history-table tbody {
+    border-bottom: 1px solid var(--color-border);
+  }
+  .history-time {
+    grid-area: time;
+    color: var(--color-text-secondary);
+  }
+  .history-status {
+    grid-area: status;
+    justify-self: end;
+  }
+  .history-position {
+    grid-area: position;
+    max-width: none;
+  }
+  .history-mode {
+    grid-area: mode;
+  }
+  .history-round {
+    grid-area: round;
+  }
+  .history-score {
+    grid-area: score;
+  }
+  .history-action {
+    grid-area: action;
+  }
+  .history-action :deep(.el-button) {
+    background: var(--color-primary-soft);
+  }
+  .history-round span,
+  .history-score span:first-child {
+    display: inline;
+  }
+}
+@container (max-width: 440px) {
   .history-filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
   }
-
   .history-filter :deep(.el-radio-button__inner) {
-    border-radius: var(--radius-pill);
+    width: 100%;
   }
 }
 </style>

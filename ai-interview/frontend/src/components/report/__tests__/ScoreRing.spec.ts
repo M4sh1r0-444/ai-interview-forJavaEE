@@ -35,3 +35,16 @@ describe('ScoreRing', () => {
     expect(reportScore.get('[data-testid="score-ring-value"]').text()).toBe('82.00')
   })
 })
+
+it.each([
+  [59.99, '待提升', 'danger'],
+  [60, '合格', 'warning'],
+  [74.99, '合格', 'warning'],
+  [75, '良好', 'primary'],
+  [84.99, '良好', 'primary'],
+  [85, '优秀', 'success'],
+] as const)('总分 %s 保留等级和评分边界', (score, label, tone) => {
+  const wrapper = mount(ScoreRing, { props: { score } })
+  expect(wrapper.classes()).toContain('score-ring--' + tone)
+  expect(wrapper.attributes('aria-label')).toContain(score.toFixed(2) + ' 分，' + label)
+})

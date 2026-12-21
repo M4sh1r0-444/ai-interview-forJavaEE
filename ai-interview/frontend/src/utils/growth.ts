@@ -2,7 +2,8 @@ import type { EChartsCoreOption } from 'echarts/core'
 import dayjs from 'dayjs'
 
 import type { SkillGrowthVO } from '@/types/growth'
-import { chartColor, scoreTone, type ScoreTone } from '@/utils/score'
+import { chartTheme, lineSeriesStyle } from '@/utils/chartTheme'
+import { scoreTone, type ScoreTone } from '@/utils/score'
 
 /**
  * 成长曲线纯函数（F4-4）：把后端 records 转成 time 轴多折线数据。
@@ -142,81 +143,86 @@ export function buildGrowthOption(series: GrowthSeries[]): EChartsCoreOption {
   const sparse = pointTotal <= 6
 
   return {
-    color: series.map((_, index) => chartColor(index)),
-    animationDuration: 300,
-    grid: { left: 8, right: 20, top: 48, bottom: 8, containLabel: true },
-    legend: {
-      type: 'scroll',
-      top: 0,
-      icon: 'roundRect',
-      itemWidth: 9,
-      itemHeight: 7,
-      itemGap: 6,
-      textStyle: { color: '#475569', fontSize: 11 },
-      pageTextStyle: { color: '#64748b', fontSize: 10 },
-    },
+    ...chartTheme.base,
+    grid: { left: 8, right: 24, top: 64, bottom: 12, containLabel: true },
+    legend: { ...chartTheme.legend, type: 'scroll', top: 6, left: 8, right: 8 },
+    media: [
+      // 窄屏每页放两项，预留翻页按钮，不在第三个技能名中间截断。
+      {
+        query: { maxWidth: 480 },
+        option: {
+          legend: {
+            left: 'center',
+            right: 'auto',
+            width: 254,
+            itemGap: 12,
+            textStyle: { width: 68, overflow: 'truncate' },
+            tooltip: { ...chartTheme.tooltip, show: true },
+          },
+        },
+      },
+      {
+        option: {
+          legend: {
+            left: 8,
+            right: 8,
+            width: 'auto',
+            itemGap: chartTheme.legend.itemGap,
+            textStyle: { width: null },
+          },
+        },
+      },
+    ],
     tooltip: {
+      ...chartTheme.tooltip,
       trigger: 'axis',
-      backgroundColor: '#ffffff',
-      borderColor: '#e2e8f0',
-      borderWidth: 1,
-      textStyle: { color: '#0f172a', fontSize: 12 },
-      extraCssText: 'box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);',
       valueFormatter: (value: unknown) =>
         typeof value === 'number' ? `${value.toFixed(1)} 分` : String(value ?? '—'),
     },
     xAxis: {
+      ...chartTheme.axis,
       type: 'time',
       boundaryGap: false,
       min: timeAxis.min,
       max: timeAxis.max,
       splitNumber: 4,
-      axisLine: { lineStyle: { color: '#e2e8f0' } },
-      axisTick: { show: false },
       axisLabel: {
-        color: '#64748b',
-        fontSize: 11,
+        ...chartTheme.axis.axisLabel,
         hideOverlap: true,
         formatter: timeAxis.formatter,
       },
       splitLine: { show: false },
     },
     yAxis: {
+      ...chartTheme.axis,
       type: 'value',
       min: 0,
       max: 100,
       interval: 20,
       axisLine: { show: false },
-      axisTick: { show: false },
-      axisLabel: { color: '#64748b', fontSize: 12 },
-      splitLine: { lineStyle: { color: '#e2e8f0' } },
     },
     series: series
       .filter((item) => item.points.length > 0)
-      .map((item) => ({
+      .map((item, index) => ({
+        ...lineSeriesStyle(index),
         name: item.skillName,
         type: 'line',
         smooth: false,
         showSymbol: true,
-        symbol: 'circle',
-        symbolSize: sparse ? 9 : 6,
+        symbolSize: sparse ? 10 : 8,
         connectNulls: false,
-        lineStyle: { width: 2 },
-        itemStyle: { borderColor: '#ffffff', borderWidth: 1 },
         // 记录点很少时把分数直接标在点上方，避免大块空白图表难以读数。
         label: {
           show: sparse,
           position: 'top',
           distance: 6,
-          color: '#334155',
-          fontSize: 11,
+          ...chartTheme.base.textStyle,
           fontWeight: 600,
           formatter: (params: unknown) => {
             const value = (params as { value?: [number, number] } | null)?.value
             return typeof value?.[1] === 'number' ? value[1].toFixed(0) : ''
           },
         },
-        emphasis: { focus: 'series' },
         data: item.points.map((point) => [point.timestamp, point.score]),
       })),
   }
