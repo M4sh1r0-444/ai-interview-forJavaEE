@@ -1,6 +1,6 @@
 # 向量 RAG 索引 —— 可复现验证入口与报告约定
 
-对应《开发计划/向量RAG改造/阶段一_基础设施与存量索引.md》。本目录提供**没有真实 Embedding Key 时**也能端到端验证索引命令流程的入口，以及报告文件的命名约定。
+本目录提供**没有真实 Embedding Key 时**也能端到端验证索引命令流程的入口，以及报告文件的命名约定。
 
 ## 1 索引命令（入口脚本）
 
@@ -118,7 +118,7 @@ RAG_QDRANT_IT=true RAG_P2_WRITE_REPORT=true mvn -B -o -Dtest=RagSqlDeadlineIT,P2
 
 第二条命令显式启用真实 Qdrant（默认 localhost:6333，可用 `RAG_QDRANT_IT_URL` 覆盖）；使用真实 V10 测试库 `ai_interview_test`，由 `KnowledgeIndexService.build` 构建随机命名 collection/alias，再通过实际在线入口查询。Embedding 为本地 8 维 **Stub**，测试阈值 0.5 不代表质量标定。它不会切换 `knowledge_active`，结束时只清理本次唯一标记的来源、job/task、collection/alias。
 
-`p2-integration.json` 是该显式协议验证的非敏感结果，`semanticQualityVerified=false`；包含 query-v2 fingerprint、命中来源 ID、实测耗时、岗位隔离、陈旧/禁用来源拒绝与清理结果。设置 `RAG_P2_WRITE_REPORT=true` 才更新仓库内报告，普通测试不覆写历史报告。
+`p2-integration.json` 是该显式协议验证的非敏感结果，`semanticQualityVerified=false`；包含 query-v2 fingerprint、命中来源 ID、实测耗时、岗位隔离、陈旧/禁用来源拒绝与清理结果。设置 `RAG_P2_WRITE_REPORT=true` 才更新本地报告，普通测试不覆写历史报告。
 
 `RetrievalCancellationTest` 使用挂起的本地 HTTP 服务观察客户端超时后的服务端连接关闭；`RagSqlDeadlineIT` 在真实 MySQL 验证 3024 执行超时、JDBC 网络限时与连接池耗尽后的恢复。默认 verify 包含这两类协议测试，只有真实 Qdrant 用例需要显式开关。
 
@@ -220,4 +220,4 @@ CLI 在首次 test 前以 CREATE_NEW 写入 `<frozen-config>.<mode>.exposed`，�
 
 冷启动与预热后测量分开。稳定测量使用 `--scenario stable --warmup 10 --repetitions 3`，本数据 dev 产生 315 次计量请求，CLI 强制稳定样本至少 300 次。报告 P50/P95/P99/max、失败数、并发=1、实际 Embedding 尝试数、来源量、JVM/系统信息以及 query/manifest/Embedding/Qdrant/MySQL/全文/format 阶段耗时。`--scenario fault` 与 `--scenario indexing` 单独保存报告；后台真实构建并发时还需独立采集 backend/Qdrant CPU/内存、连接池和队列峰值，实际记录新知识提交到首次真实向量命中的时间。当前没有真实 Embedding，这些真实性能与索引时效门禁保留未验证，不能拿 Stub 性能或全文延迟代替。
 
-`verify_rag_faults.sh` 输出选定 JUnit 故障检查、HTTP 取消/SQL 超时、真实 Qdrant 恢复与迁移协议报告；缺少必测报告、失败或跳过时非零。`verify_rag_offline.sh` 启动独立项目/卷/internal 网络，使用客户端 HTTP 计数器证明启动和文字/音频/完整业务零向量调用，业务期间停止本轮 Qdrant；trap 停服务、保留卷，不切 dev。详细步骤及门禁见 [迁移与回滚手册](迁移与回滚手册.md)。
+`verify_rag_faults.sh` 输出选定 JUnit 故障检查、HTTP 取消/SQL 超时、真实 Qdrant 恢复与迁移协议报告；缺少必测报告、失败或跳过时非零。`verify_rag_offline.sh` 启动独立项目/卷/internal 网络，使用客户端 HTTP 计数器证明启动和文字/音频/完整业务零向量调用，业务期间停止本轮 Qdrant；trap 停服务、保留卷，不切 dev。

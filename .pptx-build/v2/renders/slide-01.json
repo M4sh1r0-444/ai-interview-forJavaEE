@@ -1,9 +1,0 @@
-{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/y90nupkv","index":0,"layout":{"id":"ly/14ra9krq","name":"Blank"},"backgroundColor":"rgba(21,52,75,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
-"elements":[
-{"id":"sh/i1w3yp8f","kind":"textbox","name":"01","position":{"left":1170,"top":674,"width":46,"height":20},"text":"01","style":{"fontSize":15,"typeface":"Hiragino Sans GB","color":"#B9D1DF","alignment":"right"},"geometry":"rect","lineWidth":0},
-{"id":"sh/547294r6","kind":"textbox","name":"JavaEE 课程设计","position":{"left":80,"top":80,"width":1000,"height":40},"text":"JavaEE 课程设计","style":{"fontSize":22,"typeface":"Hiragino Sans GB","color":"#B9D1DF","alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/k3yl0zql","kind":"textbox","name":"AI 模拟面试 与能力提升平台","position":{"left":80,"top":211,"width":1100,"height":170},"text":"AI 模拟面试\n与能力提升平台","style":{"fontSize":56,"typeface":"Hiragino Sans GB","color":"#FFFFFF","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/7qp4be9c","kind":"textbox","name":"规划方案汇报","position":{"left":84,"top":432,"width":980,"height":46},"text":"规划方案汇报","style":{"fontSize":27,"typeface":"Hiragino Sans GB","color":"#72D3D4","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/65g3298r","kind":"textbox","name":"李明泽　刘宏硕　林振荣","position":{"left":84,"top":594,"width":1000,"height":36},"text":"李明泽　刘宏硕　林振荣","style":{"fontSize":23,"typeface":"Hiragino Sans GB","color":"#FFFFFF","alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/ts7md4r2","kind":"textbox","name":"需求分析　系统设计　实施计划","position":{"left":84,"top":643,"width":1000,"height":28},"text":"需求分析　系统设计　实施计划","style":{"fontSize":18,"typeface":"Hiragino Sans GB","color":"#B9D1DF","alignment":"left"},"geometry":"rect","lineWidth":0}
-]}

@@ -1,9 +1,0 @@
-{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/addwvy","index":11,"layout":{"id":"ly/lwf69c3q","name":"Blank"},"backgroundColor":"rgba(255,255,255,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
-"elements":[
-{"id":"sh/xojidcfi","kind":"textbox","name":"安全、降级与部署方案","position":{"left":64,"top":44,"width":1152,"height":66},"text":"安全、降级与部署方案","style":{"fontSize":44,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/alszihg7","kind":"textbox","name":"12","position":{"left":1170,"top":672,"width":46,"height":24},"text":"12","style":{"fontSize":17,"typeface":"Hiragino Sans GB","color":"#526879","alignment":"right"},"geometry":"rect","lineWidth":0},
-{"id":"tb/upgv61gf","kind":"table","position":{"left":64,"top":145,"width":1152,"height":326},"text":"设计重点\t拟采用的措施\n认证与数据隔离\tBCrypt + JWT + 角色权限，所有个人资源校验归属\n简历与密钥安全\t敏感字段脱敏、文件白名单与魔数校验、密钥加密存储\n模型与网络异常\t解析容错、重试与 Mock 降级，断线重连与 REST 对账\n数据一致性\t回答先保存，报告可重试，能力更新按来源会话去重","rows":5,"cols":2},
-{"id":"sh/kbahory9","kind":"textbox","name":"Docker Compose 部署","position":{"left":64,"top":518,"width":520,"height":45},"text":"Docker Compose 部署","style":{"fontSize":30,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/lc3ihwfu","kind":"textbox","name":"Nginx　前端构建容器　后端　MySQL　Redis","position":{"left":64,"top":579,"width":1152,"height":44},"text":"Nginx　前端构建容器　后端　MySQL　Redis","style":{"fontSize":27,"typeface":"Hiragino Sans GB","color":"#087F8C","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/ypszmhg3","kind":"textbox","name":"数据库与上传目录持久化；离线演示优先使用 Mock 文字面试","position":{"left":64,"top":634,"width":1130,"height":32},"text":"数据库与上传目录持久化；离线演示优先使用 Mock 文字面试","style":{"fontSize":20,"typeface":"Hiragino Sans GB","color":"#526879","alignment":"left"},"geometry":"rect","lineWidth":0}
-]}

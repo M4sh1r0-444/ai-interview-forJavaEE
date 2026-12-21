@@ -1,9 +1,0 @@
-{"schema":"openai.presentation.layout/v5","unit":"px","slide":{"id":"sl/t61r4t","index":10,"layout":{"id":"ly/lwf69c3q","name":"Blank"},"backgroundColor":"rgba(255,255,255,1)","position":{"left":0,"top":0,"width":1280,"height":720}},
-"elements":[
-{"id":"sh/5cfu5wbi","kind":"textbox","name":"页面规划与语音交互","position":{"left":64,"top":44,"width":1152,"height":66},"text":"页面规划与语音交互","style":{"fontSize":44,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/ipovahcr","kind":"textbox","name":"11","position":{"left":1170,"top":672,"width":46,"height":24},"text":"11","style":{"fontSize":17,"typeface":"Hiragino Sans GB","color":"#526879","alignment":"right"},"geometry":"rect","lineWidth":0},
-{"id":"tb/mpsrelsf","kind":"table","position":{"left":64,"top":143,"width":1152,"height":323},"text":"页面区域\t拟展示内容\n练习入口\t岗位要求、面试参数、可选简历与重点考查技能\n面试房间\t当前问题、文字／语音输入、倒计时、轮次与追问数\n复盘与成长\t总分、能力雷达、逐题证据、历史记录与学习建议\n管理与配置\t岗位题库维护、评分权重、知识资源、个人 AI 配置","rows":5,"cols":2},
-{"id":"sh/sfqdgbu9","kind":"textbox","name":"语音流程","position":{"left":64,"top":512,"width":185,"height":43},"text":"语音流程","style":{"fontSize":28,"typeface":"Hiragino Sans GB","color":"#15344B","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/tgzu9gbe","kind":"textbox","name":"浏览器录音　语音转写　文本校对　音频与文字提交","position":{"left":268,"top":512,"width":948,"height":45},"text":"浏览器录音　语音转写　文本校对　音频与文字提交","style":{"fontSize":27,"typeface":"Hiragino Sans GB","color":"#087F8C","bold":true,"alignment":"left"},"geometry":"rect","lineWidth":0},
-{"id":"sh/6dove1c3","kind":"textbox","name":"评价使用回答时长、字数、语速和停顿等信号 识别不可用时提供手工转写或文字输入","position":{"left":268,"top":578,"width":948,"height":70},"text":"评价使用回答时长、字数、语速和停顿等信号\n识别不可用时提供手工转写或文字输入","style":{"fontSize":24,"typeface":"Hiragino Sans GB","color":"#526879","alignment":"left"},"geometry":"rect","lineWidth":0}
-]}

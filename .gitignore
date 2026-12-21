@@ -23,3 +23,28 @@ logs/
 # ===== 课程报告/答辩 PPT 产物（本地保留，不入库）=====
 .artifact_build/
 .artifact_output/
+
+# 本地课程材料和汇报构建目录
+/开发计划/
+/交付文件/
+/visual-review/
+/.chart-data-*/
+/.docx-build/
+/.pptx-build/
+/.report2-build/
+/ai-interview/答辩演示*.md
+
+# 前端验收记录、截图与自动生成的检查结果
+/ai-interview/frontend/docs/
+/ai-interview/frontend/artifacts/
+/ai-interview/frontend/scripts/*-screenshots.mjs
+
+# 本地测试报告与操作手册，保留评测输入数据和测试样例
+/ai-interview/qa/*.json
+/ai-interview/qa/rag/*.json
+!/ai-interview/qa/rag/dataset-manifest.json
+/ai-interview/qa/rag/reports/*
+!/ai-interview/qa/rag/reports/.gitignore
+/ai-interview/qa/rag/迁移与回滚手册.md
+__pycache__/
+*.pyc

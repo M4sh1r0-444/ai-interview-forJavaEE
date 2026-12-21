@@ -3,8 +3,6 @@
 Spring Boot 3.3 单体后端：**简历上传与多维分析 → 个性化 AI 模拟面试（文字/语音）→ 六维评估报告 → 能力成长与个性化推荐**。
 本 README 面向第一次接手的新同学，目标：**从零开始 30 分钟内把系统跑起来并完成一场面试**。
 
-> 课程文档与全程开发/验证记录在仓库根 `开发计划/` 目录（系统实现方案 = 需求基线、后端开发计划 = 任务分解、进度记录 = 唯一进度事实源）。本文件只讲"怎么跑、怎么测、怎么部署、怎么排错"。
-
 ---
 
 ## 1. 环境要求
@@ -55,7 +53,7 @@ curl -s -X POST http://127.0.0.1:8080/api/auth/login \
 
 ## 3. 10 分钟跑通一场完整面试
 
-推荐直接用 IDEA 打开 `backend/api.http`（108 组用例，按里程碑编号，与开发计划附录 C 同步），或按下面的最小链路手工走：
+推荐直接用 IDEA 打开 `backend/api.http`（108 组用例，按里程碑编号），或按下面的最小链路手工走：
 
 ```bash
 BASE=http://127.0.0.1:8080
@@ -141,7 +139,7 @@ mvn verify    # 全量质量门禁：测试 + JaCoCo 行覆盖率 ≥60% 检查�
 | `AI_PROVIDER` | `mock` | `mock`=离线规则引擎（无网可完整演示）；`qwen`=真实大模型 |
 | `AI_API_URL` / `AI_API_KEY` / `AI_MODEL` | 空 / 空 / qwen-plus | qwen 模式必填 URL+KEY，否则**启动即失败**（显式暴露配置错误）；运行期失败自动重试 1 次→降级 mock→连续 3 次锁定该会话 |
 | `APP_RESUME_MAX_COUNT_PER_USER` / `APP_RESUME_DAILY_UPLOAD_LIMIT` | 20 / 10 | 简历保留/每日上传配额（超出 10010）；另有 `app.resume.{allowed-types,min-text-chars,max-analysis-chars}` 见 application.yml |
-| `RAG_MODE` / `QDRANT_URL` / `RAG_EMBEDDING_API_URL` / `RAG_EMBEDDING_API_KEY` 等 28 个 `rag.*` 键 | `fulltext` / 空 / 空 / 空 | 向量 RAG（V10）：默认 `fulltext` 仅全文检索，不访问 Qdrant / Embedding 即可启动；`vector` 为向量优先 + 全文回退，需端点 / Key / Qdrant 齐备否则启动失败。全部键与默认值见 `ai-interview/.env.example` 与《开发计划/向量RAG改造/README.md》§4 |
+| `RAG_MODE` / `QDRANT_URL` / `RAG_EMBEDDING_API_URL` / `RAG_EMBEDDING_API_KEY` 等 28 个 `rag.*` 键 | `fulltext` / 空 / 空 / 空 | 向量 RAG（V10）：默认 `fulltext` 仅全文检索，不访问 Qdrant / Embedding 即可启动；`vector` 为向量优先 + 全文回退，需端点 / Key / Qdrant 齐备否则启动失败。全部键与默认值见 `ai-interview/.env.example` |
 | `APP_CIPHER_KEY` | 内置开发密钥 | 用户级 AI 配置 apiKey 的 AES-256-GCM 密钥（base64 32B），生产必换 |
 | `UPLOAD_DIR` | `./uploads` | 音频/简历落盘目录（prod 指向卷 `/app/uploads`） |
 | `APP_WEBSOCKET_ALLOWED_ORIGINS` | dev：5173 两源；prod：含 `http://127.0.0.1`、`http://localhost` | WS 握手 Origin 白名单（逗号分隔，FIX-04；生产经 Nginx 80 入口必含同源两源） |
@@ -189,7 +187,7 @@ src/main/java/com/example/interview/
 ├── admin/        # 管理端：题库/知识库/岗位与权重/学习资源/用户/统计看板（ROLE_ADMIN + 审计日志）
 └── common/       # 统一响应 {code,message,data,traceId}、异常与错误码、JWT 工具、切面、配置
 src/main/resources/db/migration/   # Flyway V1~V10 原迁移 + V11 平台 Embedding 配置
-api.http                           # IDEA HTTP Client 用例 108 组（与开发计划附录 C / 简历协议同步）
+api.http                           # IDEA HTTP Client 用例 108 组
 ```
 
 ## 7. 接口概览（51 REST + 1 WS）
@@ -205,7 +203,7 @@ api.http                           # IDEA HTTP Client 用例 108 组（与开发
 | 管理端 | `/api/admin` | 题库 CRUD 4、知识片段新增+索引重建 2、岗位列表/详情/新增/修改/权重 5、学习资源 CRUD 4、用户列表/启停 2、看板 1（共 18 个） |
 | WebSocket | `/ws/interviews/{id}?token=` | 下行 QUESTION / FOLLOW_UP / TRANSCRIPT / TIMER / PROGRESS / REPORT_READY / ERROR；30s 心跳 |
 
-统一契约：业务失败 **HTTP 200 + code** 区分（0=成功），协议级错误用 HTTP 状态码（400/401/403/404/405/415/429/500）；错误码表见开发计划附录 A。FIX-11 新增协议级错误码：**40400**（资源不存在，HTTP 404，区别于归属隐藏的 40401/HTTP 200）、**40501**（方法不支持）、**41501**（Content-Type 不支持）；列表接口分页参数 `page≥1、size 1~100`，越界统一 400/40001（简历列表按简历协议 size 1~50、越界 40002）。简历域业务码：**10006** 分析进行中 / **10007** AI 分析失败可重试 / **10008** 解析失败 / **10009** 简历未完成分析不可用于个性化面试 / **10010** 配额超限 / **10011** AI 配置不合法。
+统一契约：业务失败 **HTTP 200 + code** 区分（0=成功），协议级错误用 HTTP 状态码（400/401/403/404/405/415/429/500）；错误码见 [ResultCode.java](src/main/java/com/example/interview/common/result/ResultCode.java)。FIX-11 新增协议级错误码：**40400**（资源不存在，HTTP 404，区别于归属隐藏的 40401/HTTP 200）、**40501**（方法不支持）、**41501**（Content-Type 不支持）；列表接口分页参数 `page≥1、size 1~100`，越界统一 400/40001（简历列表按简历协议 size 1~50、越界 40002）。简历域业务码：**10006** 分析进行中 / **10007** AI 分析失败可重试 / **10008** 解析失败 / **10009** 简历未完成分析不可用于个性化面试 / **10010** 配额超限 / **10011** AI 配置不合法。
 
 **前端联调要点（异步契约）**：
 - 文字/音频回答与 finish 均为**异步受理**：接口立即返回 `{accepted:true,...}`，AI 追问、下一题、报告经 WS 推送 + `GET messages` / `GET report` 轮询获取；报告未就绪时 report 返回 code=10004，finish 可幂等重试。
@@ -223,7 +221,7 @@ docker compose down                  # 收栈（卷保留）
 ```
 
 - 正式栈与 dev 栈**共用 mysql-data 卷**：切换前先 `docker compose -f docker-compose.dev.yml stop`，用完 `docker compose down` 再恢复 dev 栈，两个 mysql 禁止同时跑。
-- **离线（断网）演练**（答辩演示第 15 步）：
+- **离线（断网）演练**：
 
 ```bash
 bash qa/m6_offline_drill.sh         # 一键：切栈 → 断网证明 → 面试→报告→推荐全流程 → 恢复 dev 栈
@@ -231,7 +229,7 @@ bash qa/m6_offline_drill.sh         # 一键：切栈 → 断网证明 → 面�
 
 ## 8.x 向量 RAG（V10，阶段一与阶段二）
 
-生产默认继续 **全文检索**（`rag.mode=fulltext`）。阶段二已接入题目主导的向量优先检索、MySQL 回源校验及有界全文降级，同一次知识结果复用于逐题评分和追问。真实 Embedding 未配置，状态为**代码完成但环境待验证**，详见《开发计划/向量RAG改造/阶段二_面试检索接入与降级.md》§6。阶段一基础设施包括：`knowledge_chunk` 增 `content_version / content_hash / updated_at`，新增 `knowledge_index_job / knowledge_index_task` 两表；平台统一的 Embedding 客户端与 Qdrant 适配器（`knowledge/embedding`、`knowledge/vector`）；以及一个独立的批量索引命令。状态为**代码完成但环境待验证**（真实 Embedding 未验证），交接见《开发计划/向量RAG改造/阶段一_基础设施与存量索引.md》§7。
+生产默认继续 **全文检索**（`rag.mode=fulltext`）。阶段二已接入题目主导的向量优先检索、MySQL 回源校验及有界全文降级，同一次知识结果复用于逐题评分和追问。真实 Embedding 未配置，状态为**代码完成但环境待验证**。
 
 ```bash
 # 从仓库根目录运行；脚本自动选用 JDK 17 并在需要时重新打包，无需自己拼 classpath
@@ -253,7 +251,7 @@ mvn -B -o verify
 RAG_QDRANT_IT=true RAG_P2_WRITE_REPORT=true mvn -B -o -Dtest=RagSqlDeadlineIT,P2VectorRetrievalIT test
 ```
 
-报告见 [`qa/rag/p2-integration.json`](../qa/rag/p2-integration.json)，明确不代表真实语义质量。
+启用报告输出后，测试将结果写入本地 `qa/rag/p2-integration.json`。该结果仅用于验证协议。
 
 ## 9. 常见问题（按实际踩坑整理）
 
@@ -270,16 +268,7 @@ RAG_QDRANT_IT=true RAG_P2_WRITE_REPORT=true mvn -B -o -Dtest=RagSqlDeadlineIT,P2
 | 简历 status=FAILED / analysis 返回 10006~10008 | 10006=分析进行中（稍后再查）；10008=解析失败（扫描件/加密 PDF/文本过短，`failReason` 带 `[PARSE]` 前缀）；10007=AI 分析失败（`[AI]` 前缀，可 `POST /{id}/reanalyze` 重试） |
 | 上传简历提示 10010 | 配额：保留 20 份/每日 10 次；删除旧简历（逻辑删）即释放额度 |
 
-## 10. 相关文档
-
-- 需求基线与最终验收标准：`开发计划/AI模拟面试与能力提升平台_开发方案.md`
-- 可执行开发计划（DDL/接口/里程碑/风险）：`开发计划/AI模拟面试与能力提升平台_开发计划.md`
-- 简历分析与个性化面试（增量功能）：`开发计划/AI模拟面试与能力提升平台_简历分析与个性化面试_{总体开发方案,接口协议,后端开发计划}.md`（R1~R4 已全部交付）
-- 进度与决策/偏差记录（唯一事实源）：`开发计划/AI模拟面试与能力提升平台_进度记录.md`
-- AI 质量抽测记录（M6-6.2，40/40 分差 ≤15）：`开发计划/AI模拟面试与能力提升平台_验收与质量记录.md`
-- 答辩演示脚本（15 步 + 简历环节第 16 步）：`ai-interview/答辩演示脚本.md`
-
-阶段二最新验收（2026-12-01）：JDK 17 `mvn -B -o verify` **BUILD SUCCESS：440 项测试，426 项通过、14 项按显式 Qdrant 开关跳过，0 失败/0 错误**；JaCoCo 报告总体行覆盖 **90.49%**，原有 ≥60% 门禁通过，后端 jar 打包成功。 真实 Embedding 未验证；正式模式仍为 fulltext。
+## 10. 检索与索引管理
 
 ### 向量 RAG 阶段三：持久化任务与管理端
 
@@ -310,13 +299,10 @@ bash ai-interview/qa/rag_index.sh cleanup --collection <物理目标> --apply --
 
 cleanup 默认 dry-run，显式 apply 仅删除该 collection 中对账发现的具体过期 point ID；保留更高源版本，源 hash 异常先拒绝清理并要求修复。清理不会切别名，构建快照完成也不等于可切换。所有 CLI 命令先核对实际目标数据库。
 
-
-阶段三最终验收（2026-12-01）：`RAG_QDRANT_IT=true RAG_P3_WRITE_REPORT=true mvn -B -o verify` **BUILD SUCCESS：469 项，468 通过、1 项容器重启测试因未配置专用开关跳过、0 失败/错误**，报告总体行覆盖 **90.53%**，≥60% 门禁通过。默认不开启 Qdrant 时 452 通过/17 跳过。后台 46 来源构建期间 Mock 文字面试实测 13.8ms 受理、50.1ms 完成；仅证明隔离协议与线程池工作正常，不代表真实模型负载。真实服务/剩余环境项见[阶段三交接](../../开发计划/向量RAG改造/阶段三_索引任务与管理端.md)。
-
 ## 第四阶段评测与迁移
 
 新增独立 `RagEvaluateCli`（`qa/rag_evaluate.sh`），不启动 Web、Redis 或业务调度，复用 `KnowledgeSearchService`/全文 retriever。输出 Recall@5、Hit@5、MRR、负样本错误率、raw/validated/final 三层向量来源和阶段耗时；数据 hash/唯一来源不符先失败。真实 Key 或阈值缺失时输出 NOT_VERIFIED；本地 Stub 须显式 protocol-only，不能通过语义门禁。正式留出要求精确冻结配置和一次曝光标记。
 
 `qa/rag_index.sh` 新增 `activation-check`/`activate`。需要成功且扫描完成的全量 job、相同 profile、数据库无在途任务、fulltext/冻结/worker 关闭配置与维护确认，以及 expected-old（首次用 first-activation）。MySQL 命名锁串行化迁移，实时对账通过后才原子切 alias；不自动更新 backend 环境。回滚使用当前 MySQL 补齐旧目标和同一套门禁。
 
-在线向量检索拒绝 alias 与 write-collection 不一致；verify 同时对账 payload 岗位/状态/段号/正文。详见 [QA 与实际限制](../qa/rag/README.md) 和 [迁移与回滚手册](../qa/rag/迁移与回滚手册.md)。默认 fulltext、worker=false；真实语义验收待平台 Embedding 配置。
+在线向量检索拒绝 alias 与 write-collection 不一致；verify 同时对账 payload 岗位/状态/段号/正文。详见 [QA 与实际限制](../qa/rag/README.md)。默认 fulltext、worker=false；真实语义验收待平台 Embedding 配置。
