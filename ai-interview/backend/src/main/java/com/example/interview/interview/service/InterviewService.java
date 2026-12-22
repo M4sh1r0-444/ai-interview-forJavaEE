@@ -429,7 +429,8 @@ public class InterviewService {
     }
 
     /**
-     * 消息列表（按时间序）：未问到的主问题（roundNo > currentRound 的 AI 消息）
+     * 主问题在开场时已预写，按轮次、轮内消息 ID 还原对话顺序。
+     * 未问到的主问题（roundNo > currentRound 的 AI 消息）
      * 对学生隐藏防偷题；ADMIN 可见全部。
      */
     public List<MessageVO> messages(Long id, Integer roundNo) {
@@ -439,6 +440,7 @@ public class InterviewService {
                 Wrappers.<InterviewMessage>lambdaQuery()
                         .eq(InterviewMessage::getSessionId, id)
                         .eq(roundNo != null, InterviewMessage::getRoundNo, roundNo)
+                        .orderByAsc(InterviewMessage::getRoundNo)
                         .orderByAsc(InterviewMessage::getId));
         Map<Integer, Integer> aiIndexByRound = new HashMap<>();
         List<MessageVO> result = new ArrayList<>(list.size());

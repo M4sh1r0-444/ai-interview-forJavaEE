@@ -198,6 +198,11 @@ class InterviewTextFlowIT {
             }
         });
         assertThat(aiCountInRound(token, id, 0)).isEqualTo(4); // 主问题 + 3 追问
+        // 主问题在 start 时预写，切题后应排在上一轮的所有回答之后。
+        List<Map<String, Object>> afterAdvance = messages(token, id);
+        assertThat(afterAdvance).hasSize(9);
+        assertThat(afterAdvance.get(8)).containsEntry("roundNo", 1)
+                .containsEntry("speaker", "AI").containsEntry("followupIndex", 0);
 
         // 轮 1~4：通用回答驱动，每轮 4 答（R1/R4 追问 ×3 后 R7 换题）
         for (int round = 1; round <= 4; round++) {
@@ -214,6 +219,7 @@ class InterviewTextFlowIT {
         // 消息完整性：每轮 主问题+3 追问 与 4 次回答交替
         List<Map<String, Object>> msgs = messages(token, id);
         assertThat(msgs.size()).isEqualTo(5 * 8);
+        assertThat(msgs).extracting(m -> (Integer) m.get("roundNo")).isSorted();
         assertThat(msgs.stream().filter(m -> "AI".equals(m.get("speaker"))).count()).isEqualTo(20);
         assertThat(msgs.stream().filter(m -> "USER".equals(m.get("speaker"))).count()).isEqualTo(20);
         for (int r = 0; r < 5; r++) {

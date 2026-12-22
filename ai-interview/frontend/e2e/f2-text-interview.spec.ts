@@ -1,6 +1,15 @@
 import { expect, test } from '@playwright/test'
 
-import { abortSession, createAndStart, SAMPLE_ANSWER, trackPageErrors } from './helpers'
+import {
+  abortAs,
+  abortSession,
+  createAndStart,
+  createAndStartAs,
+  createStudent,
+  installAuth,
+  SAMPLE_ANSWER,
+  trackPageErrors,
+} from './helpers'
 
 test.describe('F2 面试主流程（文字）', () => {
   test('首页 → 岗位列表 → 岗位详情 → 面试设置导航与默认值', async ({ page }) => {
@@ -90,6 +99,48 @@ test.describe('F2 面试主流程（文字）', () => {
     await expect(page).toHaveURL(/\/history$/)
 
     expect(errors).toEqual([])
+  })
+
+  test('连续回答三次追问后，切题消息延迟也能自动恢复并继续提交', async ({ page, request }) => {
+    const student = await createStudent(request)
+    await installAuth(page, student)
+    const session = await createAndStartAs(request, student, { rounds: 6, difficulty: 3 })
+    const input = page.getByTestId('answer-input')
+    const submit = page.getByTestId('answer-submit')
+    const lastBubble = page.getByRole('log').getByRole('article').last()
+    try {
+      await page.goto(`/interview/${session.id}`)
+      await expect(page.getByTestId('ws-status')).toContainText('实时连接')
+      for (let i = 1; i <= 3; i++) {
+        await input.fill('a')
+        await submit.click()
+        await expect(lastBubble).toContainText(`追问 ${i}`)
+      }
+
+      // 模拟详情已进入第 2 题，而消息接口暂时只读到了第 1 题的 8 条消息。
+      const url = `**/api/interviews/${session.id}/messages`
+      await page.route(url, async (route) => {
+        const response = await route.fetch()
+        const body = await response.json()
+        body.data = body.data.filter((m: { roundNo: number }) => m.roundNo === 0)
+        await route.fulfill({ response, json: body })
+      })
+      await input.fill('a')
+      await submit.click()
+      await expect(page.getByTestId('message-user')).toHaveCount(4)
+      await expect(page.getByText('请等待 AI 提问')).toBeVisible()
+      await expect(input).toBeDisabled()
+      await page.unroute(url)
+      await expect(lastBubble).toContainText('第 2 题')
+      await expect(lastBubble).toContainText('主问题')
+      await expect(input).toBeEnabled()
+      await input.fill('a')
+      await submit.click()
+      await expect(page.getByTestId('message-user').last()).toContainText('第 2 题')
+      await expect(lastBubble).toContainText('追问 1')
+    } finally {
+      await abortAs(request, student, session.id)
+    }
   })
 
   test('中止流程与终态刷新恢复', async ({ page, request }) => {

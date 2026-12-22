@@ -121,7 +121,7 @@ public class InterviewController {
         return Result.ok(interviewService.detail(id));
     }
 
-    /** 用例 16：消息列表（?roundNo= 可选，按时间序）。 */
+    /** 用例 16：消息列表（?roundNo= 可选，按轮次及轮内对话顺序）。 */
     @GetMapping("/{id}/messages")
     public Result<List<MessageVO>> messages(@PathVariable Long id,
                                             @RequestParam(required = false) Integer roundNo) {

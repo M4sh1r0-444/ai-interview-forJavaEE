@@ -139,6 +139,14 @@ export function useInterviewRoom(sessionId: Ref<number>) {
 
   // ===== 轮询 =====
 
+  // 详情和消息是并行请求，切题或追问时可能只有详情读到了新状态。
+  // 即使 WS 已通知 WAITING_USER，也要等到当前题出现在消息里再停止轮询。
+  const needsAiPolling = computed(
+    () =>
+      store.status === 'PROCESSING_AI' ||
+      (store.status === 'WAITING_USER' && !store.awaitingAnswer),
+  )
+
   function clearAiSlowTimer(): void {
     if (aiSlowTimer != null) {
       window.clearTimeout(aiSlowTimer)
@@ -190,10 +198,7 @@ export function useInterviewRoom(sessionId: Ref<number>) {
         stopAiPolling()
         return
       }
-      if (
-        store.detail?.status === 'PROCESSING_AI' &&
-        Date.now() - aiPollStartedAt < AI_POLL_TIMEOUT_MS
-      ) {
+      if (needsAiPolling.value && Date.now() - aiPollStartedAt < AI_POLL_TIMEOUT_MS) {
         scheduleNextAiPoll()
       } else {
         stopAiPolling()
@@ -246,7 +251,7 @@ export function useInterviewRoom(sessionId: Ref<number>) {
       handleTerminal()
       return
     }
-    if (detail.status !== 'PROCESSING_AI') {
+    if (!needsAiPolling.value) {
       clearAiSlowTimer()
       stopAiPolling()
       if (store.awaitingAnswer) loadDraft()
@@ -271,9 +276,7 @@ export function useInterviewRoom(sessionId: Ref<number>) {
 
   async function syncAndResume(): Promise<void> {
     await syncNow()
-    if (store.detail?.status === 'PROCESSING_AI' && !store.isTerminal) {
-      startAiPolling()
-    }
+    if (needsAiPolling.value) startAiPolling()
   }
 
   // ===== WS 事件 =====
@@ -372,7 +375,7 @@ export function useInterviewRoom(sessionId: Ref<number>) {
     if (store.detail.status === 'CREATED') {
       await startSession()
     } else {
-      if (store.detail.status === 'PROCESSING_AI') startAiPolling()
+      if (needsAiPolling.value) startAiPolling()
       if (store.awaitingAnswer) loadDraft()
     }
   }
@@ -394,7 +397,7 @@ export function useInterviewRoom(sessionId: Ref<number>) {
       await store.submitText(answerDraft.value)
       if (store.sessionId != null) clearAnswerDraft(store.sessionId, roundNo)
       answerDraft.value = ''
-      if (store.detail?.status === 'PROCESSING_AI') startAiPolling()
+      if (needsAiPolling.value) startAiPolling()
       if (wsState.value !== 'open') startFallbackPolling()
     } catch (error) {
       submitError.value = errorText(error)
@@ -411,7 +414,7 @@ export function useInterviewRoom(sessionId: Ref<number>) {
     actionError.value = ''
     try {
       await store.submitAudio(payload)
-      if (store.detail?.status === 'PROCESSING_AI') startAiPolling()
+      if (needsAiPolling.value) startAiPolling()
       if (wsState.value !== 'open') startFallbackPolling()
       return true
     } catch (error) {

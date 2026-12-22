@@ -407,7 +407,7 @@ onBeforeUnmount(() => {
           <header class="chat__header">
             <div>
               <h2>面试对话</h2>
-              <p>主问题和追问按时间排列，追问不计入轮次。</p>
+              <p>对话按题目顺序排列，追问不计入轮次。</p>
             </div>
             <span class="chat__count">{{ store.messages.length }} 条</span>
           </header>

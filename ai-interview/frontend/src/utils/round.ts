@@ -6,7 +6,7 @@ import type { InterviewDetailVO, InterviewStatus, MessageVO } from '@/types/inte
  * 铁律：
  * - 轮次只以服务端 detail.currentRound 为准，禁止用消息总数推断；
  * - 追问不增加 currentRound；主问题在 start 时已预写，未来轮次被后端隐藏；
- * - 可作答 = WAITING_USER + 当前轮 AI 消息数 > USER 消息数 + 最后一条是 AI。
+ * - 可作答 = WAITING_USER + 当前轮 AI 消息数 > USER 消息数 + 当前轮最后一条是 AI。
  */
 
 export const TERMINAL_STATUSES: InterviewStatus[] = ['FINISHED', 'ABORTED', 'TIMEOUT']
@@ -51,8 +51,7 @@ export function computeAwaitingAnswer(
   const roundMessages = messagesOfRound(messages, detail.currentRound)
   const aiCount = roundMessages.filter((message) => message.speaker === 'AI').length
   const userCount = roundMessages.filter((message) => message.speaker === 'USER').length
-  const lastMessage = messages.length > 0 ? messages[messages.length - 1] : null
-  return aiCount > userCount && lastMessage?.speaker === 'AI'
+  return aiCount > userCount && roundMessages.at(-1)?.speaker === 'AI'
 }
 
 /**

@@ -76,7 +76,7 @@ describe('round utils', () => {
     expect(computeFollowupCount([], 0)).toBe(0)
   })
 
-  it('仅当 WAITING_USER、AI 多于 USER 且最后一条是 AI 时可作答', () => {
+  it('仅当 WAITING_USER、当前轮 AI 多于 USER 且本轮最后一条是 AI 时可作答', () => {
     const aiFirst = [message('AI', 0)]
     expect(computeAwaitingAnswer(detail(), aiFirst)).toBe(true)
 
@@ -94,6 +94,24 @@ describe('round utils', () => {
         message('USER', 0),
       ]),
     ).toBe(false)
+  })
+
+  it('三次追问后切题，即使下一题预写在上一轮回答之前也能作答', () => {
+    const messages = [
+      message('AI', 0),
+      message('AI', 1),
+      message('USER', 0),
+      message('AI', 0),
+      message('USER', 0),
+      message('AI', 0),
+      message('USER', 0),
+      message('AI', 0),
+      message('USER', 0),
+    ]
+    const next = detail({ currentRound: 1 })
+    expect(computeAwaitingAnswer(next, messages)).toBe(true)
+    expect(computeAwaitingAnswer(next, [...messages, message('USER', 1)])).toBe(false)
+    expect(computeAwaitingAnswer(detail({ currentRound: 2 }), messages)).toBe(false)
   })
 
   it('忽略隐藏的未来轮次消息，主问题预写不导致误判', () => {
@@ -143,7 +161,7 @@ describe('round utils', () => {
     expect(snapshot.roundNo).toBe(0)
     expect(snapshot.followupCount).toBe(1)
     expect(snapshot.displayRound).toBe(1)
-    expect(snapshot.awaitingAnswer).toBe(false)
+    expect(snapshot.awaitingAnswer).toBe(true)
     expect(snapshot.currentQuestion?.contentText).toBe('AI-0')
   })
 })
